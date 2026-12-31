@@ -81,7 +81,26 @@ def test_different_order_stable_context_and_raw_usage(connection):
         assert (method, path) == ("POST", "/v1/chat/completions")
         assert headers["Authorization"].split() == ["Bearer", SECRET]
         assert SECRET.encode() not in body
-        assert json.loads(body) == {**expected, "messages": expected["messages"][: 2 * index]}
+        sent = json.loads(body)
+        remaining = set(REGISTRY)
+        for offset in range(2, len(sent["messages"]), 2):
+            messages = sent["messages"]
+            tool = messages[offset + 1]
+            result = json.loads(tool["content"])
+            meta = result.pop("_lab")
+            name = messages[offset]["tool_calls"][0]["function"]["name"]
+            remaining.remove(name)
+            assert meta["tool_call_id"] == tool["tool_call_id"] and meta["tool"] == name
+            assert set(meta["remaining_tools"]) == remaining
+            if "code" in result:
+                annotated = result["code"].splitlines()
+                result["code"] = RESULTS[name]["code"]
+                assert annotated == [
+                    f"{n} | {line}"
+                    for n, line in enumerate(result["code"].splitlines(), result["start_line"])
+                ]
+            tool["content"] = compact(result)
+        assert sent == {**expected, "messages": expected["messages"][: 2 * index]}
     assert connection.return_value.close.call_count == 5
 
 
