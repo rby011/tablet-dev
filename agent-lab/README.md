@@ -8,7 +8,7 @@
 
 ## 실습 실행하기
 
-[F · 실제 OpenAI API와 Prompt Caching](docs/stage-f.md)에서 호출별 입력·출력·캐시 토큰과 평가를 확인한다. 기본 모드는 계속 Mock이다.
+[F · 실제 OpenAI API와 Prompt Caching](docs/stage-f.md)에서 호출별 입력·출력·캐시 토큰과 평가를 확인한다. 기본 모드는 계속 Mock이다. [실측 기록 HTML](examples/review-wait/agent-live-run.html)로 5차 호출과 캐시 읽기 비율 69.33%를 확인할 수 있다.
 
 [E · 태블릿 실습 화면](docs/stage-e.md)에서 사양 E03이 3차 조회부터 4차 입력과 5차 인용까지 이어지는 경로를 확인한다.
 

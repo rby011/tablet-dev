@@ -1,0 +1,116 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>OpenAI 호출 기록 · F단계</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:clamp(14px,4vw,45px);max-width:1060px;background:#f3f6f9;color:#18273d;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header,section,details{padding:clamp(16px,3vw,30px);margin:14px 0;background:white;border-radius:18px;border:1px solid #d8e3ed}header{background:#102b42;color:white}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(24px,4vw,36px);line-height:1.32}h2{font-size:21px}header p,header small{color:#d2e7ed}small{font-size:14px;color:#415775}.tag{letter-spacing:1px;font-weight:bold;color:#91e9d3;font-size:13px;margin-bottom:14px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.stat{background:#eef4f8;padding:15px;border-radius:12px}strong{display:block;font-size:25px;color:#0c655e}.bar{background:#f2f5fa;height:16px;border-radius:6px;overflow:hidden}.bar div{display:flex;height:100%;background:#385b9b}.bar b{background:#008274}.label{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;margin:18px 0 5px}summary{cursor:pointer;font-weight:bold}details{padding:14px 18px;margin:9px 0}pre{white-space:pre-wrap;word-break:break-all;background:#f2f6f8;padding:12px;border-radius:8px;font-size:13px}a{color:#214d90;text-underline-offset:4px}.key{color:#007366}.unc{color:#365898}hr{border:none;border-top:1px solid #dfe7ef;margin:18px 0}ol{padding-left:21px}
+</style>
+<header><div class=tag>AGENT LAB　/　F　　 2026.12.31　·　LIVE</div>
+<h1>같은 입력을 얼마나 다시 썼을까?</h1>
+<p>실제 OpenAI API로 리뷰 대기시간 테스트 실패를 분석한 한 건의 기록입니다. 이 파일은 오프라인에서 열리며 모델을 호출하지 않습니다.</p>
+<small>gpt-5.4-mini　·　합성 과제　·　모델 5회　·　도구 4회　·　재시도 0회</small></header>
+<section><h2>요청별 입력 토큰</h2>
+<div class="stats"><div class=stat><small>전체 입력</small><strong>8,493</strong></div><div class=stat><small>캐시에서 읽은 입력</small><strong>5,888</strong></div><div class=stat><small>캐시 읽기 비율</small><strong>69.33%</strong></div><div class=stat><small>전체 출력</small><strong>243</strong></div></div><p style="margin-top:18px"><b class=key>■ 캐시 입력</b>　<b class=unc>■ 일반 입력</b>　<small>모든 막대에 같은 척도를 적용했습니다.</small></p><div class=label><b>1차　테스트 실행</b><span>1,421 중 <b class=key>0</b> 재사용 (0.0%)</span></div>
+    <div class=bar><div style="width:71.768%"><b style="width:0.000%"></b></div></div>
+    <small>메시지 2개 · 일반 입력 1,421 · 출력 21 · 모델 1,622.9 ms</small><div class=label><b>2차　테스트 코드 읽기</b><span>1,531 중 <b class=key>1,280</b> 재사용 (83.6%)</span></div>
+    <div class=bar><div style="width:77.323%"><b style="width:83.605%"></b></div></div>
+    <small>메시지 4개 · 일반 입력 251 · 출력 19 · 모델 1,403.2 ms</small><div class=label><b>3차　사양 조회</b><span>1,725 중 <b class=key>1,408</b> 재사용 (81.6%)</span></div>
+    <div class=bar><div style="width:87.121%"><b style="width:81.623%"></b></div></div>
+    <small>메시지 6개 · 일반 입력 317 · 출력 19 · 모델 1,133.4 ms</small><div class=label><b>4차　구현 검색</b><span>1,836 중 <b class=key>1,536</b> 재사용 (83.7%)</span></div>
+    <div class=bar><div style="width:92.727%"><b style="width:83.660%"></b></div></div>
+    <small>메시지 8개 · 일반 입력 300 · 출력 20 · 모델 956.8 ms</small><div class=label><b>5차　최종 진단</b><span>1,980 중 <b class=key>1,664</b> 재사용 (84.0%)</span></div>
+    <div class=bar><div style="width:100.000%"><b style="width:84.040%"></b></div></div>
+    <small>메시지 10개 · 일반 입력 316 · 출력 164 · 모델 1,773.1 ms</small><hr>캐시를 사용한 요청은 5건 중 4건입니다. K16은 요청 수 대신 캐시 입력 5,888을 전체 입력 8,493으로 나눈 값입니다. 캐시 입력을 전체 입력에 다시 더하지 않습니다.</section>
+<section><h2>같은 입력과 출력에 일반 단가를 적용하면</h2><div class=stats>
+<div class=stat><small>모든 입력이 일반 단가일 때</small><strong>$0.007463</strong></div>
+<div class=stat><small>관측한 캐시 반영 시</small><strong>$0.003489</strong></div>
+<div class=stat><small>예상 차이 · 53.25%</small><strong>$0.003974</strong></div></div>
+<p style="margin-top:15px">일반 입력 2,605개, 캐시 입력 5,888개, 출력 243개에 각각 100만 토큰당 $0.75, $0.075, $4.50를 적용했습니다. 결제 내역과는 다를 수 있습니다.</p>
+<small>추가 유료 대조 실행 없이 단가 차이만 계산했습니다. 지연 시간은 각 모델 호출 span의 경과 시간이며 캐시로 인한 시간 단축량을 뜻하지 않습니다.</small></section><section><h2>근거가 진단에 쓰인 과정</h2><p>각 행을 누르면 그 시점에 모델이 받은 근거와 다음 동작을 확인할 수 있습니다. 지침과 질문이 첫 두 메시지입니다.</p><details><summary>1차 · 테스트 실행　<span class=key>2 → 4개</span></summary>
+    <p>호출 전 근거　없음<br>호출 후　E01</p>
+    <pre>{
+  &quot;source_id&quot;: &quot;test_review.py&quot;,
+  &quot;lines&quot;: [
+    24,
+    24
+  ],
+  &quot;facts&quot;: {
+    &quot;expected_minutes&quot;: 30,
+    &quot;actual_minutes&quot;: 3
+  }
+}</pre>
+    <small>모델 span　28d2677668636e19<br>입력 1,421 · 캐시 0 · 출력 21</small></details><details><summary>2차 · 테스트 코드 읽기　<span class=key>4 → 6개</span></summary>
+    <p>호출 전 근거　E01<br>호출 후　E02</p>
+    <pre>{
+  &quot;source_id&quot;: &quot;test_review.py&quot;,
+  &quot;lines&quot;: [
+    15,
+    24
+  ],
+  &quot;facts&quot;: {
+    &quot;created_at&quot;: &quot;10:00&quot;,
+    &quot;first_bot_at&quot;: &quot;10:03&quot;,
+    &quot;first_human_at&quot;: &quot;10:30&quot;
+  }
+}</pre>
+    <small>모델 span　079a999bceae3a75<br>입력 1,531 · 캐시 1,280 · 출력 19</small></details><details><summary>3차 · 사양 조회　<span class=key>6 → 8개</span></summary>
+    <p>호출 전 근거　E01 · E02<br>호출 후　E03</p>
+    <pre>{
+  &quot;source_id&quot;: &quot;KPI-001&quot;,
+  &quot;facts&quot;: {
+    &quot;first_human_only&quot;: true,
+    &quot;exclude_bot&quot;: true
+  }
+}</pre>
+    <small>모델 span　0e20cb62994f653b<br>입력 1,725 · 캐시 1,408 · 출력 19</small></details><details><summary>4차 · 구현 검색　<span class=key>8 → 10개</span></summary>
+    <p>호출 전 근거　E01 · E02 · E03<br>호출 후　E04</p>
+    <pre>{
+  &quot;source_id&quot;: &quot;review.py&quot;,
+  &quot;lines&quot;: [
+    8,
+    13
+  ],
+  &quot;facts&quot;: {
+    &quot;aggregation&quot;: &quot;min&quot;,
+    &quot;reviewer_filter_before_min&quot;: false
+  }
+}</pre>
+    <small>모델 span　a34de22675b099f6<br>입력 1,836 · 캐시 1,536 · 출력 20</small></details><details><summary>5차 · 최종 진단　<span class=key>10 → 11개</span></summary>
+    <p>호출 전 근거　E01 · E02 · E03 · E04<br>호출 후　보고서</p>
+    <pre>{
+  &quot;diagnosis_code&quot;: &quot;bot_review_included&quot;,
+  &quot;suggestion_code&quot;: &quot;filter_humans_before_min&quot;,
+  &quot;open_question&quot;: &quot;no_human_review&quot;,
+  &quot;cited_sources&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E01&quot;,
+      &quot;lines&quot;: [
+        24,
+        24
+      ]
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E02&quot;,
+      &quot;lines&quot;: [
+        15,
+        24
+      ]
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E03&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E04&quot;,
+      &quot;lines&quot;: [
+        8,
+        13
+      ]
+    }
+  ],
+  &quot;evaluation_status&quot;: &quot;pending&quot;
+}</pre>
+    <small>모델 span　afe8cf178d11d551<br>입력 1,980 · 캐시 1,664 · 출력 164</small></details><p>기대값은 첫 사람 리뷰까지 30분입니다. 현재 코드는 3분 만에 달린 Bot 리뷰도 계산에 넣었습니다. 사람 리뷰를 먼저 필터링한 뒤 가장 이른 시각을 찾으라는 제안입니다. 합성 과제의 코드는 그대로 두었습니다.</p><p><b>평가　정답</b>　·　사용량 관측 5/5</p>
+<small>SDK에서 수집한 신호를 별도 로컬 Collector로 재생해 MongoDB와 대조했습니다. Span 11개, Event 10개, Log 6개가 확인됐습니다.<br>분석 trace　45e4909b685acf5eb804c10f5abaff16</small></section><section><h2>첫 시험에서 바뀐 점</h2>
+<p>첫 시험은 두 번째 호출에서 모델이 일찍 답을 제출해 응답 검증 단계에서 중단됐습니다. 원문은 보관하지 않아 세부 원인은 확정할 수 없습니다. 도구 결과에 인용용 호출 ID, 원본 행 번호와 남은 조사 항목을 포함한 뒤 다시 검증했습니다.</p>
+<p>첫 시험은 입력 2,729개, 출력 72개, 캐시 1,152개로 약 $0.001593입니다. 두 시험의 총 API 요청은 7회이며 합산 추정액은 $0.005082입니다.</p>
+<small><a href="https://github.com/rby011/tablet-dev/pull/12">구현과 리뷰</a>　·　<a href="https://github.com/rby011/tablet-dev/actions/runs/52932039336">첫 시험</a>　·　<a href="https://github.com/rby011/tablet-dev/actions/runs/52932444294">보완 후 실행</a>　·　<a href="https://developers.openai.com/api/docs/models/gpt-5.4-mini">단가 기준</a></small></section></html>

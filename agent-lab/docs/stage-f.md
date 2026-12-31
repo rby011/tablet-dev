@@ -4,6 +4,10 @@
 
 같은 테스트를 두 방식으로 분석한다. 기본 Mock은 도구 순서와 5차 진단이 정해져 있다. Live에서는 `gpt-5.4-mini`가 다음 도구 또는 최종 진단을 선택한다. 도구는 등록된 테스트 실행, 테스트 함수 읽기, 사양 조회, 구현 함수 찾기 네 가지다. 코드 수정은 하지 않는다. 공통 평가기는 최종 모델 입력에 실제 포함된 근거, 직접 인용한 사양과 구현 행, 원인과 수정 방향을 대조한다.
 
+## 실측 기록부터 보기
+
+[태블릿용 기록](../examples/review-wait/agent-live-run.html)을 내려받아 브라우저로 열면 다시 과금하지 않고 각 요청을 펼쳐 볼 수 있다. [실패와 성공 두 실행](../experiments/2026-12-31.md#14-실제-모델이-수집한-근거와-캐시-토큰)을 분리했다. 보완 후 5차 분석은 입력 8,493개 중 5,888개를 캐시에서 읽었고, 사양과 구현 행을 인용한 진단이 정답으로 평가됐다.
+
 ## 실행 경로 하나를 선택한다
 
 각 Live 실행은 별도로 과금될 수 있다. 공개 합성 자료 `review-wait-v1` 한 건, 모델 시도 최대 10회, 호출당 출력 최대 1,024토큰, 활성 예산 120초다. 입력은 누적되므로 이 수치는 금액 상한을 보장하지 않는다.
@@ -44,7 +48,9 @@ export PYTHONPATH=.
 .venv/bin/python -B -m pytest -q
 .venv/bin/python -B experiments/mongodb-exporter/check_live_store.py \
   --collector "$work/build/dist/otelcol-mongo" --mongod "$(command -v mongod)" \
-  --record "$work/live.json"
+  --record examples/review-wait/openai-live.json
 ```
+
+첫 시험을 확인하려면 [조기 종료 기록](../examples/review-wait/openai-live-early.json)을, 개인 CLI에서 얻은 결과를 확인하려면 `"$work/live.json"`을 `--record`에 지정한다.
 
 `lab.mode=live`이면서 `lab.synthetic=true`인 집단으로만 조회한다. 운영 집단과 Mock의 사용량은 섞지 않는다. 원본 메시지와 API 응답, 제공사 호출 식별자, 키는 수집 대상에서 제외한다.
