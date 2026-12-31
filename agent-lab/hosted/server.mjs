@@ -1,5 +1,6 @@
 // Only the authenticated, owner-private Site mounts this service.
 import * as github from "./github.mjs";
+import { pairRequest } from "./pair-server.mjs";
 import sample7 from "./samples/sample7.json" with {type:"json"};
 import sample8 from "./samples/sample8.json" with {type:"json"};
 
@@ -8,9 +9,12 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 const utf = new TextEncoder();
 const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
 const decode = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// Both endpoints share the same quotas. A waiting second slot must never
+// be addressable as a new single run, even during concurrent requests.
+const single = "NOT EXISTS(SELECT 1 FROM pairs p WHERE p.owner=runs.owner AND runs.id IN (p.first_id,p.second_id))";
 const fields = "id,mode,started,status,ghid,grade";
 const errors = {invalid_input:400,forbidden:403,expired:403,not_found:404,busy:409,
-  not_connected:409,configuration:422,daily_limit:429,unavailable:503};
+  not_connected:409,revision_changed:409,configuration:422,daily_limit:429,unavailable:503};
 const fail = name => {throw new Error(name)};
 const reply = (payload,status=200) => Response.json(payload, {status,headers:{
   "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff",
@@ -58,7 +62,7 @@ export async function handle(request,env,client=github,now=Date.now()){
     const stmt=(sql,...args)=>env.DB.prepare(sql).bind(...args);
     const dayStart=Math.floor((now+KST)/DAY)*DAY-KST;
     const conn=()=>stmt("SELECT sealed,expires FROM connections WHERE owner=?",owner).first();
-    const getRun=(id)=>stmt("SELECT * FROM runs WHERE owner=? AND id=?",owner,id).first();
+    const getRun=(id)=>stmt("SELECT * FROM runs WHERE owner=? AND id=? AND "+single,owner,id).first();
     const post=request.method==="POST";
     if(post){
       const h=request.headers;
@@ -69,7 +73,7 @@ export async function handle(request,env,client=github,now=Date.now()){
 
     if(!post && path==="/api/session"){
       const [c,rows,usage]=await Promise.all([conn(),
-        stmt("SELECT "+fields+" FROM runs WHERE owner=? ORDER BY started DESC LIMIT 50",owner).all(),
+        stmt("SELECT "+fields+" FROM runs WHERE owner=? AND "+single+" ORDER BY started DESC LIMIT 50",owner).all(),
         stmt("SELECT count(*) AS n FROM runs WHERE owner=? AND mode='live' AND started>=?",owner,dayStart).first()]);
       return reply({connected:!!c && c.expires>now, expires:c?.expires??null,
         remaining:Math.max(0,LIVE_LIMIT-usage.n), limit:LIVE_LIMIT,csrf,
@@ -94,10 +98,35 @@ export async function handle(request,env,client=github,now=Date.now()){
       return reply({connected:true,expires:until});
     }
 
-    if(post && path==="/api/runs"){
+    async function start(token,id,mode,...variant){
+      let ghid;
+      try{ghid=await client.dispatch(token,id,mode,...variant)}
+      catch(e){
+        const rejected=["configuration","expired","forbidden"].includes(e.message);
+        await stmt("UPDATE runs SET status=? WHERE owner=? AND id=? AND status='starting'",
+          rejected?"failed":"unknown",owner,id).run();
+        throw e;
+      }
+      await stmt("UPDATE runs SET ghid=?,status=? WHERE owner=? AND id=? AND status='starting'",
+        ghid,ghid?"queued":"unknown",owner,id).run();
+    }
+
+    function validate(input){
       const {id,mode,consent}=input;
       if(Object.keys(input).sort().join()!=="consent,id,mode"||typeof id!=="string"||!uuid.test(id)
          ||!["live","mock"].includes(mode)||consent!==(mode==="live"))fail("invalid_input");
+    }
+
+    if(path==="/api/pairs" || path.startsWith("/api/pairs/")){
+      if(post)validate(input);
+      return await pairRequest({url,post,input,owner,now,dayStart,stmt,db:env.DB,
+        token:async()=>unlock(ctx,await conn(),now),client,liveLimit:LIVE_LIMIT,
+        uuid,reply,fail,start});
+    }
+
+    if(post && path==="/api/runs"){
+      validate(input);
+      const {id,mode}=input;
       const previous=await getRun(id);
       if(previous){
         if(previous.mode!==mode)fail("invalid_input");
@@ -109,8 +138,9 @@ export async function handle(request,env,client=github,now=Date.now()){
       const admitted=await stmt(`INSERT OR IGNORE INTO runs(owner,id,mode,started,status)
         SELECT ?,?,?,?,'starting'
         WHERE NOT EXISTS(SELECT 1 FROM runs WHERE owner=? AND status NOT IN ('completed','failed') AND started>?)
+        AND NOT EXISTS(SELECT 1 FROM pairs WHERE owner=? AND ? IN (first_id,second_id))
         AND (SELECT COUNT(*) FROM runs WHERE owner=? AND mode=? AND started>=?)<?`,
-        owner,id,mode,now,owner,now-15*60000,owner,mode,dayStart,budget).run();
+        owner,id,mode,now,owner,now-15*60000,owner,id,owner,mode,dayStart,budget).run();
       if(!admitted.meta.changes){
         const r=await getRun(id);
         if(r && r.mode!==mode)fail("invalid_input");
@@ -118,16 +148,7 @@ export async function handle(request,env,client=github,now=Date.now()){
         const used=await stmt("SELECT COUNT(*) AS n FROM runs WHERE owner=? AND mode=? AND started>=?",owner,mode,dayStart).first();
         fail(used.n>=budget?"daily_limit":"busy");
       }
-      let ghid;
-      try{ghid=await client.dispatch(token,id,mode)}
-      catch(e){
-        const rejected=["configuration","expired","forbidden"].includes(e.message);
-        await stmt("UPDATE runs SET status=? WHERE owner=? AND id=? AND status='starting'",
-          rejected?"failed":"unknown",owner,id).run();
-        throw e;
-      }
-      await stmt("UPDATE runs SET ghid=?,status=? WHERE owner=? AND id=? AND status='starting'",
-        ghid,ghid?"queued":"unknown",owner,id).run();
+      await start(token,id,mode);
       return reply({run:summary(await getRun(id))},202);
     }
     if(!post && path.startsWith("/api/runs/")){
