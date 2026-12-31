@@ -4,6 +4,8 @@
 
 ## Agent Observability Lab
 
+[D · MongoDB에서 5차 실행과 채점 다시 보기](./agent-lab/docs/stage-d.md)에서 사양 근거가 늦게 도착했을 때 평가율과 정답률이 어떻게 바뀌는지 확인합니다.
+
 [C · OpenTelemetry로 5차 실행을 추적하고 진단을 채점하기](./agent-lab/docs/stage-c.md)에서 분석과 평가를 분리해 확인합니다.
 
 테스트 실패를 분석하는 에이전트를 예로 들어 LLM 호출, 도구 실행, 메모리와 OpenTelemetry 계측을 공부합니다. 첫 실습에서는 [도구 4종으로 테스트 실패를 재현](./agent-lab/docs/stage-a.md)할 수 있습니다. [Mock LLM으로 다섯 차수를 실행](./agent-lab/docs/stage-b.md)하고 매 요청의 누적 이력을 확인할 수 있습니다.

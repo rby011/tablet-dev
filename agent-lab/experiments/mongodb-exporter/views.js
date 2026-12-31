@@ -46,3 +46,22 @@ module.exports = function views(mapping) {
     }
   }
 }
+
+// Preserve P08 aliases while separating the two analysis versions and evaluator.
+module.exports.versioned = function versioned(mapping) {
+  const result = {}
+  for (const [version, scope, prefix, suffix] of [
+    ["1.0.0", "agent-lab.design", "", ""],
+    ["1.1.0", "agent-lab.design", "", "_v11"],
+    ["1.1.0", "agent-lab.evaluator", "eval_", "_v11"]
+  ]) {
+    for (const [name, view] of Object.entries(module.exports(mapping))) {
+      view.pipeline.push({$match: {
+        "resource.service": "agent-lab", "resource.schema_version": version,
+        scope_name: scope, scope_version: version
+      }})
+      result[prefix + name + suffix] = view
+    }
+  }
+  return result
+}

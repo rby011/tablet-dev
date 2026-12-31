@@ -1,4 +1,4 @@
-# Synthetic agent-lab v1 only. Local OTLP/gRPC and MongoDB on loopback.
+# Synthetic agent-lab v1.0 and v1.1 only. Local OTLP/gRPC and MongoDB on loopback.
 receivers:
   otlp:
     protocols:
@@ -18,7 +18,7 @@ processors:
           - keep_keys(resource.attributes, ["service.name", "service.version", "lab.schema.version"])
       - context: span
         statements:
-          - keep_keys(span.attributes, ["gen_ai.operation.name","gen_ai.agent.name","gen_ai.provider.name","gen_ai.request.model","gen_ai.response.model","gen_ai.response.id","gen_ai.response.finish_reasons","gen_ai.usage.input_tokens","gen_ai.usage.output_tokens","gen_ai.usage.cache_read.input_tokens","gen_ai.usage.cache_write.input_tokens","gen_ai.tool.name","gen_ai.tool.type","gen_ai.tool.call.id","lab.run_id","lab.mode","lab.synthetic","lab.phase","lab.stop_reason","lab.model_attempts","lab.external_requests","lab.tool_attempts","lab.retry_count","lab.source.fixture","lab.source.revision","lab.round","lab.attempt","lab.message_count","lab.execution_status","lab.test.status","lab.evidence.id","error.type"])
+          - keep_keys(span.attributes, ["gen_ai.operation.name","gen_ai.agent.name","gen_ai.provider.name","gen_ai.request.model","gen_ai.response.model","gen_ai.response.id","gen_ai.response.finish_reasons","gen_ai.usage.input_tokens","gen_ai.usage.output_tokens","gen_ai.usage.cache_read.input_tokens","gen_ai.usage.cache_write.input_tokens","gen_ai.tool.name","gen_ai.tool.type","gen_ai.tool.call.id","lab.run_id","lab.mode","lab.synthetic","lab.pace","lab.active_ms","lab.evaluation.enabled","lab.phase","lab.stop_reason","lab.model_attempts","lab.external_requests","lab.tool_attempts","lab.retry_count","lab.source.fixture","lab.source.revision","lab.round","lab.attempt","lab.message_count","lab.execution_status","lab.test.status","lab.evidence.id","error.type"])
           - set(span.attributes["lab_start_time_unix_nano"], span.start_time_unix_nano)
           - set(span.attributes["lab_end_time_unix_nano"], span.end_time_unix_nano)
       - context: spanevent
@@ -31,7 +31,10 @@ processors:
           - keep_keys(resource.attributes, ["service.name", "service.version", "lab.schema.version"])
       - context: log
         statements:
-          - keep_keys(log.attributes, ["lab.run_id","lab.source.fixture","lab.source.revision","lab.round","lab.attempt","lab.execution_status","lab.evidence.id","gen_ai.tool.name"])
+          - keep_keys(log.attributes, ["lab.run_id","lab.source.fixture","lab.source.revision","lab.round","lab.attempt","lab.execution_status","lab.evidence.id","gen_ai.tool.name","gen_ai.response.id","gen_ai.evaluation.name","gen_ai.evaluation.score.label","gen_ai.evaluation.score.value","lab.eval.model_span_id","error.type"])
+          - keep_keys(log.body, ["source_id","lines","facts"]) where log.event_name == "lab.evidence" and IsMap(log.body)
+          - keep_keys(log.body["facts"], ["expected_minutes","actual_minutes","created_at","first_bot_at","first_human_at","first_human_only","exclude_bot","aggregation","reviewer_filter_before_min"]) where log.event_name == "lab.evidence" and IsMap(log.body["facts"])
+          - keep_keys(log.body, ["model_span_id","diagnosis_code","suggestion_code","cited_sources","open_question","evaluation_status"]) where log.event_name == "lab.report" and IsMap(log.body)
           - set(log.attributes["lab_event_name"], log.event_name)
           - set(log.attributes["lab_time_unix_nano"], log.time_unix_nano)
           - set(log.attributes["lab_observed_time_unix_nano"], log.observed_time_unix_nano)
@@ -68,6 +71,10 @@ exporters:
               - {field: attributes.lab_event_name, order: 1}
 
 service:
+  # Parallel local replays must not compete for the default Prometheus listener.
+  telemetry:
+    metrics:
+      level: none
   pipelines:
     traces:
       receivers: [otlp]

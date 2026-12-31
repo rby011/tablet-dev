@@ -1,6 +1,7 @@
 // P08 · MongoDB 7.0, OTel v1 실습 전용. 이 파일을 불러오는 것만으로는 DB가 바뀌지 않는다.
 // mongosh에서 load("aggregations.js") 후 db.spans.aggregate(agentLab.kpis)로 조회한다.
-globalThis.agentLab = (() => {
+// Defaults produce the original v1.0 pipelines. Stage D supplies its own views and grade join.
+function buildAgentLab(v11 = null) {
   const eq = (x,y) => ({$eq:[x,y]});
   const gt = (x,y) => ({$gt:[x,y]});
   const and = (...xs) => ({$and:xs});
@@ -16,19 +17,19 @@ globalThis.agentLab = (() => {
   const ratio = (a,b) => ({$cond:[gt(b,0),{$round:[{$multiply:[100,{$divide:[a,b]}]},2]},null]});
   const ms = x => ({$divide:[x,1000000]});
   const whenReady = x => ({$cond:["$ready",x,null]});
-  const meta = {"resource.service":"agent-lab","resource.schema_version":"1.0.0",
+  const meta = {"resource.service":"agent-lab","resource.schema_version":v11 ? "1.1.0" : "1.0.0",
                 scope_name:"agent-lab.design"};
 
   // 하나의 루트에서 출발한다. 두 신호를 각각 배열로 가져오고 두 배열을 동시에 펼치지 않는다.
   const linked = [
     {$match:{...meta,"a.op":"invoke_agent",parent_span_id:null}},
-    {$lookup:{from:"spans",let:{tr:"$trace_id",rid:"$span_id"},
+    {$lookup:{from:v11 ? "spans_v11" : "spans",let:{tr:"$trace_id",rid:"$span_id"},
       pipeline:[
         {$match:{...meta,"a.op":{$in:["chat","execute_tool"]},
           $expr:and(eq("$trace_id","$$tr"),eq("$parent_span_id","$$rid"))}},
         {$sort:{start_ns:1,span_id:1}}
       ],as:"children"}},
-    {$lookup:{from:"logs",let:{tr:"$trace_id",run:"$a.run_id",fixture:"$a.source_fixture",revision:"$a.source_revision"},
+    {$lookup:{from:v11 ? "logs_v11" : "logs",let:{tr:"$trace_id",run:"$a.run_id",fixture:"$a.source_fixture",revision:"$a.source_revision"},
       pipeline:[{$match:{...meta,event_name:{$in:["lab.evidence","lab.report"]},
         $expr:and(eq("$trace_id","$$tr"),eq("$a.run_id","$$run"),
                   eq("$a.source_fixture","$$fixture"),eq("$a.source_revision","$$revision"))}}],as:"records"}},
@@ -113,9 +114,9 @@ globalThis.agentLab = (() => {
         eq("$models.action","tool"))),"t","$$t.id")}}];
   // K24와 K26은 리뷰 대기시간 과제에만 적용한다. 근거가 없으면 불일치 여부도 미확인이다.
   const factsFor = (id,tool) => ({$let:{vars:{t:first(filter("$found","e",
-    and(eq("$$e.eid",id),eq("$$e.attr.tool_name",tool))))},in:first("$$t.facts.body.facts")}});
+    v11 ? eq("$$e.attr.tool_name",tool) : and(eq("$$e.eid",id),eq("$$e.attr.tool_name",tool))))},in:first("$$t.facts.body.facts")}});
   const caseFields = [
-    {$set:{reviewCase:eq("$a.source_fixture","llm-memory-requests.json"),
+    {$set:{reviewCase:v11 ? v11.reviewCase : eq("$a.source_fixture","llm-memory-requests.json"),
       testFact:factsFor("E01","run_test"),timeFact:factsFor("E02","read_file"),
       specFact:factsFor("E03","read_spec"),codeFact:factsFor("E04","search_code")}}
   ];
@@ -169,8 +170,10 @@ globalThis.agentLab = (() => {
         eq("$toolChoices",count("$tools","t",eq("$$t.attempt",1))),
         eq(size({$setUnion:["$models.round",[]]}),size("$decisions"))))
     )}},
-    {$set:{live:and("$ready",eq("$a.mode","live"),eq("$a.synthetic",false))}},
+    {$set:{live:and("$ready",eq("$a.mode","live"),v11 ? true : eq("$a.synthetic",false))}},
+    ...(v11 ? v11.stages : []),
     {$project:{
+      ...(v11 ? v11.fields : {}),
       _id:"$_id",trace_id:1,root_id:"$span_id",run_id:"$a.run_id",mode:"$a.mode",synthetic:"$a.synthetic",
       phase:"$a.phase",stop_reason:"$a.stop_reason",schema_version:"$resource.schema_version",
       service:"$resource.service",ended_ns:"$end_ns",ready:1,
@@ -233,4 +236,6 @@ globalThis.agentLab = (() => {
     {$unset:["paired_read","paired_input"]}
   ];
   return {rounds,inputLinks,citationLinks,kpis,materialize,summary};
-})();
+}
+globalThis.agentLab = buildAgentLab();
+if (typeof module !== "undefined") module.exports = buildAgentLab;

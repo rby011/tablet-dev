@@ -1,0 +1,9 @@
+{
+  "lab.pace": "pace",
+  "lab.active_ms": "active_ms",
+  "lab.evaluation.enabled": "evaluation_enabled",
+  "lab.eval.model_span_id": "eval_model_span_id",
+  "gen_ai.evaluation.name": "evaluation_name",
+  "gen_ai.evaluation.score.label": "score_label",
+  "gen_ai.evaluation.score.value": "score_value"
+}

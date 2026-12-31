@@ -8,6 +8,8 @@
 
 ## 실습 실행하기
 
+[D · OTLP 전송과 MongoDB 조회](docs/stage-d.md)에서 같은 실행의 SDK 기록과 저장된 문서를 대조한다.
+
 [C · SDK 계측과 규칙 평가](docs/stage-c.md)에서 실행 한 건의 분석과 평가를 각각 추적한다. 사양 조회, 모델 입력, 최종 인용이 언제 연결되는지 확인한다.
 
 [B · Mock LLM과 Memory 5차 실행](docs/stage-b.md)에서 한 단계씩 보거나 연속 실행한다. 각 차수의 요청, 응답, 도구 결과와 누적 이력을 확인할 수 있다.
@@ -32,6 +34,7 @@
 | A · 구현 | 실제 테스트 실패 1건을 재현하고 도구 4종의 반환값을 기존 이력과 대조한다. | [실행 안내](docs/stage-a.md) · [이후 순서](docs/implementation-handoff.md#구현에-들어가면) |
 | B · 구현 | Mock과 Controller가 도구 결과를 다음 입력에 누적하고 인용을 검증한다. | [5회 실행과 Memory](docs/stage-b.md) |
 | C · 구현 | 메모리에서 SDK 신호를 수집하고 정제된 자료로 별도 평가한다. | [SDK 실행과 검증](docs/stage-c.md) |
+| D · 구현 | 새 SDK 기록을 전용 Collector로 전송하고 지연·중복·역순에서 평가와 KPI를 재검산한다. | [저장과 조회](docs/stage-d.md) |
 
 ## 태블릿에서 예시 따라가기
 

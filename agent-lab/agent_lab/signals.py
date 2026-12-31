@@ -68,10 +68,15 @@ class Signals:
         self.traces.add_span_processor(SimpleSpanProcessor(self._spans))
         self.logs.add_log_record_processor(SimpleLogRecordProcessor(self._logs))
 
+    def finished(self):
+        """Read both SDK batches after the single-run controller has stopped."""
+        return self._spans.get_finished_spans(), self._logs.get_finished_logs()
+
     def snapshot(self):
+        spans, logs = self.finished()
         data = {
-            "spans": [_span(s) for s in self._spans.get_finished_spans()],
-            "logs": [_log(r) for r in self._logs.get_finished_logs()],
+            "spans": [_span(s) for s in spans],
+            "logs": [_log(r) for r in logs],
         }
         # Normalize SDK tuples and detach nested bodies before evaluation or display.
         return json.loads(json.dumps(data, allow_nan=False))
