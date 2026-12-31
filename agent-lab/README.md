@@ -4,7 +4,7 @@
 
 이 사례로 LLM이 다음 행동을 고르는 과정과 컨트롤러가 도구를 실행하는 과정을 따라간다. 같은 모의 실행을 OpenTelemetry 트레이스와 로그로 재구성해 MongoDB에서 조회한다.
 
-**[1단계 구현 전 합의할 내용](docs/implementation-handoff.md)** · [진단과 평가](https://github.com/rby011/tablet-dev/blob/8b11ad2f585e006a0c07233ae74558d80f142ed1/agent-lab/docs/evaluation-contract.md) · [태블릿 실행](https://github.com/rby011/tablet-dev/blob/2444f4643a9cdd39a3fe3f28bc6968466057fc29/agent-lab/docs/runtime-ui.md) · [인수 시험 14개](https://github.com/rby011/tablet-dev/blob/2444f4643a9cdd39a3fe3f28bc6968466057fc29/agent-lab/docs/runtime-acceptance.md)
+**[1단계 구현 기준과 검토 기록](docs/implementation-handoff.md)** · [진단과 평가](https://github.com/rby011/tablet-dev/blob/8b11ad2f585e006a0c07233ae74558d80f142ed1/agent-lab/docs/evaluation-contract.md) · [태블릿 실행](https://github.com/rby011/tablet-dev/blob/2444f4643a9cdd39a3fe3f28bc6968466057fc29/agent-lab/docs/runtime-ui.md) · [인수 시험 14개](https://github.com/rby011/tablet-dev/blob/2444f4643a9cdd39a3fe3f28bc6968466057fc29/agent-lab/docs/runtime-acceptance.md)
 
 ## 현재 위치
 
@@ -50,7 +50,7 @@
 | 3. Live | 명시적으로 선택한 실행에서만 실제 모델을 호출한다. | 호출 순서가 달라도 근거와 결론을 평가하고 실제 사용량을 기록한다. |
 | 4. 수집과 조회 | Collector에서 트레이스와 로그를 각각 지원하는 백엔드로 보낸다. | 같은 실행의 지연, 실패 지점과 근거를 두 신호에서 연결한다. |
 
-위 목록은 초기 실습 구상이다. [현재의 구현 순서와 논의안](docs/implementation-handoff.md)은 키 없이 저장과 화면을 먼저 확인한 뒤 Live를 선택하도록 제안한다.
+위 목록은 초기 실습 구상이다. [현재의 구현 순서와 확정 정책](docs/implementation-handoff.md)은 키 없이 저장과 화면을 먼저 확인한 뒤 Live를 선택하도록 제안한다.
 
 ## 기록을 유지하는 방법
 
