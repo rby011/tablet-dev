@@ -1,6 +1,6 @@
 # B · 한 에이전트 실행에서 다섯 차수를 따라가기
 
-[실습 안내](../README.md) · [A 도구 실행](stage-a.md) · [진단 계약](evaluation-contract.md) · [인수 조건](runtime-acceptance.md)
+[실습 안내](../README.md) · [A 도구 실행](stage-a.md) · [진단 계약](evaluation-contract.md) · [인수 조건](runtime-acceptance.md) · [실험 기록 10절](../experiments/2026-12-31.md#10-mock-llm과-memory-실행)
 
 [Controller](../agent_lab/controller.py)는 매 차수에 [Memory](../agent_lab/memory.py)를 요청 바이트로 고정해 [Mock LLM](../agent_lab/mock.py)에 전달한다. 모델만 규칙 기반으로 대체했다. 도구 요청은 [ToolManager](../agent_lab/tools.py)가 실제로 실행한다. 샘플 이력 파일은 테스트의 대조 자료다. 프로그램은 API 키와 DB 없이 동작한다.
 

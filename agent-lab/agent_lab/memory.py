@@ -187,3 +187,38 @@ def _report(content, included):
     if data["open_question"] is None:
         del data["open_question"]
     return {**data, "cited_sources": cited, "evaluation_status": "pending"}
+
+
+def validate_result(name: str, result: dict):
+    """Only the four public fixture contracts may enter the next prompt."""
+    fields = {
+        "run_test": {
+            "execution_status": str,
+            "test_status": str,
+            "file": str,
+            "line": int,
+            "expected_minutes": int,
+            "actual_minutes": int,
+        },
+        "read_file": {"file": str, "start_line": int, "code": str},
+        "read_spec": {"id": str, "definition": str},
+        "search_code": {"file": str, "start_line": int, "code": str},
+    }[name]
+    if not isinstance(result, dict) or result.keys() != fields.keys():
+        raise ValueError
+    for key, expected in fields.items():
+        value = result[key]
+        if type(value) is not expected:
+            raise TypeError
+        if expected is str and not value.strip():
+            raise ValueError
+        if expected is int and value < (1 if key in ("start_line", "line") else 0):
+            raise ValueError
+    if name == "run_test" and (
+        result["execution_status"] != "success"
+        or result["test_status"] != "failed"
+        or result["actual_minutes"] == result["expected_minutes"]
+    ):
+        raise ValueError
+    if len(compact(result).encode("utf-8")) > 8192:
+        raise ValueError

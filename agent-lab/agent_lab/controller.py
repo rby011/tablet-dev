@@ -5,7 +5,7 @@ from copy import deepcopy
 from threading import Event, Lock
 from time import monotonic
 
-from .memory import Memory, StopRun
+from .memory import Memory, StopRun, validate_result
 from .mock import MockLLM, ServiceUnavailable
 from .tools import ToolError, ToolManager
 
@@ -114,8 +114,12 @@ class Controller:
             raise StopRun("request_limit")
 
     def _drive(self, single):
+        turn = None
         try:
             while True:
+                # A cancellation before the next dispatch must not edit the previous snapshot.
+                turn = None
+                stage_error = "model_error"
                 with self._lock:
                     self._check()
                     self._budget()
@@ -144,6 +148,7 @@ class Controller:
                         if self.trace is not None:
                             turn["state_after"] = self._state()
                         return
+                stage_error = "tool_error"
                 result = self._attempt(turn, function=value)
                 with self._lock:
                     self._check()
@@ -163,10 +168,13 @@ class Controller:
                     if single:
                         return
         except StopRun as failure:
-            with self._lock:
-                self._finish("user_cancelled" if self._cancel.is_set() else str(failure))
-                if self.trace:
-                    self.trace[-1]["state_after"] = self._state()
+            reason = str(failure)
+        except Exception:  # noqa: BLE001 - close the run even on an unexpected parsing failure
+            reason = stage_error
+        with self._lock:
+            self._finish("user_cancelled" if self._cancel.is_set() else reason)
+            if self.trace is not None and turn is not None:
+                turn["state_after"] = self._state()
 
     def _capture(self, turn):
         if self.trace is not None:
@@ -197,13 +205,19 @@ class Controller:
                     result = self._model.complete(request, timeout=timeout)
                 else:
                     result = self._tools.execute_once(**function, timeout=timeout)
+                    validate_result(function["name"], result)
             except ServiceUnavailable:
                 error = "503"
             except ToolError as exc:
-                error = exc.code
+                error = (
+                    exc.code
+                    if exc.code
+                    in ("timeout", "invalid_argument", "permission_denied", "startup_transient")
+                    else "execution_error"
+                )
             except TimeoutError:
                 error = "timeout"
-            except (OSError, RuntimeError, KeyError, TypeError, ValueError, IndexError):
+            except Exception:  # noqa: BLE001 - isolate adapter exceptions and omit private details
                 error = "execution_error"
             with self._lock:
                 if self._clock() - started >= timeout:

@@ -359,3 +359,52 @@ def test_waiting_cancel_has_no_calls_and_an_independent_second_run():
     one.command("stop", "cancel", 0)
     assert one.status()["stop_reason"] == "user_cancelled" and one.status()["llm_call_count"] == 0
     assert two.status()["phase"] == "waiting" and two.status()["message_count"] == 2
+
+
+def test_empty_tool_response_is_a_terminal_tool_failure():
+    class BrokenTools:
+        def execute_once(self, **kwargs):
+            return {}
+
+    run = Controller(trace=True, tools=BrokenTools())
+    run.command("go", "continue", 0)
+    state = run.status()
+    assert (state["phase"], state["stop_reason"]) == ("failed", "tool_error")
+    assert run._memory is None and state["report"] is None
+    assert run.trace[0]["attempts"][-1]["status"] == "failed"
+    assert run.trace[0]["memory_after"][-1]["content"] == '{"error":"execution_error"}'
+    assert not run.trace[0]["evidence_after"]
+
+
+def test_cancel_between_rounds_preserves_previous_snapshot():
+    run = Controller(trace=True, tools=RecordedTools())
+    original = run._lock
+
+    class BetweenRounds:
+        def __enter__(self):
+            original.acquire()
+
+        def __exit__(self, *args):
+            original.release()
+            if run.trace and "state_after" in run.trace[0]:
+                # Schedule cancellation precisely after publishing round 1.
+                run._lock = original
+                run.command("stop", "cancel", 0)
+
+    run._lock = BetweenRounds()
+    run.command("go", "continue", 0)
+    assert run.status()["stop_reason"] == "user_cancelled"
+    assert len(run.trace) == 1 and run.status()["llm_call_count"] == 1
+    assert run.trace[0]["state_after"]["phase"] == "running"
+    assert run.trace[0]["state_after"]["stop_reason"] is None
+
+
+def test_unexpected_adapter_exception_cannot_strand_a_run():
+    def broken(*args):
+        raise LookupError("private details")
+
+    run, _ = run_with(broken)
+    assert run._memory is None
+    assert run.status()["phase"] == "failed"
+    assert run.status()["stop_reason"] == "model_error"
+    assert "private details" not in compact([run.status(), run.trace])
