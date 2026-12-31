@@ -97,6 +97,10 @@ class Memory:
             included[key] = self.evidence[key]["reference"]
         return included
 
+    @property
+    def next_evidence_id(self):
+        return f"E{len(self.evidence) + 1:02d}"
+
     def add_result(self, result, *, failed=False):
         key = self.pending
         if not key:
@@ -104,7 +108,7 @@ class Memory:
         msg = {"role": "tool", "tool_call_id": key, "content": compact(result)}
         if not failed:
             ref = {
-                "evidence_id": f"E{len(self.evidence) + 1:02d}",
+                "evidence_id": self.next_evidence_id,
                 "source_id": result.get("file") or result["id"],
             }
             if "start_line" in result:
