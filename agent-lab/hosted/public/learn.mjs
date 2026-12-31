@@ -38,7 +38,11 @@ function draw(focus=null) {
   const playing=timer!==null;
   const warning=t.root.attributes["lab.phase"]==="failed"?
     `<p class="stopped">실행이 중단되어 남은 기록까지만 표시합니다. 중단 사유 · ${esc(t.root.attributes["lab.stop_reason"])}</p>`:"";
-  const rounds=t.rounds.map((r,n)=>button("round",n,n===idx,`<span>${r.round}차${r.attempt>1?" 재시도":""}</span>${esc(roundLabel(r))}`)).join("");
+  const rounds=t.rounds.map((r,n)=>{
+    const retry=[r.attempt>1?"모델":"",r.tools.length>1?"도구":""].filter(Boolean).join("·");
+    const label=r.round+"차"+(retry?" "+retry+" 재시도":"");
+    return button("round",n,n===idx,`<span>${label}</span>${esc(roundLabel(r))}`);
+  }).join("");
   screen.innerHTML=warning+`<section class="round-line" aria-label="모델 호출과 재생">
     <div class="player">
       <button data-move="first" aria-label="첫 동작으로" title="첫 동작으로">처음</button>
@@ -90,10 +94,11 @@ document.addEventListener("click",e=>{
   if(which){lane=which;focus=`[data-lane="${lane}"]`}
   else if(variant){chooseAgent(variant);focus=`[data-variant="${agent}"]`}
   else if(round!==undefined){
-    const key=parts()[step]?.key;
-    chooseRound(Number(round));
-    if(b.classList.contains("next-call"))step=0;
-    else if(key){
+    const target=Number(round);
+    if(b.classList.contains("next-call"))chooseRound(target,0);
+    else if(target!==idx){
+      const key=parts()[step]?.key;
+      chooseRound(target);
       const same=parts().findLastIndex(n=>n.key===key);
       if(same>=0)step=same;
     }

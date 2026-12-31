@@ -113,3 +113,60 @@ test("reading the message details pauses replay and resuming preserves the open 
   [...timers][0]();
   assert.equal(memory.open,true);
 });
+
+function withToolRetry(record){
+  const copy=structuredClone(record);
+  const root=copy.snapshot.spans.find(s=>s.name.startsWith("invoke_agent "));
+  const tool=copy.snapshot.spans.find(s=>s.name==="execute_tool read_spec");
+  const log=copy.snapshot.logs.find(l=>l.span_id===tool.span_id);
+  const failed=structuredClone(tool);
+  failed.span_id="f".repeat(16);
+  failed.status_code=2;
+  delete failed.attributes["lab.evidence.id"];
+  Object.assign(failed.attributes,{"error.type":"startup_transient","lab.execution_status":"failed"});
+  tool.attributes["lab.attempt"]=log.attributes["lab.attempt"]=2;
+  root.attributes["lab.tool_attempts"]=++copy.state.tool_call_count;
+  root.attributes["lab.retry_count"]=++copy.state.retry_count;
+  // Same duration, reversed storage order. Use the validated tool attempt number.
+  copy.snapshot.spans.push(failed);
+  return {mode:copy.mode,started:1,a:{record:copy}};
+}
+
+const control=(html,key,index)=>html.match(new RegExp('<button [^>]*data-'+key+'="'+index+'"[^>]*>[\\s\\S]*?</button>'))?.[0]??"";
+
+test("a retried tool names each attempt and outcome on the map and in the tree",async t=>{
+  const {html}=await openExplorer(t,"",[withToolRetry(guided)]);
+  for(const key of ["step","tree"]){
+    assert.match(control(html(),key,3),/시도 1 · 실패/);
+    assert.match(control(html(),key,4),/시도 2 · 성공/);
+  }
+  assert.match(control(html(),"round",2),/도구 재시도/);
+});
+
+test("the Trace heading follows the selected tool attempt and its log independently of the model",async t=>{
+  const {click,html}=await openExplorer(t,"",[withToolRetry(guided)]);
+  const heading=()=>html().split("<h2>Trace 구조</h2>")[1].split("</small>")[0];
+  click({step:"4"});
+  assert.match(heading(),/도구 시도 2/);
+  click({tree:"5"});
+  assert.match(heading(),/도구 시도 2/);
+  click({tree:"1"});
+  assert.match(heading(),/모델 시도 1/);
+  click({step:"3"});
+  assert.match(heading(),/도구 시도 1/);
+});
+
+test("reselecting the active round keeps the failed tool selected through replay",async t=>{
+  const {click,html,timers}=await openExplorer(t,"",[withToolRetry(guided)]);
+  click({tree:"3"});
+  click({round:"2"});
+  for(const key of ["step","tree"])assert.match(control(html(),key,3),/aria-pressed="true"/);
+  click({play:"toggle"});
+  [...timers][0]();
+  assert.match(control(html(),"tree",4),/aria-pressed="true"/);
+  [...timers][0]();
+  assert.match(control(html(),"tree",5),/aria-pressed="true"/);
+  click({move:"back"});
+  assert.equal(timers.size,0);
+  assert.match(control(html(),"tree",4),/aria-pressed="true"/);
+});

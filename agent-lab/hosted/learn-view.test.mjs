@@ -154,7 +154,10 @@ test("a failed model attempt has no decision or downstream tool in the active tr
   assert.match(waterfall,/list_files/);
   assert.match(signal,/error\.type[\s\S]*503/);
   assert.match(input,/503/);
+  assert.match(panels(t,1,1).tree,/모델 시도 2/);
   assert.match(panels(t,1,3).tree,/execute_tool list_files/);
+  assert.match(panels(t,1,3).tree,/도구 시도 1/);
+  assert.match(panels(t,1,4).tree,/도구 시도 1/);
 });
 
 test("the synchronized panels escape dynamic names even after validation",()=>{

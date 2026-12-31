@@ -172,6 +172,11 @@ function telemetry(s,r){
     <div class="emit"><span>SDK 계측 예시</span><code>${esc(s.sdk)}</code></div>
   </section>`;
 }
+function toolAttempt(node,row){
+  if(node.key!=="tool" || row.tools.length<2)return "";
+  const failed=node.obj.status_code===2;
+  return `<span class="tool-attempt${failed?" failed":""}">시도 ${attrs(node.obj)["lab.attempt"]} · ${failed?"실패":"성공"}</span>`;
+}
 function traceView(t,i,nodes,k,s){
   const r=t.rounds[i];
   const branch=(node,j)=>{
@@ -179,13 +184,16 @@ function traceView(t,i,nodes,k,s){
     const parent=!selected&&node.type==="Span"&&node.obj===(s.type==="Span"?t.root:s.owner);
     const name=node.key==="flow"?"invoke_agent":node.name;
     return `<button class="leaf${parent?" owner":""}" data-tree="${j}" aria-pressed="${selected}" title="${esc(node.name)}">
-      ${badge(node.type)}<code>${esc(name)}</code>${node.type==="Span"?`<small>${duration(node.obj)}</small>`:""}</button>`;
+      ${badge(node.type)}<span class="leaf-label"><code>${esc(name)}</code>${toolAttempt(node,r)}</span>${node.type==="Span"?`<small>${duration(node.obj)}</small>`:""}</button>`;
   };
   const child=n=>branch(nodes[n],n);
   const owner=s.owner;
+  // Tool retries have an independent counter. Their result log shares the tool span.
+  const heading=k===-1?"전체 실행":r.round+"차 · "+(toolName(owner)?
+    "도구 시도 "+attrs(owner)["lab.attempt"]:"모델 시도 "+r.attempt);
   const context=s.type==="Log"?"같은 Trace ID와 Span ID로 연결":s.type==="Event"?"이 Span의 events[]에 포함":k===-1?"분석의 루트 Span":"루트와 parent_span_id로 연결";
   return `<section class="pane structure" aria-label="텔레메트리 구조">
-    <div class="panel-top">${icon("data")}<h2>Trace 구조</h2><small>${r.round}차 · 시도 ${r.attempt}　<code title="${esc(owner.trace_id)}">ID …${esc(tail(owner.trace_id))}</code></small></div>
+    <div class="panel-top">${icon("data")}<h2>Trace 구조</h2><small>${heading}　<code title="${esc(owner.trace_id)}">ID …${esc(tail(owner.trace_id))}</code></small></div>
     <div class="tree">${branch(rootNode(t.root),-1)}
       <div class="children">
         ${child(1)}
@@ -251,7 +259,7 @@ export function mapView(t,i,k,{lane="hosted",example=false}={}){
     <div class="tracks" style="--count:${nodes.length}">
       ${nodes.map((node,n)=>`<button class="stage" data-step="${n}" aria-pressed="${n===k}">
         <span class="medal">${icon(node.key,22)}</span>
-        <span class="role">${node.role}</span><strong>${esc(node.action)}</strong>
+        <span class="role">${node.role}</span><strong>${esc(node.action)}</strong>${toolAttempt(node,row)}
       </button>`).join("")}
     </div>
     <div class="narration" role="status">${badge(s.type)}<p>${esc(s.description)}</p></div>
