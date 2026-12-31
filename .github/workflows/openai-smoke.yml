@@ -1,9 +1,7 @@
 name: OpenAI API smoke test
 
 on:
-  push:
-    branches: [codex/openai-key-smoke]
-    paths: [.github/workflows/openai-smoke.yml]
+  workflow_dispatch: {}
 
 permissions: {}
 
@@ -12,8 +10,8 @@ jobs:
     if: >-
       github.repository == 'rby011/tablet-dev' &&
       github.actor == 'rby011' &&
-      github.run_attempt == '1' &&
-      github.event.before == '731377adf3100f6b152583603ebe4d5f41aa05af'
+      github.triggering_actor == 'rby011' &&
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
