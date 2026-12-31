@@ -1,3 +1,4 @@
+import {analyze} from "./comparison.mjs";
 import {render,totals,states,names} from "./pair-view.mjs";
 
 const el=id=>document.getElementById(id);
@@ -12,9 +13,9 @@ const ordered=p=>p.order.toLowerCase().split("").map(k=>p[k].run);
 const current=p=>ordered(p).find(r=>!["waiting","failed","completed"].includes(r.status));
 const next=p=>!current(p) && ordered(p)[1].status==="waiting";
 const active=p=>current(p) && Date.now()-current(p).started<900000;
-const slot=(record,sha)=>({record,sha,run:{id:record.request_id,mode:"mock",status:"completed"}});
+const slot=(record,variant)=>({record,sha:"fixture",evaluation:analyze(record,variant).evaluation,run:{id:record.request_id,mode:"mock",status:"completed"}});
 const sample=([a,b])=>({id:"sample",mode:"mock",order:"AB",sameRevision:true,
-  a:slot(a,"fixture"),b:slot(b,"fixture")});
+  a:slot(a,"A"),b:slot(b,"B")});
 let pairs=[],session,selected,submitting=false,mode="mock",continuing=null,
   inspect={tab:"actions",focus:"specification",picks:{}},timer,epoch=0,autoMockId;
 const pair=()=>pairs.find(p=>p.id===selected);

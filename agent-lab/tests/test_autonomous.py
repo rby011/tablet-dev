@@ -137,6 +137,15 @@ def test_no_eleventh_attempt_or_repair(monkeypatch):
 
 @pytest.mark.parametrize("field,value,code,expected", [
     ("cause", "봇의 리뷰를 선택했다", "diagnosis_code", "bot_review_included"),
+    ("cause", "Bot 리뷰 포함 여부는 확인하지 못했습니다.", "diagnosis_code", "unknown"),
+    ("cause", "Bot 리뷰 포함은 원인과 무관합니다.", "diagnosis_code", "unknown"),
+    ("cause", "Bot 리뷰를 포함하진 않았습니다.", "diagnosis_code", "other"),
+    ("cause", "Bot 리뷰가 포함되었는지 확인이 필요합니다.", "diagnosis_code", "unknown"),
+    ("cause", "Bot 리뷰를 포함하는가?", "diagnosis_code", "unknown"),
+    ("cause", "Bot 리뷰 포함", "diagnosis_code", "unknown"),
+    ("cause", "Bot 리뷰가 포함되어 3분이 계산됩니다.", "diagnosis_code", "bot_review_included"),
+    ("cause", "Bot 리뷰를 제외하지 않고 최솟값을 구한다.", "diagnosis_code", "bot_review_included"),
+    ("suggestion", "봇을 제외한 후 최솟값 선택 여부는 미정", "suggestion_code", "unknown"),
     ("cause", "Bot 리뷰를 포함하지 않았다", "diagnosis_code", "other"),
     ("cause", "Bot을 제외하고 사람 리뷰를 선택했다", "diagnosis_code", "other"),
     ("cause", "Bot이 아닌 사람이 선택됐다", "diagnosis_code", "unknown"),
