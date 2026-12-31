@@ -1,2 +1,3 @@
 pytest==9.2.0
 pyseccomp==0.1.2
+jsonschema==4.25.1

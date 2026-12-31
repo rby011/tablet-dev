@@ -6,7 +6,9 @@
 
 **[1단계 구현 기준과 검토 기록](docs/implementation-handoff.md)** · [진단과 평가](https://github.com/rby011/tablet-dev/blob/8b11ad2f585e006a0c07233ae74558d80f142ed1/agent-lab/docs/evaluation-contract.md) · [태블릿 실행](https://github.com/rby011/tablet-dev/blob/2444f4643a9cdd39a3fe3f28bc6968466057fc29/agent-lab/docs/runtime-ui.md) · [인수 시험 14개](https://github.com/rby011/tablet-dev/blob/2444f4643a9cdd39a3fe3f28bc6968466057fc29/agent-lab/docs/runtime-acceptance.md)
 
-## 첫 구현 실행하기
+## 실습 실행하기
+
+[B · Mock LLM과 Memory 5차 실행](docs/stage-b.md)에서 한 단계씩 보거나 연속 실행한다. 각 차수의 요청, 응답, 도구 결과와 누적 이력을 확인할 수 있다.
 
 [실패 재현과 도구 4종 실행 안내](docs/stage-a.md)에서 시작한다. 이 단계는 로컬 Linux에서 모델 호출 없이 네 도구를 실행한다.
 
@@ -28,6 +30,8 @@
 | A · 구현 | 실제 테스트 실패 1건을 재현하고 도구 4종의 반환값을 기존 이력과 대조한다. | [실행 안내](docs/stage-a.md) · [이후 순서](docs/implementation-handoff.md#구현에-들어가면) |
 
 ## 태블릿에서 예시 따라가기
+
+아래는 설계 당시 작성한 모의 예시다. [구현된 B](docs/stage-b.md)는 마지막 답변을 JSON으로 구조화하고 실제 도구 결과를 사용한다.
 
 1. [5회 호출 표](docs/agent-loop.md)에서 매 요청에 새로 들어간 메시지를 확인한다. GitHub에서 바로 읽을 수 있다.
 2. [LLM 호출과 메모리 HTML](examples/review-wait/llm-memory-guide.html)을 **Download raw file**로 내려받아 브라우저에서 연다. 차수별 탭과 **요청 본문 전체**를 펼쳐 비교한다. API 키나 인터넷 연결 없이 볼 수 있다.
