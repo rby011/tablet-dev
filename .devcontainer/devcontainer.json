@@ -1,0 +1,14 @@
+{
+  "name": "tablet-dev · OTel 실행 지도",
+  "build": { "context": "..", "dockerfile": "Dockerfile" },
+  "remoteUser": "vscode",
+  "init": true,
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "forwardPorts": [8765],
+  "portsAttributes": {
+    "8765": { "label": "에이전트 실행 지도", "onAutoForward": "openBrowser" },
+    "4317": { "onAutoForward": "ignore" },
+    "27417": { "onAutoForward": "ignore" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}

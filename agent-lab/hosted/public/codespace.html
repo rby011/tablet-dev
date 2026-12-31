@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102e3d">
+  <title>실시간 실행 지도 · Agent Lab</title>
+  <link rel="stylesheet" href="/codespace.css">
+  <script type="module" src="/codespace.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <h1><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true">
+    <rect x="1" y="4" width="22" height="6" rx="3" fill="#53dbb9"/>
+    <rect x="5" y="13" width="22" height="6" rx="3" fill="#96ece0"/>
+    <rect x="9" y="22" width="22" height="6" rx="3" fill="#ffc567"/>
+  </svg>실행 지도</h1>
+  <select id="history" aria-label="저장된 실행 선택"><option value="">현재 실행</option></select>
+  <select id="mode" aria-label="다음 실행의 모델" aria-describedby="mode-note" disabled autocomplete="off">
+    <option value="mock" selected>Mock · 무료</option>
+    <option id="live" value="live" disabled>OpenAI Live · 유료</option>
+  </select>
+  <div class="actions">
+    <button data-agent="A" disabled>A 안내형 실행</button>
+    <button data-agent="B" disabled>B 자율형 실행</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="bar status">
+    <b role="status" id="phase">연결 중</b>
+    <span id="source"></span>
+    <small id="model"></small>
+  </div>
+  <p id="mode-note"></p>
+  <p role="alert" id="notice"></p>
+  <section class="controls" id="controls" hidden aria-label="동작 탐색">
+    <div class="actions">
+      <button id="back" aria-label="이전 동작">이전</button>
+      <button id="play">화면 멈춤</button>
+      <button id="next" aria-label="다음 동작">다음</button>
+      <button id="latest">최신</button>
+    </div>
+    <div id="rounds" class="actions"></div>
+  </section>
+  <div id="map"></div>
+  <details id="detail" hidden>
+    <summary>SDK 기록과 MongoDB 문서 대조</summary>
+    <div class="columns">
+      <div><h3>선택한 SDK 기록</h3><pre id="sdk"></pre></div>
+      <div><h3>동일한 Trace ID · Span ID로 조회</h3><pre id="mongo"></pre></div>
+    </div>
+  </details>
+  <footer>Agent Lab　/　GitHub Codespaces　·　review-wait-v1 합성 과제　·　화면을 멈춰도 실행은 계속됩니다.</footer>
+</main>
+</body>
+</html>
