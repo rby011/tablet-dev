@@ -23,6 +23,7 @@ test("each tool turn has two spans, two events, a paired log and a link to its f
     assert.doesNotMatch(page,/별도 평가 Trace|gen_ai.evaluation.result|undefined|NaN/);
   }
   const first=render(data,0);
+  assert.match(first,/입력 2개 · 결과 E01/);
   assert.match(first,/기대 30분 · 실제 3분/);
   assert.match(first,/실행 성공 · 테스트 실패/);
 });
@@ -62,4 +63,24 @@ test("missing decisions do not borrow an earlier report",()=>{
   const page=render(data,4);
   assert.match(page,/연결된 결정 Event가 없습니다/);
   assert.doesNotMatch(page,/별도 평가 Trace|최종 진단 기록/);
+});
+
+test("missing, duplicated or unrelated report logs never imply a negative citation",()=>{
+  for(const change of [
+    logs=>logs.splice(-2,1),
+    logs=>logs.push(structuredClone(logs.at(-2))),
+    logs=>logs.at(-2).body.model_span_id="f".repeat(16),
+    logs=>delete logs.at(-2).body.cited_sources,
+  ]) {
+    const data=sample();
+    assert.ok(data.state.report.cited_sources.some(c=>c.evidence_id==="E01"));
+    assert.match(render(data,0),/최종 진단에 인용됨/);
+    change(data.snapshot.logs);
+    const html=render(data,0);
+    assert.match(html,/인용 여부 미확인/);
+    assert.doesNotMatch(html,/최종 진단에 미인용/);
+  }
+  const data=sample();
+  data.snapshot.logs.at(-2).body.cited_sources=data.snapshot.logs.at(-2).body.cited_sources.slice(1);
+  assert.match(render(data,0),/최종 진단에 미인용/);
 });

@@ -56,8 +56,8 @@ function renderFlow(record, index) {
   };
   const rail = steps.map((step,i)=>{
     const m=step.model;
-    const badge = evidence(step.tools.find(entry=>entry.logs.length)?.logs[0])
-      ?? (step.report?"보고서":isError(m)?"오류":step.tools.some(t=>isError(t.span))?"도구 오류":"");
+    const output = evidence(step.tools.find(entry=>entry.logs.length)?.logs[0]);
+    const badge = output ? "결과 "+output : (step.report?"보고서":isError(m)?"오류":step.tools.some(t=>isError(t.span))?"도구 오류":"");
     const retry = attempt(m)>1?" · 재시도 "+(attempt(m)-1):"";
     return `<button data-step="${i}" aria-pressed="${active===step}">
       <strong>${round(m)}차${retry}　${action(step)}</strong>
@@ -102,7 +102,7 @@ function renderFlow(record, index) {
     " · 입력 "+fmt(usage("input_tokens"))+" / 출력 "+fmt(usage("output_tokens"))+" 토큰" : "";
   const finish = attr(model,"gen_ai.response.finish_reasons")?.[0];
   const failReason = attr(model,"error.type") ?? finish ?? state.stop_reason;
-  let rows = row("Span",model,model,isError(model)?"모델 호출 실패":"모델 호출",
+  let rows = row("Span",model,model,isError(model)?"모델 호출 실패":"모델 호출 시작",
     duration(model)+(isError(model)?" · "+failReason:modelStats),"모델 호출의 시작 시각과 소요 시간입니다. 입력과 출력의 토큰 수는 모델이 보고한 경우에만 표시합니다.");
   rows += inputEvent ?
     row("Event",inputEvent,model,"모델 입력 준비",inputIds.length ? "이전 근거 "+inputIds.join(" · ") : "이전 근거 없이 시작",
@@ -139,12 +139,17 @@ function renderFlow(record, index) {
       const id=evidence(log), where=log.body?.lines;
       const source=(log.body?.source_id??"")+(Array.isArray(where)?" · "+[...new Set(where)].join("~")+"행":"");
       const next=steps.findIndex(s=>s.inputs.some(x=>x.log===log));
-      const cited=steps.some(s=>s.report?.body?.cited_sources?.some(c=>c.evidence_id===id));
+      const linked=steps.find(step=>step.report)?.report;
+      const sources=linked?.body?.cited_sources;
+      let citation=state.report || linked ? "인용 여부 미확인" : "보고서 없음";
+      if(Array.isArray(sources) && sources.every(c=>typeof c?.evidence_id==="string")) {
+        citation=sources.some(c=>c.evidence_id===id) ? "최종 진단에 인용됨" : "최종 진단에 미인용";
+      }
       rows+=row("Log",log,span,"근거 "+id+" 저장 · "+source,meaning(log),
         "근거 Log는 위 도구의 Trace ID와 Span ID를 함께 사용합니다.");
       rows+=`<div class="handover">${next>=0?
         `<button class="jump" data-step="${next}">${round(steps[next].model)}차 입력에서 ${html(id)} 보기</button>`:
-        "<span>후속 입력에서 확인되지 않음</span>"}<small>${state.report?cited?"최종 진단에 인용됨":"최종 진단에 미인용":"보고서 없음"}</small></div>`;
+        "<span>후속 입력에서 확인되지 않음</span>"}<small>${citation}</small></div>`;
     }
   }
   if(report) {
@@ -157,7 +162,7 @@ function renderFlow(record, index) {
   if(evaluation) {
     const {span,log}=evaluation;
     const label=attr(log,"gen_ai.evaluation.score.label");
-    const status=label==="correct"?"정답":label==="incorrect"?"오답":"판정 미확인";
+    const status=isError(span)?"평가 오류":label==="correct"?"정답":label==="incorrect"?"오답":"판정 미확인";
     rows+=`<div class="evaltrace"><strong>별도 평가 Trace</strong> ${code(span.trace_id)}
       <small>같은 실행의 모델 Span ${code(model.span_id)}을 참조합니다.</small></div>`;
     rows+=row("Span",span,span,"진단 독립 평가",duration(span));
