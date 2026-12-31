@@ -1,0 +1,335 @@
+{
+  "rounds": [
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "round": 1,
+      "attempt": 1,
+      "model_id": "bb00000000000001",
+      "message_count": 2,
+      "input_ids": [],
+      "action": "tool",
+      "tool_ids": [
+        "bc00000000000001"
+      ]
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "round": 2,
+      "attempt": 1,
+      "model_id": "bb00000000000002",
+      "message_count": 4,
+      "input_ids": [
+        "E01"
+      ],
+      "action": "tool",
+      "tool_ids": [
+        "bc00000000000002"
+      ]
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "round": 3,
+      "attempt": 1,
+      "model_id": "bb00000000000003",
+      "message_count": 6,
+      "input_ids": [
+        "E01",
+        "E02"
+      ],
+      "action": "tool",
+      "tool_ids": [
+        "bc00000000000003"
+      ]
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "round": 4,
+      "attempt": 1,
+      "model_id": "bb00000000000004",
+      "message_count": 8,
+      "input_ids": [
+        "E01",
+        "E02",
+        "E03"
+      ],
+      "action": "tool",
+      "tool_ids": [
+        "bc00000000000004"
+      ]
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "round": 5,
+      "attempt": 1,
+      "model_id": "bb00000000000005",
+      "message_count": 10,
+      "input_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "action": "finish",
+      "tool_ids": []
+    }
+  ],
+  "inputs": [
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "edge": {
+        "eid": "E01",
+        "round": 2,
+        "attempt": 1,
+        "model_id": "bb00000000000002",
+        "start": {
+          "$numberLong": "1798675200105000000"
+        }
+      },
+      "tool_id": "bc00000000000001"
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "edge": {
+        "eid": "E01",
+        "round": 3,
+        "attempt": 1,
+        "model_id": "bb00000000000003",
+        "start": {
+          "$numberLong": "1798675200205000000"
+        }
+      },
+      "tool_id": "bc00000000000001"
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "edge": {
+        "eid": "E02",
+        "round": 3,
+        "attempt": 1,
+        "model_id": "bb00000000000003",
+        "start": {
+          "$numberLong": "1798675200205000000"
+        }
+      },
+      "tool_id": "bc00000000000002"
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "edge": {
+        "eid": "E01",
+        "round": 4,
+        "attempt": 1,
+        "model_id": "bb00000000000004",
+        "start": {
+          "$numberLong": "1798675200305000000"
+        }
+      },
+      "tool_id": "bc00000000000001"
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "edge": {
+        "eid": "E02",
+        "round": 4,
+        "attempt": 1,
+        "model_id": "bb00000000000004",
+        "start": {
+          "$numberLong": "1798675200305000000"
+        }
+      },
+      "tool_id": "bc00000000000002"
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "edge": {
+        "eid": "E03",
+        "round": 4,
+        "attempt": 1,
+        "model_id": "bb00000000000004",
+        "start": {
+          "$numberLong": "1798675200305000000"
+        }
+      },
+      "tool_id": "bc00000000000003"
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "edge": {
+        "eid": "E01",
+        "round": 5,
+        "attempt": 1,
+        "model_id": "bb00000000000005",
+        "start": {
+          "$numberLong": "1798675200405000000"
+        }
+      },
+      "tool_id": "bc00000000000001"
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "edge": {
+        "eid": "E02",
+        "round": 5,
+        "attempt": 1,
+        "model_id": "bb00000000000005",
+        "start": {
+          "$numberLong": "1798675200405000000"
+        }
+      },
+      "tool_id": "bc00000000000002"
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "edge": {
+        "eid": "E03",
+        "round": 5,
+        "attempt": 1,
+        "model_id": "bb00000000000005",
+        "start": {
+          "$numberLong": "1798675200405000000"
+        }
+      },
+      "tool_id": "bc00000000000003"
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "edge": {
+        "eid": "E04",
+        "round": 5,
+        "attempt": 1,
+        "model_id": "bb00000000000005",
+        "start": {
+          "$numberLong": "1798675200405000000"
+        }
+      },
+      "tool_id": "bc00000000000004"
+    }
+  ],
+  "citations": [
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "root_id": "ba00000000000001",
+      "model_id": "bb00000000000005",
+      "ref": {
+        "eid": "E03",
+        "lines": null,
+        "tool_id": "bc00000000000003",
+        "source_id": "KPI-001",
+        "in_input": true,
+        "valid": true
+      }
+    },
+    {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "root_id": "ba00000000000001",
+      "model_id": "bb00000000000005",
+      "ref": {
+        "eid": "E04",
+        "lines": [
+          9,
+          12
+        ],
+        "tool_id": "bc00000000000004",
+        "source_id": "review.py",
+        "source_lines": [
+          8,
+          13
+        ],
+        "in_input": true,
+        "valid": true
+      }
+    }
+  ],
+  "kpis": {
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "ready": true,
+    "_id": "9a727653e6fa409eb590f02d58fde31a:ba00000000000001",
+    "root_id": "ba00000000000001",
+    "run_id": "demo-001",
+    "mode": "mock",
+    "synthetic": true,
+    "phase": "completed",
+    "stop_reason": "stop",
+    "schema_version": "1.0.0",
+    "service": "agent-lab",
+    "ended_ns": {
+      "$numberLong": "1798675200470000000"
+    },
+    "linked_logs": 5,
+    "expected_logs": 5,
+    "missing_input_links": 0,
+    "log_link_pct": 100.0,
+    "observed_models": 5,
+    "observed_tools": 4,
+    "external_requests": 0,
+    "measures": {
+      "rounds": 5,
+      "models": 5,
+      "tools": 4,
+      "messages": 30,
+      "mean_messages": 6.0,
+      "input_links": 10,
+      "decisions": 5,
+      "tool_choices": 4,
+      "retries": 0,
+      "model_errors": 0,
+      "tool_success": 4,
+      "failed_tests": 1,
+      "tests": 1,
+      "total_ms": 470.0,
+      "model_ms": 250.0,
+      "tool_ms": 100.0,
+      "other_ms": 120.0,
+      "next_used": 4,
+      "next_eligible": 4,
+      "final_inputs": 4,
+      "cited_inputs": 2,
+      "valid_refs": 2,
+      "citations": 2,
+      "next_pct": 100.0,
+      "citation_pct": 50.0,
+      "reference_pct": 100.0,
+      "model_error_pct": 0.0,
+      "tool_success_pct": 100.0,
+      "test_failure_pct": 100.0,
+      "retry_pct": 0.0,
+      "tool_choice_pct": 80.0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_coverage_pct": null,
+      "paired_input_tokens": null,
+      "paired_cache_read_tokens": null,
+      "cache_sample_count": null,
+      "cache_read_pct": null,
+      "diagnosis": "bot_review_included",
+      "suggestion": "filter_humans_before_min",
+      "evaluation_at_report": "pending",
+      "test_gap_minutes": 27,
+      "rule_mismatch": true
+    }
+  },
+  "protobuf_bytes": {
+    "logs": 2484,
+    "traces": 4411
+  },
+  "summary": [
+    {
+      "_id": {
+        "service": "agent-lab",
+        "version": "1.0.0",
+        "mode": "mock",
+        "synthetic": true
+      },
+      "runs": 1,
+      "completed": 1,
+      "cited": 2,
+      "inputs": 4,
+      "valid": 2,
+      "citations": 2,
+      "completion_pct": 100.0,
+      "citation_pct": 50.0,
+      "reference_pct": 100.0,
+      "cache_read_pct": null
+    }
+  ]
+}

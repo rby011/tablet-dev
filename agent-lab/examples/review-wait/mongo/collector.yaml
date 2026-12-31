@@ -1,0 +1,59 @@
+# 로컬 합성 데이터 검증 전용 · otelcol 0.167.0
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:4317
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+    spike_limit_mib: 48
+  transform/lab:
+    error_mode: propagate
+    trace_statements:
+      - context: resource
+        statements:
+          - keep_keys(resource.attributes, ["service.name", "service.version", "lab.schema.version"])
+      - context: span
+        statements:
+          - keep_keys(span.attributes, ["gen_ai.operation.name","gen_ai.agent.name","gen_ai.provider.name","gen_ai.request.model","gen_ai.response.model","gen_ai.response.id","gen_ai.response.finish_reasons","gen_ai.usage.input_tokens","gen_ai.usage.output_tokens","gen_ai.usage.cache_read.input_tokens","gen_ai.usage.cache_write.input_tokens","gen_ai.tool.name","gen_ai.tool.type","gen_ai.tool.call.id","lab.run_id","lab.mode","lab.synthetic","lab.phase","lab.stop_reason","lab.model_attempts","lab.external_requests","lab.tool_attempts","lab.retry_count","lab.source.fixture","lab.source.revision","lab.round","lab.attempt","lab.message_count","lab.execution_status","lab.test.status","lab.evidence.id","error.type"])
+      - context: spanevent
+        statements:
+          - keep_keys(spanevent.attributes, ["lab.evidence.ids","lab.round","lab.attempt","lab.action"])
+    log_statements:
+      - context: resource
+        statements:
+          - keep_keys(resource.attributes, ["service.name", "service.version", "lab.schema.version"])
+      - context: log
+        statements:
+          - keep_keys(log.attributes, ["lab.run_id","lab.source.fixture","lab.source.revision","lab.round","lab.attempt","lab.execution_status","lab.evidence.id","gen_ai.tool.name"])
+
+exporters:
+  otlp_grpc/lab:
+    endpoint: 127.0.0.1:14317
+    tls:
+      insecure: true
+    retry_on_failure:
+      enabled: true
+      initial_interval: 1s
+      max_interval: 4s
+      max_elapsed_time: 20s
+    sending_queue:
+      enabled: true
+      num_consumers: 1
+      queue_size: 256
+      batch:
+        flush_timeout: 100ms
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/lab]
+      exporters: [otlp_grpc/lab]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/lab]
+      exporters: [otlp_grpc/lab]

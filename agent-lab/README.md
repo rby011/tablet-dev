@@ -2,7 +2,7 @@
 
 **테스트가 실패해도 에이전트는 성공할 수 있을까?** 첫 실습에서는 테스트가 기대한 리뷰 대기시간은 **30분**인데 함수가 **3분**을 반환한 이유를 찾는다. 에이전트가 근거를 모아 원인과 수정 방향을 설명하면 분석 목표를 달성한다. 코드 수정과 테스트 통과 여부는 후속 작업에서 확인한다.
 
-이 사례로 LLM이 다음 행동을 고르는 과정과 컨트롤러가 도구를 실행하는 과정을 따라간다. 이후 같은 실행을 OpenTelemetry 트레이스로 관찰할 계획이다.
+이 사례로 LLM이 다음 행동을 고르는 과정과 컨트롤러가 도구를 실행하는 과정을 따라간다. 같은 모의 실행을 OpenTelemetry 트레이스와 로그로 재구성해 MongoDB에서 조회한다.
 
 ## 현재 위치
 
@@ -15,8 +15,9 @@
 | SDK 삽입 위치 | Controller·LLM Client·Tool Manager의 계측 시점을 설계하고 자동 계측 범위를 모의 전송으로 확인했다. | [세 컴포넌트의 계측 순서](docs/instrumentation.md) |
 | 공통 스키마 v1 제안 | 기본 필드·표준 속성·프로젝트 확장 및 로그 본문 84개 항목에 수집 조건과 주체를 연결했다. | [필드 사전](docs/common-schema.md) · [JSON](schema/agent-v1.json) |
 | KPI 26개 | 실행·시간·사용량·근거·평가를 단위와 분모별로 구분한다. | [산식과 5회 호출 검산](docs/agent-kpis.md) |
+| Collector와 MongoDB | 합성 기록을 OTLP/gRPC로 재생해 span 10개와 로그 5개를 저장하고 실행 1건으로 집계했다. | [파싱·저장·연결 설계](docs/collector-mongodb.md) · [조회 결과](examples/review-wait/mongo/query-results.json) |
 | 실험 기록 | 선택적 PR 리뷰와 GitHub Actions의 OpenAI 텍스트 응답을 확인했다. | [실행 결과와 검증 범위](experiments/2026-12-31.md) |
-| 다음 단계 | 에이전트 실행기, 실제 모델의 도구 선택, Collector와 백엔드 연동은 구현 전이다. | [계측 및 캐시 설계](docs/observability.md) |
+| 다음 단계 | 에이전트 실행기, 실제 모델의 도구 선택, 상시 수집 서비스는 구현 전이다. | [계측 및 캐시 설계](docs/observability.md) |
 
 ## 태블릿에서 예시 따라가기
 
@@ -26,6 +27,7 @@
 4. [A안 · OTel 해설 화면](examples/review-wait/otel-guide.html)을 내려받아 연다. 3차에 확보한 E03이 4차 입력에 들어가고 5차 답변에서 언급되는 과정을 따라간다. [GitHub에서 바로 읽기](docs/otel-evidence.md)와 [이전 비교안](docs/evidence-options.md)도 제공한다.
 5. 같은 화면에서 **SDK 호출 순서**를 펼친다. [3차 시퀀스와 Python 의사코드](docs/instrumentation.md)를 보며 도구의 근거 로그를 언제 발행해야 하는지 확인한다.
 6. [공통 스키마 v1](docs/common-schema.md)에서 기존 예시를 표준 키로 바꾼 [트레이스](examples/review-wait/v1/otel-traces.json)와 [로그](examples/review-wait/v1/otel-logs.json)를 대조한다. 기존 HTML은 변환 전 예시다. 두 버전은 동일한 실행을 나타낸다.
+7. [MongoDB 저장 설계](docs/collector-mongodb.md)의 3차 E03을 [도구 span](examples/review-wait/mongo/spans.json)과 [근거 로그](examples/review-wait/mongo/logs.json)에서 찾는다. [집계식](examples/review-wait/mongo/aggregations.js)으로 4·5차 입력과 최종 인용을 연결한다.
 
 <details>
 <summary>2차 요청 화면 미리 보기</summary>
