@@ -63,6 +63,7 @@ def run_mock(step, trace, telemetry=None):
         output = telemetry.snapshot()
         output["assessment"] = assessment
         output["counts"] = evaluation_counts(output)
+        output["provisional"] = output["counts"]["unconfirmed_reports"] > 0
     print(json.dumps(output, ensure_ascii=False, indent=2))
     return 0 if state["phase"] == "completed" else 1
 

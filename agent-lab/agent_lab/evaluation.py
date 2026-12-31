@@ -1,5 +1,6 @@
 """Grade a single sanitized SDK snapshot. A missing record is not an incorrect answer."""
 
+import json
 import re
 
 from .facts import FIXTURE, REVISION
@@ -27,11 +28,21 @@ def _require(condition):
         raise ValueError
 
 
+def analysis_rows(rows):
+    """Collapse exact replays, leaving conflicting copies visible for validation."""
+    unique = {}
+    for row in rows:
+        if row["scope_name"] == "agent-lab.design":
+            # Comparing decoded dicts directly would equate True with 1.
+            unique.setdefault(json.dumps(row, sort_keys=True, allow_nan=False), row)
+    return list(unique.values())
+
+
 def assess(records: dict) -> dict:
     """Consume only the analysis scope. Re-run on the full snapshot after late arrivals."""
     try:
-        spans = [s for s in records["spans"] if s["scope_name"] == "agent-lab.design"]
-        logs = [s for s in records["logs"] if s["scope_name"] == "agent-lab.design"]
+        spans = analysis_rows(records["spans"])
+        logs = analysis_rows(records["logs"])
         (root,) = [s for s in spans if s["parent_span_id"] is None]
         a = root["attributes"]
         if (

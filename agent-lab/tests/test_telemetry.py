@@ -14,8 +14,8 @@ from agent_lab.outcomes import evaluation_counts
 from agent_lab.telemetry import DESIGN, EVALUATOR, Telemetry
 from agent_lab.tools import ToolManager
 
-PENDING = {"eligible": 1, "evaluated": 0, "correct": 0}
-CORRECT = {"eligible": 1, "evaluated": 1, "correct": 1}
+PENDING = {"eligible": 1, "evaluated": 0, "correct": 0, "unconfirmed_reports": 0}
+CORRECT = {**PENDING, "evaluated": 1, "correct": 1}
 
 
 def _run(tel, **kwargs):
@@ -266,3 +266,67 @@ def test_unapproved_content_does_not_escape_or_rerun_the_agent():
         data = tel.snapshot()
         assert "private data" not in json.dumps(data)
         assert evaluation_counts(data) == PENDING
+
+
+def test_missing_report_keeps_provisional_denominator(exported):
+    data = deepcopy(exported)
+    data["logs"].pop(4)
+    assert evaluation.assess(data)["status"] == "pending"
+    counts = evaluation_counts(data)
+    assert counts["eligible"] == 1 and counts["evaluated"] == counts["correct"] == 0
+    assert counts["unconfirmed_reports"] == 1
+    # One good run plus this gap must not silently become a perfect 1/1.
+    normal = evaluation_counts(exported)
+    assert counts["eligible"] + normal["eligible"] == 2
+    assert normal["unconfirmed_reports"] == 0
+
+
+def test_identical_report_replay_counts_once(exported):
+    data = deepcopy(exported)
+    data["logs"].append(deepcopy(data["logs"][4]))
+    assert evaluation_counts(data) == evaluation_counts(exported)
+    assert evaluation.assess(data)["label"] == "correct"
+
+
+def test_same_report_key_with_different_body_holds_grade(exported):
+    data = deepcopy(exported)
+    other = deepcopy(data["logs"][4])
+    other["body"]["suggestion_code"] = "other"
+    data["logs"].append(other)
+    for _ in range(2):
+        assert evaluation.assess(data)["status"] == "pending"
+        counts = evaluation_counts(data)
+        assert counts["eligible"] == 1 and counts["evaluated"] == 0
+        assert counts["unconfirmed_reports"] == 1
+        data["logs"].reverse()
+
+
+def test_publish_after_late_report_and_identical_replay():
+    with closing(Telemetry()) as tel:
+        run = _run(tel)
+        state = run.status()
+        entries = tel._logs.get_finished_logs()
+        tel._logs.clear()
+        tel._logs.export(entries[:-1])
+        assert tel.evaluate() == {"status": "pending"}
+        assert evaluation_counts(tel.snapshot()) == {**PENDING, "unconfirmed_reports": 1}
+        tel._logs.export([entries[-1], entries[-1]])
+        assert tel.evaluate()["label"] == "correct"
+        assert evaluation_counts(tel.snapshot()) == CORRECT
+        assert run.status() == state
+
+
+def test_dropped_telemetry_does_not_trigger_duplicate_calls(monkeypatch):
+    with closing(Telemetry()) as tel:
+
+        def drop(*args, **kwargs):
+            raise RuntimeError("internal observation failure")
+
+        monkeypatch.setattr(tel._logger, "emit", drop)
+        state = _run(tel).status()
+        assert state["phase"] == "completed"
+        assert (state["llm_call_count"], state["tool_call_count"]) == (5, 4)
+        assert tel.evaluate() == {"status": "pending"}
+        data = tel.snapshot()
+        assert "internal observation failure" not in json.dumps(data)
+        assert evaluation_counts(data) == {**PENDING, "unconfirmed_reports": 1}

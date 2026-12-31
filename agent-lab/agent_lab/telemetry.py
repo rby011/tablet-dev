@@ -176,7 +176,7 @@ class Telemetry(Signals):
 
     def evaluate(self):
         """Explicit attempt. An incomplete collection has no score or evaluation trace."""
-        from .evaluation import assess
+        from .evaluation import analysis_rows, assess
 
         if self.collection_failed:
             return {"status": "pending"}
@@ -188,7 +188,7 @@ class Telemetry(Signals):
             grade = {"status": "error"}
         if grade["status"] not in ("evaluated", "error"):
             return grade
-        reports = [r for r in records["logs"] if r["event_name"] == "lab.report"]
+        reports = [r for r in analysis_rows(records["logs"]) if r["event_name"] == "lab.report"]
         if len(reports) != 1 or not self._enabled:
             return {"status": "pending"}
         report = reports[0]
