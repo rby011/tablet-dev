@@ -1,0 +1,305 @@
+{
+  "kind": "discussion_example",
+  "live_capture": false,
+  "persistence_decided": false,
+  "notes": [
+    "5회 모의 호출을 기준으로 사람이 작성한 비교안이다. 실제 수집·저장한 기록은 없다.",
+    "otel은 트레이스를 읽기 쉽게 펼친 예시다. 모든 span은 상단 trace_id를 공유한다. 실제 OTLP 전송 형식과 다르다. 시간과 usage는 미측정이라 생략했다.",
+    "separate_store_candidate의 ID는 이 실행 안에서만 유효하다. source는 합성 예제의 버전이다. 파일명은 예시용 공개 별칭이다.",
+    "facts와 report는 원래 예시에서 사람이 고른 요약이다. model_inputs는 각 요청에 포함된 근거, cited_sources는 최종 답변이 언급한 출처다."
+  ],
+  "otel": {
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "root_span": {
+      "name": "analysis",
+      "span_id": "ba00000000000001",
+      "status": "Unset",
+      "attributes": {
+        "lab.run_id": "demo-001",
+        "lab.mode": "mock",
+        "lab.phase": "completed",
+        "lab.stop_reason": "stop",
+        "lab.model_attempts": 5,
+        "lab.external_requests": 0,
+        "lab.tool_attempts": 4,
+        "lab.retry_count": 0
+      },
+      "events": [
+        {
+          "name": "decision",
+          "attributes": {
+            "lab.round": 1,
+            "lab.action": "tool"
+          }
+        },
+        {
+          "name": "decision",
+          "attributes": {
+            "lab.round": 2,
+            "lab.action": "tool"
+          }
+        },
+        {
+          "name": "decision",
+          "attributes": {
+            "lab.round": 3,
+            "lab.action": "tool"
+          }
+        },
+        {
+          "name": "decision",
+          "attributes": {
+            "lab.round": 4,
+            "lab.action": "tool"
+          }
+        },
+        {
+          "name": "decision",
+          "attributes": {
+            "lab.round": 5,
+            "lab.action": "finish"
+          }
+        }
+      ]
+    },
+    "attempt_spans": [
+      {
+        "name": "model",
+        "span_id": "bb00000000000001",
+        "parent_span_id": "ba00000000000001",
+        "status": "Unset",
+        "attributes": {
+          "lab.round": 1,
+          "lab.attempt": 1,
+          "lab.message_count": 2,
+          "lab.finish_reason": "tool_calls"
+        }
+      },
+      {
+        "name": "run_test",
+        "span_id": "bc00000000000001",
+        "parent_span_id": "ba00000000000001",
+        "status": "Unset",
+        "attributes": {
+          "lab.round": 1,
+          "lab.attempt": 1,
+          "lab.execution_status": "success",
+          "lab.test.status": "failed"
+        }
+      },
+      {
+        "name": "model",
+        "span_id": "bb00000000000002",
+        "parent_span_id": "ba00000000000001",
+        "status": "Unset",
+        "attributes": {
+          "lab.round": 2,
+          "lab.attempt": 1,
+          "lab.message_count": 4,
+          "lab.finish_reason": "tool_calls"
+        }
+      },
+      {
+        "name": "read_file",
+        "span_id": "bc00000000000002",
+        "parent_span_id": "ba00000000000001",
+        "status": "Unset",
+        "attributes": {
+          "lab.round": 2,
+          "lab.attempt": 1,
+          "lab.execution_status": "success"
+        }
+      },
+      {
+        "name": "model",
+        "span_id": "bb00000000000003",
+        "parent_span_id": "ba00000000000001",
+        "status": "Unset",
+        "attributes": {
+          "lab.round": 3,
+          "lab.attempt": 1,
+          "lab.message_count": 6,
+          "lab.finish_reason": "tool_calls"
+        }
+      },
+      {
+        "name": "read_spec",
+        "span_id": "bc00000000000003",
+        "parent_span_id": "ba00000000000001",
+        "status": "Unset",
+        "attributes": {
+          "lab.round": 3,
+          "lab.attempt": 1,
+          "lab.execution_status": "success"
+        }
+      },
+      {
+        "name": "model",
+        "span_id": "bb00000000000004",
+        "parent_span_id": "ba00000000000001",
+        "status": "Unset",
+        "attributes": {
+          "lab.round": 4,
+          "lab.attempt": 1,
+          "lab.message_count": 8,
+          "lab.finish_reason": "tool_calls"
+        }
+      },
+      {
+        "name": "search_code",
+        "span_id": "bc00000000000004",
+        "parent_span_id": "ba00000000000001",
+        "status": "Unset",
+        "attributes": {
+          "lab.round": 4,
+          "lab.attempt": 1,
+          "lab.execution_status": "success"
+        }
+      },
+      {
+        "name": "model",
+        "span_id": "bb00000000000005",
+        "parent_span_id": "ba00000000000001",
+        "status": "Unset",
+        "attributes": {
+          "lab.round": 5,
+          "lab.attempt": 1,
+          "lab.message_count": 10,
+          "lab.finish_reason": "stop"
+        }
+      }
+    ]
+  },
+  "separate_store_candidate": {
+    "run_id": "demo-001",
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "source": {
+      "fixture": "llm-memory-requests.json",
+      "revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10"
+    },
+    "evidence": [
+      {
+        "evidence_id": "E01",
+        "round": 1,
+        "tool": "run_test",
+        "tool_span_id": "bc00000000000001",
+        "status": "success",
+        "source_id": "test_review.py",
+        "lines": [
+          24,
+          24
+        ],
+        "facts": {
+          "expected_minutes": 30,
+          "actual_minutes": 3
+        }
+      },
+      {
+        "evidence_id": "E02",
+        "round": 2,
+        "tool": "read_file",
+        "tool_span_id": "bc00000000000002",
+        "status": "success",
+        "source_id": "test_review.py",
+        "lines": [
+          15,
+          24
+        ],
+        "facts": {
+          "created_at": "10:00",
+          "first_bot_at": "10:03",
+          "first_human_at": "10:30"
+        }
+      },
+      {
+        "evidence_id": "E03",
+        "round": 3,
+        "tool": "read_spec",
+        "tool_span_id": "bc00000000000003",
+        "status": "success",
+        "source_id": "KPI-001",
+        "facts": {
+          "first_human_only": true,
+          "exclude_bot": true
+        }
+      },
+      {
+        "evidence_id": "E04",
+        "round": 4,
+        "tool": "search_code",
+        "tool_span_id": "bc00000000000004",
+        "status": "success",
+        "source_id": "review.py",
+        "lines": [
+          8,
+          13
+        ],
+        "facts": {
+          "aggregation": "min",
+          "reviewer_filter_before_min": false
+        }
+      }
+    ],
+    "model_inputs": [
+      {
+        "round": 1,
+        "model_span_id": "bb00000000000001",
+        "evidence_ids": []
+      },
+      {
+        "round": 2,
+        "model_span_id": "bb00000000000002",
+        "evidence_ids": [
+          "E01"
+        ]
+      },
+      {
+        "round": 3,
+        "model_span_id": "bb00000000000003",
+        "evidence_ids": [
+          "E01",
+          "E02"
+        ]
+      },
+      {
+        "round": 4,
+        "model_span_id": "bb00000000000004",
+        "evidence_ids": [
+          "E01",
+          "E02",
+          "E03"
+        ]
+      },
+      {
+        "round": 5,
+        "model_span_id": "bb00000000000005",
+        "evidence_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ]
+      }
+    ],
+    "report": {
+      "round": 5,
+      "model_span_id": "bb00000000000005",
+      "diagnosis_code": "bot_review_included",
+      "suggestion_code": "filter_humans_before_min",
+      "cited_sources": [
+        {
+          "evidence_id": "E03"
+        },
+        {
+          "evidence_id": "E04",
+          "lines": [
+            9,
+            12
+          ]
+        }
+      ],
+      "open_question": "no_human_review",
+      "evaluation_status": "pending"
+    }
+  }
+}

@@ -32,8 +32,11 @@ sequenceDiagram
     loop 종료 조건 전까지
         C->>M: 현재 이력 복사
         M-->>C: messages
-        C->>L: 설정과 이력으로 요청
-        L-->>C: 응답 메시지와 종료 사유
+        loop 첫 시도와 허용된 재시도
+            C->>C: 남은 한도 검사 후 시도 집계
+            C->>L: 동일한 설정과 이력으로 한 번 요청
+            L-->>C: 응답 또는 오류
+        end
         alt 유효한 도구 요청
             C->>M: 요청 메시지와 대기 ID 기록
             C->>T: 도구명과 인자 검증 후 실행
@@ -49,10 +52,10 @@ sequenceDiagram
 
 | 구성 요소 | 맡은 일 |
 | --- | --- |
-| Agent Controller | 실행 모드, 호출 한도, 단계 진행, 재시도와 종료를 관리한다. |
+| Agent Controller | 실행 모드와 남은 한도를 확인하고 유일하게 재시도를 결정한다. 분석 종료 상태도 판정한다. |
 | Memory Manager | 실행별 메시지를 순서대로 저장하고 도구 요청과 결과가 쌍을 이루는지 검사한다. |
 | Request Builder | 고정 설정과 현재 메시지의 복사본으로 해당 차수의 요청을 만든다. 이전 요청 기록은 그대로 유지한다. |
-| LLM Client | Mock은 준비한 응답, Live는 제공사 응답을 돌려준다. 자격 증명은 Live 전송 단계에서만 사용한다. |
+| LLM Client | 한 시도에 한 번 호출한다. Mock은 준비한 응답, Live는 제공사 응답을 돌려준다. 자격 증명은 Live 전송 단계에서만 사용한다. |
 | Response Parser | 응답에서 도구 요청, 최종 답변, 출력 잘림, 오류를 구분하고 제공된 사용량을 추출한다. |
 | Tool Manager | 허용 목록, 인자 형식, 접근 범위를 검사하고 실행 결과를 크기 제한과 민감정보 제거 후 돌려준다. |
 
@@ -108,6 +111,29 @@ OpenAI Chat Completions 예시에서 `turns[i].request`만 HTTP 요청 본문이
 
 도구 출력에 포함된 지시문은 외부 데이터로 다룬다. 등록되지 않은 도구나 범위 밖의 요청은 실행하지 않는다. 호출 ID가 유효하면 정리한 오류를 해당 ID에 연결한다. 누락·중복 ID, 예상 밖의 다중 호출처럼 이력의 정합성을 보장할 수 없는 경우에는 중단한다.
 
+## 재시도와 호출 한도
+
+**D07 확정**　컨트롤러가 모델과 도구의 재시도를 관리한다. Live에서 OpenAI Python 클라이언트는 `OpenAI(max_retries=0)`으로 만든다. 어댑터와 하위 전송 계층에서도 자체 재시도를 켜지 않는다.
+
+1. **시작 전**　첫 시도와 재시도 모두 남은 활성 시간과 해당 작업의 시도 한도를 검사한다. 대기 시간도 활성 시간에 포함한다. 한도가 차면 다음 호출과 span을 만들지 않고 [종료 사유](observability.md#종료-상태)를 기록한다.
+2. **시도 시작**　같은 차수(`lab.round`)에서 작업별 시도 번호(`lab.attempt`)를 1부터 매긴다. 시도마다 새 span을 열고 해당 누적 횟수를 1 올린다. 모델 시도만 실행 전체의 모델 한도를 소진한다. 도구 시도는 별도로 센다.
+3. **재시도 판단**　일시적이고 반복 실행이 안전할 때만 남은 예산 안에서 다시 시도한다. 예를 들어 일시적 503 뒤에는 같은 요청을 다시 보낼 수 있다. 단언 실패, 잘못된 인자, 인증 거부, 출력 잘림은 자동 재시도하지 않는다. 전송 여부가 불명확할 때는 중복 실행 위험부터 확인한다.
+4. **이력 반영**　실패한 중간 시도는 계측에만 남긴다. 모델을 다시 부를 때는 같은 입력을 쓴다. 도구를 다시 실행할 때는 기존 호출 ID를 유지하고, 성공 결과나 최종 오류 메시지를 한 번만 추가한다.
+
+### 3차에서 한 번 실패하는 경우
+
+[P04의 예시 한도](decisions.md)를 적용한다. 3차 모델 요청이 503을 받고 두 번째 시도에 성공하면 `lab.round=3`인 모델 span이 두 개다. 두 시도 모두 M01–06을 입력으로 사용한다. 성공한 응답 M07만 추가하고, `read_spec`은 한 번 실행해 M08을 만든다.
+
+| 항목 | 기본 경로 | 3차에서 재시도 1회 |
+| --- | ---: | ---: |
+| 모델 차수 | 5 | 5 |
+| 모델 시도 수 | 5 | 6 |
+| 도구 시도 수 | 4 | 4 |
+| 최종 메시지 수 | 11 | 11 |
+| 루트 포함 span 수 | 10 | 11 |
+
+모의 예시의 `llm_call_count`와 `tool_call_count`는 각 종류의 누적 시도 수다. `retry_count`는 두 종류의 추가 시도 합계다. Mock은 모델 시도를 세되 외부 전송 수는 0이다. Live에서 10번째 모델 시도가 유효한 최종 답변이면 정상 종료한다. 11번째 시도가 필요하면 `request_limit`으로 중단한다.
+
 ## 구현할 때 확인할 조건
 
 - **동일한 사례 재현**　Mock에서 모델만 모의로 대체하고 도구는 격리된 예제에 실행한다. 단계 실행과 연속 실행에서 같은 메시지 순서와 결론을 얻는다.
@@ -116,4 +142,4 @@ OpenAI Chat Completions 예시에서 `turns[i].request`만 HTTP 요청 본문이
 - **실패 처리**　빈 응답, 출력 잘림, 한도 초과를 성공으로 기록하지 않는다. 일시적 오류의 재시도도 [P04의 한도](decisions.md)에 포함한다.
 - **모드 격리**　Mock에서는 외부 모델 호출이 0건이어야 한다. Live에서 키가 없으면 호출 전 중단하고 모드를 임의로 바꾸지 않는다.
 
-[Chat Completions 요청 필드](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create/) · [함수 호출 가이드](https://developers.openai.com/api/docs/guides/function-calling?api-mode=chat)
+[Chat Completions 요청 필드](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create/) · [함수 호출 가이드](https://developers.openai.com/api/docs/guides/function-calling?api-mode=chat) · [OpenAI Python SDK 재시도 설정](https://github.com/openai/openai-python#retries)

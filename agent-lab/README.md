@@ -10,6 +10,8 @@
 | --- | --- | --- |
 | 프로젝트 결정 | 테스트 실패 분석부터 시작하고 구현에 앞서 설계를 정리한다. | [결정과 미결 사항](docs/decisions.md) |
 | 모의 사례 | 요청 5회, 도구 결과 4개, 최종 답변 1개를 구성했다. | [차수별 해설](docs/agent-loop.md) |
+| 리뷰 반영 | 분석 실패 기록과 컨트롤러의 재시도 관리를 확정했다. | [종료 상태](docs/observability.md#종료-상태) · [재시도와 호출 한도](docs/agent-loop.md#재시도와-호출-한도) |
+| 논의 중 | 메모리를 비우기 전에 어떤 근거를 반환하고 보관할지 비교한다. | [1~5차 OTel과 근거 기록 비교](docs/evidence-options.md) |
 | 실험 기록 | 선택적 PR 리뷰와 GitHub Actions의 OpenAI 텍스트 응답을 확인했다. | [실행 결과와 검증 범위](experiments/2026-12-31.md) |
 | 다음 단계 | 에이전트 실행기, 모델의 실제 도구 선택, 트레이스 수집은 구현 전이다. | [계측 및 캐시 설계](docs/observability.md) |
 
@@ -18,6 +20,7 @@
 1. [5회 호출 표](docs/agent-loop.md)에서 매 요청에 새로 들어간 메시지를 확인한다. GitHub에서 바로 읽을 수 있다.
 2. [LLM 호출과 메모리 HTML](examples/review-wait/llm-memory-guide.html)을 **Download raw file**로 내려받아 브라우저에서 연다. 차수별 탭과 **요청 본문 전체**를 펼쳐 비교한다. API 키나 인터넷 연결 없이 볼 수 있다.
 3. [같은 예시의 JSON](examples/review-wait/llm-memory-requests.json)에서 `turns[0].tool_result_message`와 `turns[1].request.messages[3]`을 비교한다. 같은 도구 결과가 다음 요청에 그대로 실린다.
+4. HTML의 **기록 비교**에서 3차에 확보한 E03이 4차 입력에 들어가고 5차 답변에서 언급되는 과정을 따라간다. [OTel과 근거 자료 예시 JSON](examples/review-wait/telemetry-and-evidence.json)은 논의용이다.
 
 <details>
 <summary>2차 요청 화면 미리 보기</summary>
