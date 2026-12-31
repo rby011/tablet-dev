@@ -1,0 +1,222 @@
+{
+  "state": {
+    "phase": "failed",
+    "stop_reason": "invalid_response",
+    "revision": 12,
+    "round": 2,
+    "llm_call_count": 2,
+    "tool_call_count": 1,
+    "external_requests": 2,
+    "retry_count": 0,
+    "message_count": 4,
+    "pending_tool_call_id": null,
+    "report": null
+  },
+  "grade": {
+    "status": "ineligible"
+  },
+  "snapshot": {
+    "spans": [
+      {
+        "trace_id": "c52f8e2b5c4a3356c8aea58c4ef255e8",
+        "span_id": "26ebee9e6ae67f6c",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "chat gpt-5.4-mini",
+        "parent_span_id": "079c9d5517b9f060",
+        "kind": "CLIENT",
+        "start_ns": 1798705979244637603,
+        "end_ns": 1798705981081240085,
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-5.4-mini",
+          "lab.message_count": 2,
+          "lab.round": 1,
+          "lab.attempt": 1,
+          "gen_ai.response.model": "gpt-5.4-mini-2026-03-17",
+          "gen_ai.usage.input_tokens": 1333,
+          "gen_ai.usage.output_tokens": 21,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.response.finish_reasons": [
+            "tool_calls"
+          ]
+        },
+        "events": [
+          {
+            "name": "lab.input.ready",
+            "time_ns": 1798705979244662240,
+            "attributes": {
+              "lab.evidence.ids": []
+            }
+          }
+        ]
+      },
+      {
+        "trace_id": "c52f8e2b5c4a3356c8aea58c4ef255e8",
+        "span_id": "7c1ca2267693e46d",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "execute_tool run_test",
+        "parent_span_id": "079c9d5517b9f060",
+        "kind": "INTERNAL",
+        "start_ns": 1798705981081394124,
+        "end_ns": 1798705981340364860,
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.agent.name": "test-failure-analyst",
+          "gen_ai.tool.name": "run_test",
+          "gen_ai.tool.type": "function",
+          "lab.round": 1,
+          "lab.attempt": 1,
+          "lab.execution_status": "success",
+          "lab.test.status": "failed",
+          "lab.evidence.id": "E01"
+        },
+        "events": []
+      },
+      {
+        "trace_id": "c52f8e2b5c4a3356c8aea58c4ef255e8",
+        "span_id": "7d75e5ddb24a1e87",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "chat gpt-5.4-mini",
+        "parent_span_id": "079c9d5517b9f060",
+        "kind": "CLIENT",
+        "start_ns": 1798705981340647129,
+        "end_ns": 1798705982538293378,
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-5.4-mini",
+          "lab.message_count": 4,
+          "lab.round": 2,
+          "lab.attempt": 1,
+          "gen_ai.response.model": "gpt-5.4-mini-2026-03-17",
+          "gen_ai.usage.input_tokens": 1396,
+          "gen_ai.usage.output_tokens": 51,
+          "gen_ai.usage.cache_read.input_tokens": 1152,
+          "gen_ai.response.finish_reasons": [
+            "stop"
+          ]
+        },
+        "events": [
+          {
+            "name": "lab.input.ready",
+            "time_ns": 1798705981340665126,
+            "attributes": {
+              "lab.evidence.ids": [
+                "E01"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "trace_id": "c52f8e2b5c4a3356c8aea58c4ef255e8",
+        "span_id": "079c9d5517b9f060",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "invoke_agent test-failure-analyst",
+        "parent_span_id": null,
+        "kind": "INTERNAL",
+        "start_ns": 1798705979244409435,
+        "end_ns": 1798705982538672340,
+        "status_code": 2,
+        "attributes": {
+          "lab.run_id": "9c4da405209d44f6b572fd122d833b71",
+          "lab.source.fixture": "review-wait-v1",
+          "lab.source.revision": "307cb24d513af7c0314c45bde4795064f2cfa7f1",
+          "gen_ai.operation.name": "invoke_agent",
+          "gen_ai.agent.name": "test-failure-analyst",
+          "lab.mode": "live",
+          "lab.synthetic": true,
+          "lab.pace": "continuous",
+          "lab.evaluation.enabled": true,
+          "lab.phase": "failed",
+          "lab.stop_reason": "invalid_response",
+          "lab.model_attempts": 2,
+          "lab.tool_attempts": 1,
+          "lab.external_requests": 2,
+          "lab.retry_count": 0,
+          "lab.active_ms": 3294,
+          "error.type": "invalid_response"
+        },
+        "events": [
+          {
+            "name": "decision",
+            "time_ns": 1798705981081323880,
+            "attributes": {
+              "lab.round": 1,
+              "lab.attempt": 1,
+              "lab.action": "tool"
+            }
+          }
+        ]
+      }
+    ],
+    "logs": [
+      {
+        "trace_id": "c52f8e2b5c4a3356c8aea58c4ef255e8",
+        "span_id": "7c1ca2267693e46d",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "event_name": "lab.evidence",
+        "time_ns": 1798705981340265123,
+        "observed_ns": 1798705981340295958,
+        "severity_number": 9,
+        "severity_text": "INFO",
+        "attributes": {
+          "lab.run_id": "9c4da405209d44f6b572fd122d833b71",
+          "lab.source.fixture": "review-wait-v1",
+          "lab.source.revision": "307cb24d513af7c0314c45bde4795064f2cfa7f1",
+          "lab.round": 1,
+          "lab.attempt": 1,
+          "gen_ai.tool.name": "run_test",
+          "lab.execution_status": "success",
+          "lab.evidence.id": "E01"
+        },
+        "body": {
+          "source_id": "test_review.py",
+          "lines": [
+            24,
+            24
+          ],
+          "facts": {
+            "expected_minutes": 30,
+            "actual_minutes": 3
+          }
+        }
+      }
+    ]
+  },
+  "http_status": 200,
+  "error": null,
+  "otlp": [
+    "0ac6110a3c0a1b0a0c736572766963652e6e616d65120b0a096167656e742d6c61620a1d0a126c61622e736368656d612e76657273696f6e12070a05312e312e301285110a190a106167656e742d6c61622e64657369676e1205312e312e301289040a10c52f8e2b5c4a3356c8aea58c4ef255e8120826ebee9e6ae67f6c2208079c9d5517b9f0602a1163686174206770742d352e342d6d696e69300339a36d3fe48e49f6184115c2b7518f49f6184a1f0a1567656e5f61692e6f7065726174696f6e2e6e616d6512060a04636861744a200a1467656e5f61692e70726f76696465722e6e616d6512080a066f70656e61694a260a1467656e5f61692e726571756573742e6d6f64656c120e0a0c6770742d352e342d6d696e694a170a116c61622e6d6573736167655f636f756e74120218024a0f0a096c61622e726f756e64120218014a110a0b6c61622e617474656d7074120218014a320a1567656e5f61692e726573706f6e73652e6d6f64656c12190a176770742d352e342d6d696e692d323032362d30332d31374a200a1967656e5f61692e75736167652e696e7075745f746f6b656e73120318b50a4a200a1a67656e5f61692e75736167652e6f75747075745f746f6b656e73120218154a2a0a2467656e5f61692e75736167652e63616368655f726561642e696e7075745f746f6b656e73120218004a320a1e67656e5f61692e726573706f6e73652e66696e6973685f726561736f6e7312102a0e0a0c0a0a746f6f6c5f63616c6c735a3209e0cd3fe48e49f618120f6c61622e696e7075742e72656164791a160a106c61622e65766964656e63652e69647312022a007a0085010001000012ed020a10c52f8e2b5c4a3356c8aea58c4ef255e812087c1ca2267693e46d2208079c9d5517b9f0602a15657865637574655f746f6f6c2072756e5f74657374300139cc1bba518f49f618413cb029618f49f6184a270a1567656e5f61692e6f7065726174696f6e2e6e616d65120e0a0c657865637574655f746f6f6c4a2b0a1167656e5f61692e6167656e742e6e616d6512160a14746573742d6661696c7572652d616e616c7973744a1e0a1067656e5f61692e746f6f6c2e6e616d65120a0a0872756e5f746573744a1e0a1067656e5f61692e746f6f6c2e74797065120a0a0866756e6374696f6e4a0f0a096c61622e726f756e64120218014a110a0b6c61622e617474656d7074120218014a210a146c61622e657865637574696f6e5f73746174757312090a07737563636573734a1b0a0f6c61622e746573742e73746174757312080a066661696c65644a180a0f6c61622e65766964656e63652e696412050a034530317a00850100010000128b040a10c52f8e2b5c4a3356c8aea58c4ef255e812087d75e5ddb24a1e872208079c9d5517b9f0602a1163686174206770742d352e342d6d696e69300339d9fe2d618f49f6184182a090a88f49f6184a1f0a1567656e5f61692e6f7065726174696f6e2e6e616d6512060a04636861744a200a1467656e5f61692e70726f76696465722e6e616d6512080a066f70656e61694a260a1467656e5f61692e726571756573742e6d6f64656c120e0a0c6770742d352e342d6d696e694a170a116c61622e6d6573736167655f636f756e74120218044a0f0a096c61622e726f756e64120218024a110a0b6c61622e617474656d7074120218014a320a1567656e5f61692e726573706f6e73652e6d6f64656c12190a176770742d352e342d6d696e692d323032362d30332d31374a200a1967656e5f61692e75736167652e696e7075745f746f6b656e73120318f40a4a200a1a67656e5f61692e75736167652e6f75747075745f746f6b656e73120218334a2b0a2467656e5f61692e75736167652e63616368655f726561642e696e7075745f746f6b656e7312031880094a2c0a1e67656e5f61692e726573706f6e73652e66696e6973685f726561736f6e73120a2a080a060a0473746f705a390926452e618f49f618120f6c61622e696e7075742e72656164791a1d0a106c61622e65766964656e63652e69647312092a070a050a034530317a0085010001000012dd050a10c52f8e2b5c4a3356c8aea58c4ef255e81208079c9d5517b9f0602a21696e766f6b655f6167656e7420746573742d6661696c7572652d616e616c7973743001395bf23be48e49f61841d46896a88f49f6184a300a0a6c61622e72756e5f696412220a2039633464613430353230396434346636623537326664313232643833336237314a260a126c61622e736f757263652e6669787475726512100a0e7265766965772d776169742d76314a410a136c61622e736f757263652e7265766973696f6e122a0a28333037636232346435313361663763303331346334356264653437393530363466326366613766314a270a1567656e5f61692e6f7065726174696f6e2e6e616d65120e0a0c696e766f6b655f6167656e744a2b0a1167656e5f61692e6167656e742e6e616d6512160a14746573742d6661696c7572652d616e616c7973744a120a086c61622e6d6f646512060a046c6976654a130a0d6c61622e73796e746865746963120210014a180a086c61622e70616365120c0a0a636f6e74696e756f75734a1c0a166c61622e6576616c756174696f6e2e656e61626c6564120210014a150a096c61622e706861736512080a066661696c65644a250a0f6c61622e73746f705f726561736f6e12120a10696e76616c69645f726573706f6e73654a180a126c61622e6d6f64656c5f617474656d707473120218024a170a116c61622e746f6f6c5f617474656d707473120218014a1b0a156c61622e65787465726e616c5f7265717565737473120218024a150a0f6c61622e72657472795f636f756e74120218004a140a0d6c61622e6163746976655f6d73120318de194a200a0a6572726f722e7479706512120a10696e76616c69645f726573706f6e73655a4d096809b9518f49f61812086465636973696f6e1a0f0a096c61622e726f756e64120218011a110a0b6c61622e617474656d7074120218011a140a0a6c61622e616374696f6e12060a04746f6f6c7a021802850100010000",
+    "0ab9040a3c0a1b0a0c736572766963652e6e616d65120b0a096167656e742d6c61620a1d0a126c61622e736368656d612e76657273696f6e12070a05312e312e3012f8030a190a106167656e742d6c61622e64657369676e1205312e312e3012da0309a32a28618f49f61810091a04494e464f2a71326f0a1d0a09736f757263655f696412100a0e746573745f7265766965772e70790a130a056c696e6573120a2a080a0218180a0218180a390a0566616374731230322e0a160a1065787065637465645f6d696e757465731202181e0a140a0e61637475616c5f6d696e757465731202180332300a0a6c61622e72756e5f696412220a20396334646134303532303964343466366235373266643132326438333362373132260a126c61622e736f757263652e6669787475726512100a0e7265766965772d776169742d763132410a136c61622e736f757263652e7265766973696f6e122a0a2833303763623234643531336166376330333134633435626465343739353036346632636661376631320f0a096c61622e726f756e641202180132110a0b6c61622e617474656d707412021801321e0a1067656e5f61692e746f6f6c2e6e616d65120a0a0872756e5f7465737432210a146c61622e657865637574696f6e5f73746174757312090a077375636365737332180a0f6c61622e65766964656e63652e696412050a0345303145030000004a10c52f8e2b5c4a3356c8aea58c4ef255e852087c1ca2267693e46d5916a328618f49f618620c6c61622e65766964656e6365"
+  ]
+}

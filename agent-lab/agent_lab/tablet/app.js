@@ -39,6 +39,7 @@
     frames,
     playing = false;
   let csrf,
+    live,
     timer,
     epoch = 0,
     sending = false;
@@ -66,10 +67,66 @@
       "lab.evidence.ids",
     ) || [];
   const eid = (r) => attr(r, "lab.evidence.id");
-  const title = (n) => `${n}차 · ${labels[n]}`;
+  const isLive = (s) => s?.mode === "live";
+  const toolAt = (s, n) =>
+    operator(s, "execute_tool")
+      .filter((t) => round(t) === n)
+      .at(-1);
+  const toolName = (t) => attr(t, "gen_ai.tool.name");
+  const toolLabels = {
+    run_test: "실패 재현",
+    read_file: "테스트 확인",
+    read_spec: "사양 조회",
+    search_code: "구현 검색",
+  };
+  function stepLabel(s, m) {
+    if (!isLive(s)) return labels[round(m)];
+    if (m.status_code === 2) return "요청 오류";
+    const name = toolName(toolAt(s, round(m)));
+    if (name) return toolLabels[name] ?? "도구 호출";
+    if (round(m) === s.round && s.report) return "최종 진단";
+    return "모델 응답";
+  }
   const list = (array) => array.map(pill).join(" ") || "<small>아직 없음</small>";
   const control = (id, text, style = "") => `<button id="${id}" class="${style}">${esc(text)}</button>`;
   const evidence = (n) => state.signals.logs.find((l) => round(l) === n && l.event_name === "lab.evidence");
+  function setSession(session) {
+    csrf = session.csrf;
+    const c = session.live;
+    live =
+      c?.model === "gpt-5.4-mini" &&
+      typeof c.fixture === "string" &&
+      c.fixture &&
+      typeof c.source_revision === "string" &&
+      c.source_revision &&
+      c.max_requests === 10 &&
+      c.max_completion_tokens === 1024
+        ? c
+        : null;
+  }
+  function setupMode() {
+    const enabled = live && $("#mode").value === "live";
+    $("#mode-picker").hidden = !live;
+    $("#faults").hidden = $(".guide").hidden = !!enabled;
+    $("#live-info").hidden = !enabled;
+    $("#live-consent").checked = false;
+    $("#scenario").value = "normal";
+    $("#description").textContent = scenarios.normal[1];
+    document.body.dataset.mode = enabled ? "live" : "mock";
+    $(".out").textContent = enabled ? "Live · 외부 전송 전" : "Mock · 외부 0회";
+    if (enabled) {
+      $("#live-target").textContent =
+        `모델 ${live.model} · 과제 ${live.fixture} · 버전 ${live.source_revision}`;
+      $("#live-limits").textContent =
+        `재시도 포함 최대 ${live.max_requests}회 · 요청당 출력 최대 ${live.max_completion_tokens}토큰. 입력이 누적되어 비용은 달라집니다. 중단해도 이미 전송한 요청에는 요금이 부과될 수 있습니다.`;
+    }
+    $("#controls").innerHTML = buttons(null);
+    gateStart();
+  }
+  function gateStart() {
+    const blocked = $("#mode").value === "live" && !(live && $("#live-consent").checked);
+    for (const b of document.querySelectorAll("#start,#auto")) b.disabled = blocked;
+  }
   function meaning(log) {
     if (!log) return "도구 결과 대기";
     const f = log.body.facts;
@@ -79,9 +136,13 @@
       case "read_file":
         return `PR 생성 ${f.created_at} · 봇 ${f.first_bot_at} · 사람 ${f.first_human_at}`;
       case "read_spec":
-        return "봇 리뷰를 제외하고 첫 사람 리뷰까지의 시간을 계산합니다.";
+        return f.exclude_bot && f.first_human_only
+          ? "봇 리뷰를 제외하고 첫 사람 리뷰까지의 시간을 계산합니다."
+          : "사양 확인 필요";
       case "search_code":
-        return "리뷰어를 걸러내기 전에 가장 이른 시각을 선택합니다.";
+        return f.aggregation === "min" && f.reviewer_filter_before_min === false
+          ? "리뷰어를 걸러내기 전에 가장 이른 시각을 선택합니다."
+          : "구현 확인 필요";
     }
   }
   function meters(spans, events, logs) {
@@ -95,6 +156,36 @@
         .map(([n, k]) => `<div><b>${n}</b><small>${k}</small></div>`)
         .join("") +
       "</div>"
+    );
+  }
+  const measured = (value, unit = "") => (Number.isFinite(value) ? value + unit : "—");
+  function usage(s) {
+    const rows = operator(s, "chat").map((m) => {
+      const elapsed =
+        m.end_ns && m.start_ns ? Math.round(Number(BigInt(m.end_ns) - BigInt(m.start_ns)) / 1e6) : null;
+      const cells = ["input_tokens", "output_tokens", "cache_read.input_tokens"].map((key) =>
+        attr(m, "gen_ai.usage." + key),
+      );
+      return `<tr aria-current="${round(m) === turn && tries(m) === attempt}"><th scope="row">${round(m)}·${tries(m)}${m.status_code === 2 ? " 실패" : ""}</th>${[...cells, elapsed].map((value) => `<td>${measured(value)}</td>`).join("")}</tr>`;
+    });
+    if (!rows.length) return note("아직 완료된 모델 호출이 없습니다.");
+    return (
+      '<h3>시도별 토큰 · SDK</h3><table id="usage" aria-label="모델 시도별 토큰과 소요 시간"><thead><tr><th>차수·시도</th><th>입력</th><th>출력</th><th>캐시</th><th>시간(ms)</th></tr></thead><tbody>' +
+      rows.join("") +
+      "</tbody></table><small>캐시는 입력 중 재사용한 토큰입니다. 0은 재사용 없음, —는 미확인입니다. 시간은 모델 호출 구간입니다.</small>"
+    );
+  }
+  function tokenMetrics(m) {
+    return (
+      stat("K14 사용량 수집률", measured(m.usage_coverage_pct, "%")) +
+      stat("K15 입력 / 출력 토큰", `${measured(m.input_tokens)} / ${measured(m.output_tokens)}`) +
+      stat("K16 캐시 읽기 비율", measured(m.cache_read_pct, "%")) +
+      stat("캐시 표본", measured(m.cache_sample_count, "건")) +
+      stat(
+        "재사용 / 표본 입력",
+        `${measured(m.paired_cache_read_tokens)} / ${measured(m.paired_input_tokens)}`,
+      ) +
+      "<small>확인된 표본만 합산합니다. —는 미산출입니다.</small>"
     );
   }
   function metrics(s) {
@@ -126,7 +217,8 @@
         : "") +
       (k?.measures
         ? stat("K03 전체 시간", Math.round(k.measures.total_ms) + " ms") +
-          stat("활성 시간", k.active_ms + " ms")
+          stat("활성 시간", k.active_ms + " ms") +
+          (isLive(s) ? tokenMetrics(k.measures) : "")
         : "") +
       stat("규칙 평가", grades[o.evaluation]) +
       (k?.counts
@@ -152,7 +244,7 @@
           ? summary[i]
           : i % 2
             ? `${eid(item) ?? "—"} · ${meaning(item)}`
-            : `${row?.function || attr(item, "gen_ai.tool.name") || "도구"} 요청`;
+            : `${row?.function || toolName(item) || toolName(toolAt(s, n)) || "도구"} 요청`;
       return `<div class="line ${i >= count - 2 ? "new" : ""}"><small>M${nth(i + 1)}</small><strong>${esc(role)}</strong><span>${esc(body)}</span></div>`;
     });
     let html = `<h3>모델 입력 · 메시지 ${count}개</h3><div class="pills"><small>포함된 근거</small> ${list(ids)}</div>`;
@@ -162,6 +254,7 @@
         '<div class="subhead label">이번에 추가된 메시지</div>';
     html += messages.slice(-2).join("") + '<h3 class="subhead">모델 응답</h3>';
     if (m.status_code === 2) {
+      if (isLive(s)) return html + note("모델 호출 실패", attr(m, "error.type") || "원인 미확인", "warn");
       const interrupted = s.stop_reason === "user_cancelled" && s.retry_count === 0;
       return (
         html +
@@ -178,12 +271,24 @@
       const fn = s.memory?.[count],
         arg = fn?.arguments;
       html += stat(`M${nth(count + 1)} · 도구 요청`, attr(tool, "gen_ai.tool.name"));
-      if (arg) html += code(arg);
+      if (arg) {
+        // Memory.outline exposes only the registered fixture argument.
+        if (isLive(s)) {
+          const key = { run_test: "test_name", read_file: "path", read_spec: "name", search_code: "keyword" }[
+            fn.function
+          ];
+          if (key && arg[key]) html += stat("도구 인자 · " + key, arg[key]);
+        } else html += code(arg);
+      }
+      if (isLive(s) && tool.status_code === 2)
+        return html + note("도구 실행 실패", attr(tool, "error.type") || "원인 미확인", "warn");
       if (log)
         html +=
           note(`M${nth(count + 2)} · ${eid(log)} 도구 결과`, meaning(log), "good") +
-          `<small>다음 입력은 메시지 ${count + 2}개입니다. 방금 얻은 ${eid(log)}은 ${turn}차 입력에는 없습니다.</small>`;
-    } else if (s.report) {
+          (isLive(s)
+            ? ""
+            : `<small>다음 입력은 메시지 ${count + 2}개입니다. 방금 얻은 ${eid(log)}은 ${turn}차 입력에는 없습니다.</small>`);
+    } else if (s.report && s.round === turn) {
       html += diagnosis(s);
     } else if (s.stop_reason === "output_truncated") {
       html += note(
@@ -197,6 +302,34 @@
   function diagnosis(s) {
     if (!s.report) return note("진단 보고서 없음");
     const refs = s.report.cited_sources;
+    if (isLive(s)) {
+      const { diagnosis_code, suggestion_code, open_question } = s.report;
+      const diagnosis = {
+        bot_review_included: "봇 리뷰 포함",
+        insufficient_evidence: "근거 부족",
+        other: "기타",
+      };
+      const suggestion = {
+        filter_humans_before_min: "사람 리뷰를 먼저 선별한 뒤 최솟값 계산",
+        request_more_evidence: "추가 근거 요청",
+        other: "기타",
+      };
+      return (
+        stat("진단", diagnosis[diagnosis_code]) +
+        stat("수정 방향", suggestion[suggestion_code]) +
+        stat(
+          "남은 질문",
+          open_question === "no_human_review"
+            ? "사람 리뷰가 하나도 없다면?"
+            : open_question
+              ? "기타"
+              : "없음",
+        ) +
+        '<div class="pills"><small>인용</small>' +
+        list(refs.map((r) => r.evidence_id + (r.lines ? " · " + r.lines.join("~") + "행" : ""))) +
+        "</div>"
+      );
+    }
     return (
       note(
         "M11 · 봇 리뷰를 계산에 포함했습니다",
@@ -214,9 +347,9 @@
   function selected(s) {
     const models = operator(s, "chat").filter((r) => round(r) === turn);
     const m = models.find((r) => tries(r) === attempt) || models.at(-1);
-    const tool = m?.status_code === 0 ? operator(s, "execute_tool").find((r) => round(r) === turn) : null;
+    const tool = m?.status_code === 0 ? toolAt(s, turn) : null;
     const log = tool ? evidence(turn) : null;
-    let html = `<div class="label">${turn ? title(turn) : "시작 준비"}${models.length > 1 ? "　시도 " + attempt : ""}</div>`;
+    let html = `<div class="label">${m ? turn + "차 · " + esc(stepLabel(s, m)) : "시작 준비"}${models.length > 1 ? "　시도 " + attempt : ""}</div>`;
     const o = s.observation,
       k = o.kpis;
     if (tab === "grade") {
@@ -237,11 +370,19 @@
           stat("정답", k.counts.correct + "건");
       html += "<small>보고서 발행 시 상태는 그대로 두고 별도 평가 trace의 판정을 연결합니다.</small>";
       const evaluation = s.signals.logs.find((l) => l.scope_name === "agent-lab.evaluator");
-      if (evaluation) html += fold("평가 로그", code(evaluation));
+      if (evaluation && !isLive(s)) html += fold("평가 로그", code(evaluation));
       return html;
     }
     if (tab === "otel") {
       html += '<h2>실행 기록</h2><div class="narrow">' + metrics(s) + "</div>";
+      if (isLive(s)) {
+        html += usage(s);
+        if (m)
+          html += stat("모델 span", m.span_id) + stat("입력 이벤트", inputs(m).join(" · ") || "근거 없음");
+        if (tool) html += stat("도구 span", tool.span_id);
+        if (log) html += stat("근거 로그의 span", log.span_id);
+        return html;
+      }
       if (m)
         html +=
           stat("모델 span", m.span_id) +
@@ -262,40 +403,47 @@
             : "진행 상황은 관측 탭에서 확인할 수 있습니다.",
         )
       );
-    html += `<h2>${["", "예상값과 관측값 비교", "누가 먼저 리뷰했을까?", "어떤 리뷰를 인정할까?", "코드는 누구의 시간을 택했나?", "근거를 바탕으로 내린 결론"][turn]}</h2>`;
+    if (!isLive(s))
+      html += `<h2>${["", "예상값과 관측값 비교", "누가 먼저 리뷰했을까?", "어떤 리뷰를 인정할까?", "코드는 누구의 시간을 택했나?", "근거를 바탕으로 내린 결론"][turn]}</h2>`;
     if (tab === "memory") return html + memory(s, m, tool, log);
     if (!log)
-      return html + (turn === 5 && s.report ? diagnosis(s) : note("이 시도에서 발행한 근거가 없습니다."));
+      return (
+        html +
+        (turn === s.round && s.report && m.status_code !== 2
+          ? diagnosis(s)
+          : note("이 시도에서 발행한 근거가 없습니다."))
+      );
     return (
       html +
       stat("도구", attr(tool, "gen_ai.tool.name")) +
       stat("실행 상태", attr(tool, "lab.execution_status") === "success" ? "성공" : "실패") +
       stat("출처", log.body.source_id + (log.body.lines ? " · " + log.body.lines.join("~") + "행" : "")) +
       note(`${eid(log)} · M${nth(2 * turn + 2)}`, meaning(log), "good") +
-      code(log.body.facts) +
+      (isLive(s) ? "" : code(log.body.facts)) +
       stat("근거 로그의 span", log.span_id) +
-      (turn === 1
+      (toolName(tool) === "run_test"
         ? note("테스트 실패와 도구 성공", "실패한 테스트를 정상적으로 실행하고 단언 결과를 얻었습니다.")
         : "")
     );
   }
   function path(s) {
-    const spec = evidence(3),
+    const spec = s.signals.logs.find((l) => l.event_name === "lab.evidence" && toolName(l) === "read_spec"),
       models = operator(s, "chat");
-    if (eid(spec) !== "E03") return "";
-    const first = models.find((m) => inputs(m).includes("E03"));
-    const cited = s.report?.cited_sources.some((c) => c.evidence_id === "E03");
+    if (!spec) return "";
+    const id = eid(spec);
+    const first = models.find((m) => inputs(m).includes(id));
+    const cited = s.report?.cited_sources.some((c) => c.evidence_id === id);
     const parts = [
-      [3, "사양 조회", true],
-      [4, "첫 입력", round(first) === 4],
-      [5, "최종 인용", cited],
+      [round(spec), "사양 조회", true],
+      [isLive(s) ? round(first) : 4, "첫 입력", !!first],
+      [isLive(s) ? (cited ? s.round : null) : 5, "최종 인용", cited],
     ];
     return (
-      '<div class="focus"><b>E03 경로</b>' +
+      `<div class="focus"><b>${esc(id)} 경로</b>` +
       parts
         .map(
           ([n, label, ok]) =>
-            `<button data-jump="${n}" aria-pressed="${n === turn && !!ok}" ${ok ? "" : "disabled"}>${n}차 · ${label}</button>`,
+            `<button data-jump="${n ?? ""}" aria-pressed="${n === turn && !!ok}" ${ok ? "" : "disabled"}>${n ? n + "차 · " : ""}${label}</button>`,
         )
         .join("<span>→</span>") +
       "</div>"
@@ -304,8 +452,7 @@
   function rail(s) {
     return (
       "<h3>호출 순서</h3>" +
-      labels
-        .slice(1)
+      (isLive(s) ? Array(Math.max(1, s.round)).fill("모델 호출") : labels.slice(1))
         .map((name, i) => {
           const n = i + 1,
             rows = operator(s, "chat").filter((m) => round(m) === n);
@@ -315,11 +462,13 @@
               const a = tries(m) || 1,
                 sub =
                   m?.status_code === 2
-                    ? "503 · 실패"
+                    ? isLive(s)
+                      ? "시도 " + a + " · 실패"
+                      : "503 · 실패"
                     : m
                       ? `입력 ${attr(m, "lab.message_count")}개` + (a > 1 ? " · 재시도" : "")
                       : "대기";
-              return `<button class="step" data-turn="${n}" data-try="${a}" aria-pressed="${turn === n && attempt === a}" ${m ? "" : "disabled"}><b>${nth(n)}</b><span>${name}<small>${sub}</small></span></button>`;
+              return `<button class="step" data-turn="${n}" data-try="${a}" aria-pressed="${turn === n && attempt === a}" ${m ? "" : "disabled"}><b>${nth(n)}</b><span>${esc(m ? stepLabel(s, m) : name)}<small>${sub}</small></span></button>`;
             })
             .join("");
         })
@@ -329,12 +478,12 @@
   function buttons(s) {
     if (!s)
       return (
-        "<small>등록된 합성 과제 한 건 · Live 비활성</small>" +
+        `<small>등록된 합성 과제 한 건 · ${live ? ($("#mode").value === "live" ? "Live · 과금 가능" : "Mock") : "Live 비활성"}</small>` +
         control("auto", replay ? "연속 재생" : "연속 실행") +
         control("start", replay ? "한 차수씩 보기" : "한 차수씩 시작", "primary")
       );
     const allowed = s.allowed;
-    let html = `<small>${replay ? "오프라인 · 기록된 순서" : "남은 활성 시간 " + Math.ceil(s.remaining_ms / 1000) + "초"} · ${scenarios[s.scenario][0]}</small>`;
+    let html = `<small>${replay ? "오프라인 · 기록된 순서" : "남은 활성 시간 " + Math.ceil(s.remaining_ms / 1000) + "초"} · ${isLive(s) ? "Live · 과금 가능" : scenarios[s.scenario][0]}</small>`;
     if (replay) {
       html += control("reset", "처음으로");
       if (frame < frames.length - 1) {
@@ -363,17 +512,20 @@
     $("#source").textContent = replay ? "오프라인 재생" : "로컬 연결";
     $("#work").hidden = !s;
     $("#intro").hidden = !!s;
-    $("#controls").innerHTML = buttons(s);
     $("#context").textContent = replay
       ? "실제 단계 실행을 저장한 재생본입니다. 새 요청을 보내지 않습니다. 마지막 차수 뒤에는 수집과 평가 기록이 이어집니다."
-      : "개인 실습용 · 대기 15분 후 자동 중단 · 종료 후 15분간 요약 조회 가능 · 원문 저장 안 함";
+      : "개인 실습용 · 대기 15분 후 자동 중단 · 종료 후 15분간 요약 조회 가능 · " +
+        (live || isLive(s) ? "로컬 기록에는 정제된 요약만 저장" : "원문 저장 안 함");
     if (!s) {
-      $("#scenario").value = "normal";
-      $("#description").textContent = scenarios.normal[1];
+      $("#mode").value = "mock";
+      setupMode();
       return;
     }
+    document.body.dataset.mode = s.mode;
+    $(".out").textContent = isLive(s) ? `Live · 외부 ${s.external_requests ?? "—"}회` : "Mock · 외부 0회";
+    $("#controls").innerHTML = buttons(s);
     const totals = [
-      ["현재 차수", s.round + " / 5"],
+      ["현재 차수", isLive(s) ? s.round : s.round + " / 5"],
       ["모델 시도", s.llm_call_count],
       ["도구 호출", s.tool_call_count],
       ["Memory", s.message_count],
@@ -382,10 +534,12 @@
     if (s.stop_reason === "output_truncated") headline = "응답 잘림 · 분석 실패";
     if (s.stop_reason === "idle_timeout") headline = "대기 시간 만료";
     if (s.stop_reason === "user_cancelled") headline = "사용자 중단";
+    if (isLive(s) && s.phase === "failed") headline += " · " + esc(s.stop_reason);
+    const subtitle = isLive(s) ? "Live · " + esc(s.model ?? live?.model) : scenarios[s.scenario][0];
     const k = o.kpis;
     $("#summary").innerHTML =
-      `<div class="top"><div><div class="eyebrow">리뷰 대기시간　/　${scenarios[s.scenario][0]}</div><h2>${headline}${s.retry_count ? " · 재시도 " + s.retry_count + "회" : ""}</h2></div><div class="counts">${totals.map(([label, value]) => `<div><small>${label}</small><b>${value}</b></div>`).join("")}</div></div>` +
-      (o.missing?.includes("E03")
+      `<div class="top"><div><div class="eyebrow">리뷰 대기시간　/　${subtitle}</div><h2>${headline}${s.retry_count ? " · 재시도 " + s.retry_count + "회" : ""}</h2></div><div class="counts">${totals.map(([label, value]) => `<div><small>${label}</small><b>${value}</b></div>`).join("")}</div></div>` +
+      (!isLive(s) && o.missing?.includes("E03")
         ? note(
             k?.log_link_pct == null
               ? "E03 도착 대기 · 업무 로그 연결 확인 중"
@@ -400,7 +554,9 @@
             : o.evaluation === "correct"
               ? note(
                   "정답 · 평가 조건 5개 충족",
-                  "사양 E03과 구현 E04를 인용했습니다. 평가 탭에서 판정 근거를 확인하세요.",
+                  isLive(s)
+                    ? "평가 탭에서 판정 근거를 확인하세요."
+                    : "사양 E03과 구현 E04를 인용했습니다. 평가 탭에서 판정 근거를 확인하세요.",
                   "good",
                 )
               : "");
@@ -464,20 +620,28 @@
     return r.status === 204 ? null : r.json();
   }
   function problem(e) {
-    const auth = e.message === "401" || e.message === "403";
+    const blocked = ["live_preflight_failed", "live_not_authorized"].includes(e.code);
+    const auth = e.message === "401" || (e.message === "403" && !blocked);
     const unavailable = e.message === "404" || e.message === "410";
-    const text = auth
-      ? "인증을 확인할 수 없습니다. 작업자 터미널의 비공개 주소로 다시 여세요."
-      : e.code === "busy"
-        ? "다른 실행이 진행 중입니다. 종료 후 다시 시도하세요."
-        : e.message === "409"
-          ? "먼저 접수된 명령이 있습니다. 현재 상태를 다시 확인하세요."
-          : unavailable
-            ? "보관 기한이 지났거나 실행을 찾을 수 없습니다."
-            : "연결 또는 접수 여부를 확인할 수 없습니다. 자동으로 재실행하지 않습니다.";
+    const text = blocked
+      ? "Live 실행 전에 설정 또는 합성 과제를 확인할 수 없어 요청을 차단했습니다."
+      : auth
+        ? "인증을 확인할 수 없습니다. 작업자 터미널의 비공개 주소로 다시 여세요."
+        : e.code === "busy"
+          ? "다른 실행이 진행 중입니다. 종료 후 다시 시도하세요."
+          : e.message === "409"
+            ? "먼저 접수된 명령이 있습니다. 현재 상태를 다시 확인하세요."
+            : unavailable
+              ? "보관 기한이 지났거나 실행을 찾을 수 없습니다."
+              : "연결 또는 접수 여부를 확인할 수 없습니다. 자동으로 재실행하지 않습니다.";
     $("#notice").innerHTML = text + (auth ? "" : control("recover", "현재 상태 조회"));
     $("#notice").hidden = false;
-    if (!state) $("#controls").innerHTML = "";
+    if (!state) {
+      $("#controls").innerHTML = "";
+      $("#intro").hidden = true;
+      if (document.body.dataset.mode === "live")
+        $(".out").textContent = blocked ? "Live · 전송 차단" : "Live · 전송 미확인";
+    }
     window.scrollTo(0, 0);
     if (auth || unavailable) {
       $("#work").hidden = true;
@@ -493,7 +657,13 @@
       const s = await request(current ? "/runs/current" : "/runs/" + state.run_id);
       if (epoch !== seq) return;
       $("#notice").hidden = true;
-      const unchanged = state && s && s.run_id === state.run_id && s.revision === state.revision && !current;
+      const unchanged =
+        state &&
+        s &&
+        s.run_id === state.run_id &&
+        s.revision === state.revision &&
+        s.external_requests === state.external_requests &&
+        !current;
       if (!unchanged) accept(s, current);
       else if (s.phase === "running" || s.phase === "stopping") $("#controls").innerHTML = buttons(s);
       if (!s) return;
@@ -534,14 +704,20 @@
     clearTimeout(timer);
     try {
       if (id === "recover") {
-        if (!csrf) csrf = (await request("/session")).csrf;
+        setSession(await request("/session"));
         await sync(true);
       } else if (!state) {
-        const config = {
-          mode: "mock",
-          pace: id === "start" ? "step" : "continuous",
-          scenario: $("#scenario").value,
-        };
+        if (id !== "start" && id !== "auto") return;
+        const pace = id === "start" ? "step" : "continuous";
+        const mode = $("#mode").value;
+        const config = { mode, pace, scenario: $("#scenario").value };
+        if (mode === "live") {
+          if (!live || !$("#live-consent").checked) return;
+          const { model, fixture, source_revision } = live;
+          Object.assign(config, { scenario: "normal", consent: true, model, fixture, source_revision });
+        }
+        $("#live-consent").checked = false;
+        $("#mode").disabled = $("#live-consent").disabled = $("#auto").disabled = $("#start").disabled = true;
         const ticket = await request("/starts", config);
         await request("/runs", ticket);
         await sync(true);
@@ -559,10 +735,13 @@
     } catch (e) {
       problem(e);
     } finally {
+      $("#mode").disabled = $("#live-consent").disabled = false;
       sending = false;
     }
   }
   $("#scenario").onchange = (e) => ($("#description").textContent = scenarios[e.target.value][1]);
+  $("#mode").onchange = setupMode;
+  $("#live-consent").onchange = gateStart;
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
@@ -578,7 +757,7 @@
             .at(-1),
         ) ||
         1;
-      tab = b.dataset.jump && turn === 3 ? "tool" : "memory";
+      tab = b.dataset.jump && toolName(evidence(turn)) === "read_spec" ? "tool" : "memory";
     }
     render();
   });
@@ -591,7 +770,7 @@
     try {
       let token = location.hash.slice(1);
       if (token) history.replaceState(null, "", "/");
-      csrf = (await request("/session", token ? { token } : null)).csrf;
+      setSession(await request("/session", token ? { token } : null));
       token = "";
       await sync(true);
       window.addEventListener("focus", () => {

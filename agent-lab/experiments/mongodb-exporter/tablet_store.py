@@ -72,6 +72,15 @@ def _send(channel, spans, logs, deadline):
 def _project(row, root, snapshot):
     """Keep D's numeric results. Text must match this run's local, sanitized SDK data."""
     attrs = root["attributes"]
+    requests = attrs["lab.external_requests"]
+    if (
+        attrs["lab.mode"] not in ("mock", "live")
+        or attrs["lab.synthetic"] is not True
+        or type(requests) is not int
+        or not 0 <= requests <= attrs["lab.model_attempts"]
+        or (attrs["lab.mode"] == "mock" and requests)
+    ):
+        raise ValueError
     report = next((r["body"] for r in snapshot["logs"] if r["event_name"] == "lab.report"), {})
     counts = evaluation_counts(snapshot)
     grade = ("correct" if counts["correct"] else "incorrect") if counts["evaluated"] else None
@@ -79,8 +88,9 @@ def _project(row, root, snapshot):
         "trace_id": root["trace_id"],
         "root_id": root["span_id"],
         "run_id": attrs["lab.run_id"],
-        "mode": "mock",
+        "mode": attrs["lab.mode"],
         "synthetic": True,
+        "external_requests": requests,
         "phase": attrs["lab.phase"],
         "stop_reason": attrs["lab.stop_reason"],
         "pace": attrs["lab.pace"],
@@ -102,7 +112,6 @@ def _project(row, root, snapshot):
         "log_link_pct",
         "observed_models",
         "observed_tools",
-        "external_requests",
         "usage_pairs",
     ):
         if row[key] is not None and not isinstance(row[key], (int, float)):

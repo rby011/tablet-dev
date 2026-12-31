@@ -29,6 +29,9 @@ class Controller:
         self._tools = tools if tools is not None else ToolManager()
         self._clock = clock
         self._telemetry = telemetry
+        self._live = getattr(telemetry, "mode", None) == "live"
+        if trace and (self._live or hasattr(self._model, "external_requests")):
+            raise ValueError("Live cannot record conversations")
         self._started = False
         self._lock = Lock()
         self._cancel = Event()
@@ -70,10 +73,12 @@ class Controller:
             "round": self._round,
             "llm_call_count": self._models,
             "tool_call_count": self._tools_run,
-            "external_requests": 0,
+            "external_requests": getattr(self._model, "external_requests", 0),
             "retry_count": self._retries,
             "message_count": self._message_count,
-            "pending_tool_call_id": self._memory.pending if self._memory else None,
+            "pending_tool_call_id": self._memory.pending
+            if self._memory and not self._live
+            else None,
         }
 
     def _finish(self, reason, report=None):
@@ -84,6 +89,8 @@ class Controller:
         self._phase = "completed" if reason == "stop" else "failed"
         self._report = report
         self._memory = None
+        if self._live and hasattr(self._model, "close"):
+            self._model.close()
         self._revision += 1
         self._observe("finish", self._state(), max(0, int((120 - left) * 1000)), report)
 
@@ -174,8 +181,17 @@ class Controller:
             raise StopRun("deadline_exceeded")
         return remaining
 
+    def permits_dispatch(self):
+        with self._lock:
+            return (
+                self._phase == "running"
+                and not self._cancel.is_set()
+                and self._clock() < self._deadline
+                and self._models <= 10
+            )
+
     def _budget(self):
-        if self._models >= 10:
+        if self._models >= min(10, getattr(self._model, "max_requests", 10)):
             raise StopRun("request_limit")
 
     def _drive(self, single):

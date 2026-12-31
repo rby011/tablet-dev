@@ -4,6 +4,8 @@
 
 ## Agent Observability Lab
 
+[F · 실제 OpenAI 호출과 Prompt Caching](./agent-lab/docs/stage-f.md)에서 태블릿과 GitHub Actions의 실행 조건, 호출별 사용량과 캐시 효과를 확인합니다.
+
 [E · 태블릿 실습 화면](./agent-lab/docs/stage-e.md)에서 한 차수씩 실행하고 모델 입력, 도구 결과, 저장 여부와 평가를 대조합니다.
 
 [D · MongoDB에서 5차 실행과 채점 다시 보기](./agent-lab/docs/stage-d.md)에서 사양 근거가 늦게 도착했을 때 평가율과 정답률이 어떻게 바뀌는지 확인합니다.

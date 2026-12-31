@@ -8,6 +8,8 @@
 
 ## 실습 실행하기
 
+[F · 실제 OpenAI API와 Prompt Caching](docs/stage-f.md)에서 호출별 입력·출력·캐시 토큰과 평가를 확인한다. 기본 모드는 계속 Mock이다. [실측 기록 HTML](examples/review-wait/agent-live-run.html)로 5차 호출과 캐시 읽기 비율 69.33%를 확인할 수 있다.
+
 [E · 태블릿 실습 화면](docs/stage-e.md)에서 사양 E03이 3차 조회부터 4차 입력과 5차 인용까지 이어지는 경로를 확인한다.
 
 [D · OTLP 전송과 MongoDB 조회](docs/stage-d.md)에서 같은 실행의 SDK 기록과 저장된 문서를 대조한다.
@@ -38,6 +40,7 @@
 | C · 구현 | 메모리에서 SDK 신호를 수집하고 정제된 자료로 별도 평가한다. | [SDK 실행과 검증](docs/stage-c.md) |
 | D · 구현 | 새 SDK 기록을 전용 Collector로 전송하고 지연·중복·역순에서 평가와 KPI를 재검산한다. | [저장과 조회](docs/stage-d.md) |
 | E · 구현 | 비공개 브라우저에서 단계와 연속 실행을 제어하고 재접속, 저장 지연과 진단 평가를 확인한다. | [태블릿 실습](docs/stage-e.md) |
+| F · 구현 | 한 번 동의한 합성 분석에서 모델이 고른 도구와 실제 사용량을 확인한다. | [실행과 캐시 해석](docs/stage-f.md) |
 
 ## 태블릿에서 예시 따라가기
 
