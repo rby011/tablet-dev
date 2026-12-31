@@ -13,13 +13,18 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which("google-chrome"), headless=True)
     page = browser.new_page(viewport={"width": 1280, "height": 800}, has_touch=True)
     errors = []
-    page.on("pageerror", lambda error: errors.append(error))
+    page.on("pageerror", lambda error: (print("Browser error", error), errors.append(error)))
+    page.on("response", lambda res: print("UI HTTP", res.status, res.url)
+            if not res.ok and "/api/" in res.url else None)
     page.goto("http://127.0.0.1:8765/")
     expect(page.locator("#phase")).to_contain_text("분석 완료")
     expect(page.locator("#live")).to_be_disabled()
     page.locator('[data-agent=A]').tap()
     expect(page.locator("#phase")).to_contain_text("실행 중")
-    expect(page.locator(".stage").filter(has_text="run_test")).to_be_visible(timeout=9000)
+    # The first tool is on screen for less than a second. Observe each render
+    # instead of relying on the increasing sleep intervals of to_be_visible().
+    page.wait_for_function("""() => [...document.querySelectorAll('.stage')].some(
+        el => el.offsetWidth && el.innerText.includes('run_test'))""", timeout=9000)
     page.locator("#play").tap()
     expect(page.locator("#play")).to_have_text("실시간 복귀")
     fits(page)

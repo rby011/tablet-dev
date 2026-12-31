@@ -1,4 +1,4 @@
-"""Private, single-owner Codespace. The only mutation starts a fixed, free Mock run."""
+"""Private, single-owner Codespace. Mock by default, per-run consent for OpenAI."""
 
 import json
 import os
@@ -31,6 +31,8 @@ def _addresses(port):
         remote = f"{name}-{port}.{domain}"
         hosts.add(remote)
         origins.add("https://" + remote)
+        # A forwarding proxy may preserve TLS while rewriting the hostname.
+        origins.add(f"https://localhost:{port}")
     return hosts, origins
 
 

@@ -168,7 +168,11 @@ def test_forwarded_origin_receipt_and_history(monkeypatch):
             assert http("/../.env")[0] == 404
             assert http("/api/state", override={"Host": "attacker"})[0] == 403
             valid = '{"agent":"A"}'
+            local = f"localhost:{httpd.server_port}"
+            forwarded = {"Host": local, "Origin": f"https://{local}"}
             for override in ({"Origin": "https://sibling.app.github.dev"}, {"X-Lab-Request": ""},
+                             {"Host": local, "Origin": "https://localhost:99999"},
+                             {**forwarded, "Sec-Fetch-Site": "cross-site"},
                              {"Sec-Fetch-Site": "cross-site"}):
                 assert http("/api/run", valid, override)[0] == 403
             for invalid in ('{"agent":"A","mode":"live"}', '{"agent":"C"}', 'bad'):
@@ -178,7 +182,7 @@ def test_forwarded_origin_receipt_and_history(monkeypatch):
             assert status == 503 and b"sensitive" not in payload
             assert lab.snapshot()["phase"] == "idle"
             lab.store.up = True
-            assert http("/api/run", valid)[0] == 202
+            assert http("/api/run", valid, forwarded)[0] == 202
             state = wait(lab)
             row = state["steps"][-1]
             params = dict(run_id=state["run_id"], trace_id=row["trace_id"], span_id=row["span_id"])

@@ -46,6 +46,16 @@ class BootTest(unittest.TestCase):
         for env in [configure.call_args.kwargs["env"], *(r[4] for r in rows[:-1])]:
             self.assertFalse({"OPENAI_API_KEY", "GITHUB_TOKEN"} & env.keys())
 
+    def test_project_secret_overrides_shared_key(self):
+        env = {"TABLET_DEV_OPENAI_API_KEY": "project", "OPENAI_API_KEY": "other"}
+        with patch.dict(os.environ, env, clear=True), patch.object(services, "start") as start, \
+                patch.object(subprocess, "run"):
+            services.boot(self.base / "data")
+        self.assertEqual(start.call_args.args[4]["OPENAI_API_KEY"], "project")
+        self.assertNotIn("TABLET_DEV_OPENAI_API_KEY", start.call_args.args[4])
+        for call in start.call_args_list[:2]:
+            self.assertFalse(set(env) & call.args[4].keys())
+
     def test_mock_boot_needs_no_secret(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(services, "start") as start, \
                 patch.object(subprocess, "run"):

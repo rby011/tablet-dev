@@ -22,7 +22,7 @@ function controls(disabled){
   el("mode-note").className=paid?"fixture":"";
   el("mode-note").textContent=disabled?"":paid?
     "다음 실행은 OpenAI API 사용료가 발생합니다. 실행할 때마다 동의를 받습니다.":
-    !liveEnabled()?"Live 사용 시 개인 Codespaces 비밀값 OPENAI_API_KEY를 tablet-dev에만 허용하고 Codespace를 다시 시작하세요.":"";
+    !liveEnabled()?"Live 사용 시 개인 Codespaces 비밀값 TABLET_DEV_OPENAI_API_KEY를 tablet-dev에만 허용하고 Codespace를 다시 시작하세요.":"";
 }
 mode.addEventListener("change",()=>controls(mode.disabled));
 

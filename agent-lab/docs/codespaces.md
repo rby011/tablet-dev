@@ -11,7 +11,7 @@
 
 ## OpenAI를 사용하려면
 
-[개인 Codespaces 설정](https://github.com/settings/codespaces) → Codespaces secrets → New secret에서 이름을 `OPENAI_API_KEY`로 설정하고 **rby011/tablet-dev만** 허용한다. 이미 실행 중이면 중지 후 다시 시작한다. Actions용 Secret을 자동으로 복사하지 않는다. 원본 키가 없다면 [OpenAI 프로젝트](https://platform.openai.com/api-keys)에서 이 실습 전용 키를 만들고 직접 등록한다. 채팅, 저장소, 터미널 명령에 키를 붙여 넣지 않는다.
+[개인 Codespaces 설정 → New secret](https://github.com/settings/codespaces/secrets/new)에서 이름을 `TABLET_DEV_OPENAI_API_KEY`로 설정하고 **rby011/tablet-dev만** 허용한다. 이미 실행 중이면 중지 후 다시 시작한다. 같은 Codespace에서 `OPENAI_API_KEY`도 제공되면 전용 키가 우선이다. 다른 저장소의 키를 수정할 필요가 없다. Actions용 Secret을 자동으로 복사하지 않는다. 원본 키가 없다면 [OpenAI 프로젝트](https://platform.openai.com/api-keys)에서 이 실습 전용 키를 만들고 직접 등록한다. 채팅, 저장소, 터미널 명령에 키를 붙여 넣지 않는다.
 
 이 저장소에서 시작하는 Codespace의 코드가 키를 읽을 수 있다. 신뢰한 브랜치에서만 사용하고 사용 후에는 등록을 해제하고 해당 키를 폐기한다. 키는 Agent 프로세스에만 전달하며 Collector와 MongoDB에는 전달하지 않는다. 웹의 인증은 GitHub의 Private 포워딩에 의존한다. **공개 전환이나 외부 프록시 연결은 금지한다.** 실행 동의와 중복 방지값은 사용자 인증 기능이 아니다.
 

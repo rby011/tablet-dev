@@ -103,7 +103,10 @@ def boot(data):
     start("collector", 4317, ["otelcol-mongo", "--config=file:" + str(config)], collector_ready, BASE_ENV)
     # Only the agent gets the optional Codespaces model secret. No GitHub token.
     forwarded = {k: os.environ[k] for k in ("CODESPACE_NAME", "GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN",
-                                           "CODESPACES", "OPENAI_API_KEY") if os.environ.get(k)}
+                                           "CODESPACES") if os.environ.get(k)}
+    key = os.environ.get("TABLET_DEV_OPENAI_API_KEY") or os.environ.get("OPENAI_API_KEY")
+    if key:
+        forwarded["OPENAI_API_KEY"] = key
     start("agent", 8765, [*python, "agent_lab.codespace"], agent_ready, {**BASE_ENV, **forwarded})
     print("Ports → 에이전트 실행 지도 (8765) · Private", flush=True)
 
