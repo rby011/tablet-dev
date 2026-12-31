@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["diagnosis_code", "suggestion_code", "open_question", "citations"],
+  "properties": {
+    "diagnosis_code": {
+      "type": "string",
+      "enum": ["bot_review_included", "insufficient_evidence", "other"]
+    },
+    "suggestion_code": {
+      "type": "string",
+      "enum": ["filter_humans_before_min", "request_more_evidence", "other"]
+    },
+    "open_question": {
+      "type": ["string", "null"],
+      "enum": ["no_human_review", "other", null]
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tool_call_id", "lines"],
+        "properties": {
+          "tool_call_id": {"type": "string"},
+          "lines": {
+            "anyOf": [
+              {"type": "null"},
+              {"type": "array", "minItems": 2, "maxItems": 2,
+               "items": {"type": "integer", "minimum": 1}}
+            ]
+          }
+        }
+      }
+    }
+  }
+}

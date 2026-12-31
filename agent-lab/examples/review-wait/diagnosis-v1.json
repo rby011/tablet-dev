@@ -1,0 +1,9 @@
+{
+  "diagnosis_code": "bot_review_included",
+  "suggestion_code": "filter_humans_before_min",
+  "open_question": "no_human_review",
+  "citations": [
+    {"tool_call_id": "call_003", "lines": null},
+    {"tool_call_id": "call_004", "lines": [9, 12]}
+  ]
+}
