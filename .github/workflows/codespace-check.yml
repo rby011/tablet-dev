@@ -1,0 +1,29 @@
+name: Test Codespaces OTel map
+on:
+  push:
+    branches: [codex/codespaces-live-map]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  test:
+    if: github.repository == 'rby011/tablet-dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Fetch exact public revision without credentials
+        run: |
+          git init -q
+          git fetch -q --depth=1 https://github.com/rby011/tablet-dev.git "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - name: Build dev container including the pinned OCB exporter
+        run: docker build -t tablet-dev -f .devcontainer/Dockerfile .
+      - name: Boot twice and verify real A and B storage before completion
+        run: |
+          docker run -d --name lab --init --user vscode -v "$PWD:/workspaces/tablet-dev:ro" \
+            -w /workspaces/tablet-dev tablet-dev sleep infinity
+          docker exec lab bash .devcontainer/start.sh
+          docker exec lab bash .devcontainer/start.sh
+          docker exec lab /opt/tablet-dev/bin/python -B .devcontainer/smoke.py
+      - name: Diagnostic logs of the isolated Mock container
+        if: failure()
+        run: docker exec lab sh -c 'tail -n 15 ~/.local/share/tablet-dev/*.log' || true

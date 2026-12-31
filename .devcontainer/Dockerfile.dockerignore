@@ -1,0 +1,12 @@
+**
+!agent-lab/
+agent-lab/**
+!agent-lab/requirements.txt
+!agent-lab/experiments/
+agent-lab/experiments/**
+!agent-lab/experiments/mongodb-exporter/
+agent-lab/experiments/mongodb-exporter/**
+!agent-lab/experiments/mongodb-exporter/build.sh
+!agent-lab/experiments/mongodb-exporter/builder.yaml
+!agent-lab/experiments/mongodb-exporter/collector.yaml
+!agent-lab/experiments/mongodb-exporter/requirements.txt
