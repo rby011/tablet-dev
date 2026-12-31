@@ -37,6 +37,8 @@
 
 ## 트레이스 설계
 
+[SDK 삽입 위치](instrumentation.md)에서 Controller, LLM Client, Tool Manager의 책임과 HTTP·OpenAI 자동 계측 범위를 비교한다.
+
 한 번의 분석에 같은 trace ID를 사용한다. 각 작업은 자신의 span ID를 갖는다. 모델 응답과 결과를 잇는 `tool_call_id`는 대화 안에서 쓰는 식별자다. 이 값을 trace ID로 쓰지 않는다.
 
 | 범위 | 재시도 없는 예시 | 관찰 항목 |

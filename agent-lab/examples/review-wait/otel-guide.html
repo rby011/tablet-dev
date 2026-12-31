@@ -74,6 +74,20 @@ footer{font-size:12px;color:var(--quiet);margin:16px 2px}
 @media print{.pick,nav,.nav,footer{display:none!important}article{display:block;break-after:page}body{background:white}}
 
 .pair .sub{border-top:1px solid #cde3dd;padding-top:8px;margin-top:8px}.pair dl{margin-top:4px}.row{padding:3px 0}
+
+.points ol{margin:0;padding:0;counter-reset:pt;list-style:none}
+.points li{counter-increment:pt;position:relative;padding:0 0 16px 41px}
+.points li::before{content:counter(pt);display:grid;place-items:center;position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;font:700 13px var(--mono);color:#07584e;background:#d8f2ec}
+.points li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:#d7ebe7}
+.points li div{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-size:14px;line-height:28px}
+.points li span{color:var(--teal);font-weight:650;font-size:13px}
+.points code{color:#143f48;background:#f1f5f6;padding:1px 4px;border-radius:4px;font-size:.92em}
+.points p{font-size:14px}
+.points .auto{border-radius:12px;background:#f3f1fa;padding:13px 16px;margin:0 0 15px}
+.auto strong{color:#514087;font-size:14px}
+.auto p{margin:3px 0 0}
+.auto code{color:#503888;background:#eae6f7}
+@media(max-width:720px){.points li{padding-left:35px}.points li div{gap:3px 8px;line-height:25px}.points li span{font-size:12px}.points .auto{padding:12px}}
 </style></head>
 <body><main>
 <header class="head"><strong><i></i> AGENT LAB &nbsp; / &nbsp; 설계 노트 02</strong><span>OTel 통합 &nbsp; · &nbsp; Mock</span></header>
@@ -94,6 +108,9 @@ footer{font-size:12px;color:var(--quiet);margin:16px 2px}
         </section>
     </div>
     <div class="join"><span>두 기록의 연결</span><span>같은 traceId 안에서 로그의 <code>spanId</code>와 도구 span의 ID가 일치합니다.</span><code>bc00000000000001</code></div>
+    <details class="points"><summary>1차 SDK 호출 순서<small>직접 계측</small></summary>
+    <ol><li><div><strong>Agent Controller</strong><span>분석 시작</span></div><p><code>analysis</code>를 열고 모드와 실행 ID를 기록합니다. 5차 보고서가 나올 때까지 이 span을 유지합니다.</p></li><li><div><strong>LLM Client</strong><span>호출 직전</span></div><p><code>model</code>을 열고 1차 첫 시도와 메시지 2개를 기록합니다. <code>lab.input.ready</code>에 <code>[]</code>를 넣습니다.</p></li><li><div><strong>LLM Client</strong><span>응답 수신</span></div><p>M03 도구 요청을 받으면 <code>lab.finish_reason=tool_calls</code>을 기록하고 <code>model</code>을 닫습니다.</p></li><li><div><strong>Agent Controller</strong><span>도구 선택</span></div><p>M03의 호출 ID와 요청 형식을 확인합니다. 루트에 <code>decision</code> 이벤트로 <code>tool</code>을 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>도구 시작</span></div><p><code>run_test</code>을 열고 인자를 검증한 뒤 실행합니다. 도구 실행 상태를 기록합니다. 단언 실패는 <code>lab.test.status=failed</code>로 따로 남깁니다.</p></li><li><div><strong>Tool Manager</strong><span>종료 직전</span></div><p>Controller가 배정한 <code>E01</code>를 속성에 넣고 <code>lab.evidence</code> 로그를 남깁니다. 도구 span을 닫고 M04와 근거 ID를 반환합니다.</p></li></ol><div class="auto"><strong>SDK가 자동으로 연결하는 값</strong><p>도구 안에서 발행한 로그의 span ID는 <code>bc00000000000001</code>입니다. 도구가 반환된 뒤 발행하면 <code>analysis</code>에 연결됩니다.</p></div>
+    </details>
     <div class="folds"><details class="span"><summary>모델·도구 span과 입력 이벤트<small>JSON</small></summary><pre>[
   {
     "traceId": "9a727653e6fa409eb590f02d58fde31a",
@@ -189,6 +206,9 @@ footer{font-size:12px;color:var(--quiet);margin:16px 2px}
         </section>
     </div>
     <div class="join"><span>두 기록의 연결</span><span>같은 traceId 안에서 로그의 <code>spanId</code>와 도구 span의 ID가 일치합니다.</span><code>bc00000000000002</code></div>
+    <details class="points"><summary>2차 SDK 호출 순서<small>직접 계측</small></summary>
+    <ol><li><div><strong>Agent Controller</strong><span>입력 확정</span></div><p><code>analysis</code> 안에서 한도를 확인하고 M01~M04를 복사합니다. 이력과 근거의 연결도 함께 확정합니다.</p></li><li><div><strong>LLM Client</strong><span>호출 직전</span></div><p><code>model</code>을 열고 2차 첫 시도와 메시지 4개를 기록합니다. <code>lab.input.ready</code>에 <code>[E01]</code>를 넣습니다.</p></li><li><div><strong>LLM Client</strong><span>응답 수신</span></div><p>M05 도구 요청을 받으면 <code>lab.finish_reason=tool_calls</code>을 기록하고 <code>model</code>을 닫습니다.</p></li><li><div><strong>Agent Controller</strong><span>도구 선택</span></div><p>M05의 호출 ID와 요청 형식을 확인합니다. 루트에 <code>decision</code> 이벤트로 <code>tool</code>을 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>도구 시작</span></div><p><code>read_file</code>을 열고 인자를 검증한 뒤 실행합니다. 도구 실행 상태를 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>종료 직전</span></div><p>Controller가 배정한 <code>E02</code>를 속성에 넣고 <code>lab.evidence</code> 로그를 남깁니다. 도구 span을 닫고 M06와 근거 ID를 반환합니다.</p></li></ol><div class="auto"><strong>SDK가 자동으로 연결하는 값</strong><p>도구 안에서 발행한 로그의 span ID는 <code>bc00000000000002</code>입니다. 도구가 반환된 뒤 발행하면 <code>analysis</code>에 연결됩니다.</p></div>
+    </details>
     <div class="folds"><details class="span"><summary>모델·도구 span과 입력 이벤트<small>JSON</small></summary><pre>[
   {
     "traceId": "9a727653e6fa409eb590f02d58fde31a",
@@ -286,6 +306,9 @@ footer{font-size:12px;color:var(--quiet);margin:16px 2px}
         </section>
     </div>
     <div class="join"><span>두 기록의 연결</span><span>같은 traceId 안에서 로그의 <code>spanId</code>와 도구 span의 ID가 일치합니다.</span><code>bc00000000000003</code></div>
+    <details class="points"><summary>3차 SDK 호출 순서<small>직접 계측</small></summary>
+    <ol><li><div><strong>Agent Controller</strong><span>입력 확정</span></div><p><code>analysis</code> 안에서 한도를 확인하고 M01~M06를 복사합니다. 이력과 근거의 연결도 함께 확정합니다.</p></li><li><div><strong>LLM Client</strong><span>호출 직전</span></div><p><code>model</code>을 열고 3차 첫 시도와 메시지 6개를 기록합니다. <code>lab.input.ready</code>에 <code>[E01, E02]</code>를 넣습니다.</p></li><li><div><strong>LLM Client</strong><span>응답 수신</span></div><p>M07 도구 요청을 받으면 <code>lab.finish_reason=tool_calls</code>을 기록하고 <code>model</code>을 닫습니다.</p></li><li><div><strong>Agent Controller</strong><span>도구 선택</span></div><p>M07의 호출 ID와 요청 형식을 확인합니다. 루트에 <code>decision</code> 이벤트로 <code>tool</code>을 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>도구 시작</span></div><p><code>read_spec</code>을 열고 인자를 검증한 뒤 실행합니다. 도구 실행 상태를 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>종료 직전</span></div><p>Controller가 배정한 <code>E03</code>를 속성에 넣고 <code>lab.evidence</code> 로그를 남깁니다. 도구 span을 닫고 M08와 근거 ID를 반환합니다.</p></li></ol><div class="auto"><strong>SDK가 자동으로 연결하는 값</strong><p>도구 안에서 발행한 로그의 span ID는 <code>bc00000000000003</code>입니다. 도구가 반환된 뒤 발행하면 <code>analysis</code>에 연결됩니다.</p></div>
+    </details>
     <div class="folds"><details class="span"><summary>모델·도구 span과 입력 이벤트<small>JSON</small></summary><pre>[
   {
     "traceId": "9a727653e6fa409eb590f02d58fde31a",
@@ -379,6 +402,9 @@ footer{font-size:12px;color:var(--quiet);margin:16px 2px}
         </section>
     </div>
     <div class="join"><span>두 기록의 연결</span><span>같은 traceId 안에서 로그의 <code>spanId</code>와 도구 span의 ID가 일치합니다.</span><code>bc00000000000004</code></div>
+    <details class="points"><summary>4차 SDK 호출 순서<small>직접 계측</small></summary>
+    <ol><li><div><strong>Agent Controller</strong><span>입력 확정</span></div><p><code>analysis</code> 안에서 한도를 확인하고 M01~M08를 복사합니다. 이력과 근거의 연결도 함께 확정합니다.</p></li><li><div><strong>LLM Client</strong><span>호출 직전</span></div><p><code>model</code>을 열고 4차 첫 시도와 메시지 8개를 기록합니다. <code>lab.input.ready</code>에 <code>[E01, E02, E03]</code>를 넣습니다.</p></li><li><div><strong>LLM Client</strong><span>응답 수신</span></div><p>M09 도구 요청을 받으면 <code>lab.finish_reason=tool_calls</code>을 기록하고 <code>model</code>을 닫습니다.</p></li><li><div><strong>Agent Controller</strong><span>도구 선택</span></div><p>M09의 호출 ID와 요청 형식을 확인합니다. 루트에 <code>decision</code> 이벤트로 <code>tool</code>을 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>도구 시작</span></div><p><code>search_code</code>을 열고 인자를 검증한 뒤 실행합니다. 도구 실행 상태를 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>종료 직전</span></div><p>Controller가 배정한 <code>E04</code>를 속성에 넣고 <code>lab.evidence</code> 로그를 남깁니다. 도구 span을 닫고 M10와 근거 ID를 반환합니다.</p></li></ol><div class="auto"><strong>SDK가 자동으로 연결하는 값</strong><p>도구 안에서 발행한 로그의 span ID는 <code>bc00000000000004</code>입니다. 도구가 반환된 뒤 발행하면 <code>analysis</code>에 연결됩니다.</p></div>
+    </details>
     <div class="folds"><details class="span"><summary>모델·도구 span과 입력 이벤트<small>JSON</small></summary><pre>[
   {
     "traceId": "9a727653e6fa409eb590f02d58fde31a",
@@ -477,6 +503,9 @@ footer{font-size:12px;color:var(--quiet);margin:16px 2px}
         </section>
     </div>
     <div class="join"><span>두 기록의 연결</span><span>같은 traceId 안에서 로그의 <code>spanId</code>와 루트 span의 ID가 일치합니다.</span><code>ba00000000000001</code></div>
+    <details class="points"><summary>5차 SDK 호출 순서<small>직접 계측</small></summary>
+    <ol><li><div><strong>Agent Controller</strong><span>입력 확정</span></div><p><code>analysis</code> 안에서 한도를 확인하고 M01~M10를 복사합니다. 이력과 근거의 연결도 함께 확정합니다.</p></li><li><div><strong>LLM Client</strong><span>호출 직전</span></div><p><code>model</code>을 열고 5차 첫 시도와 메시지 10개를 기록합니다. <code>lab.input.ready</code>에 <code>[E01, E02, E03, E04]</code>를 넣습니다.</p></li><li><div><strong>LLM Client</strong><span>응답 수신</span></div><p>M11 최종 응답을 받으면 <code>lab.finish_reason=stop</code>을 기록하고 <code>model</code>을 닫습니다.</p></li><li><div><strong>Agent Controller</strong><span>종료 선택</span></div><p>M11이 유효하고 대기 중인 도구가 없는지 확인한 뒤 루트에 <code>decision</code> 이벤트로 <code>finish</code>를 기록합니다.</p></li><li><div><strong>Agent Controller</strong><span>보고서 기록</span></div><p>루트에서 <code>lab.report</code> 로그를 발행합니다. 인용한 E03과 E04, 5차 모델 ID <code>bb00000000000005</code>를 본문에 넣습니다.</p></li><li><div><strong>Agent Controller</strong><span>분석 종료</span></div><p><code>completed</code>와 <code>stop</code>, 모델 5회·도구 4회·재시도 0회·외부 전송 0회를 기록하고 <code>analysis</code>를 닫습니다.</p></li></ol><div class="auto"><strong>SDK가 자동으로 연결하는 값</strong><p>보고서 로그의 span ID는 루트의 ID입니다. 본문에 넣는 5차 모델 ID는 LLM Client가 전달합니다.</p></div>
+    </details>
     <div class="folds"><details class="span"><summary>마지막 모델 span과 입력 이벤트<small>JSON</small></summary><pre>[
   {
     "traceId": "9a727653e6fa409eb590f02d58fde31a",
@@ -557,7 +586,7 @@ footer{font-size:12px;color:var(--quiet);margin:16px 2px}
 <section class="help">
 <h3>이 기록을 읽는 방법</h3>
 <p>각 차수의 입력은 도구를 호출하기 전에 결정됩니다. 모델 요청과 도구 실행은 분석 루트를 부모로 둔 별개의 span입니다. 새로 얻은 근거는 다음 차수의 입력부터 확인하세요. 조회와 입력 포함, 최종 답변에서의 인용은 서로 다른 사실입니다.</p>
-<p>이 화면은 합성 자료를 사용한 OpenTelemetry SDK 출력에서 속성과 본문의 자료형 표기를 풀어 표시합니다. 모든 span과 로그는 같은 traceId를 공유합니다. 외부 모델을 호출하거나 별도 DB에 쓰지 않았습니다.</p>
+<p>이 화면은 합성 자료를 사용한 OpenTelemetry SDK 출력에서 속성과 본문의 자료형 표기를 풀어 표시합니다. 모든 span과 로그는 같은 traceId를 공유합니다. 각 탭에서 SDK 호출 순서를 펼치면 연결을 만드는 위치를 확인할 수 있습니다. 외부 모델을 호출하거나 별도 DB에 쓰지 않았습니다.</p>
 <details class="root"><summary>분석 전체의 루트 span<small>JSON</small></summary><pre>{
   "traceId": "9a727653e6fa409eb590f02d58fde31a",
   "spanId": "ba00000000000001",

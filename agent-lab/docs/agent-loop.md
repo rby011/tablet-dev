@@ -22,6 +22,8 @@ M01–M11은 설명용 순번이다. 실제 요청의 위치는 [JSON](../exampl
 
 ## 모델과 실행기의 경계
 
+[컴포넌트별 계측 위치](instrumentation.md)에서 이 순서에 맞춰 span을 열고 닫는 시점과 자동으로 수집되는 필드를 확인할 수 있다.
+
 ```mermaid
 sequenceDiagram
     participant C as 컨트롤러
