@@ -13,7 +13,7 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "review-wait"
 def test_tool_results_match_all_four_recorded_messages():
     turns = json.loads((EXAMPLE / "llm-memory-requests.json").read_bytes())["turns"]
     assert len(turns) == 5
-    before = {f.name: f.read_bytes() for f in tools.PROJECT.iterdir()}
+    before = {f.name: f.read_bytes() for f in tools.PROJECT.iterdir() if f.is_file()}
     manager = tools.ToolManager()
     seen = []
     for turn in turns[:4]:
@@ -27,7 +27,7 @@ def test_tool_results_match_all_four_recorded_messages():
             "content": json.dumps(result, ensure_ascii=False, separators=(",", ":")),
         }
     assert seen == ["run_test", "read_file", "read_spec", "search_code"]
-    assert before == {f.name: f.read_bytes() for f in tools.PROJECT.iterdir()}
+    assert before == {f.name: f.read_bytes() for f in tools.PROJECT.iterdir() if f.is_file()}
 
 
 @pytest.mark.parametrize(

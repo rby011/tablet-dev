@@ -1,6 +1,6 @@
 # A · 테스트 실패와 네 가지 도구
 
-[실습 안내](../README.md) · [구현 순서](implementation-handoff.md) · [정답 대조용 이력](../examples/review-wait/llm-memory-requests.json)
+[실습 안내](../README.md) · [실행 및 검토 결과](../experiments/2026-12-31.md#9-테스트-실패-재현과-도구-네-가지) · [구현 순서](implementation-handoff.md) · [정답 대조용 이력](../examples/review-wait/llm-memory-requests.json)
 
 **이번에 실행하는 것**　합성 프로젝트에서 실제 pytest 하나를 실행하고, 테스트 코드·지표 정의·원인 코드를 읽는다. 모델과 저장소 연결 없이 도구만 순서대로 호출한다. 전체 에이전트의 호출 순서 결정과 평가는 다음 단계다.
 

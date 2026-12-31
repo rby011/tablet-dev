@@ -1,7 +1,10 @@
 """Integration tests use the same isolated child as the lab."""
 
 import json
+import os
+import select
 import subprocess
+from contextlib import ExitStack
 
 import pytest
 
@@ -62,3 +65,42 @@ print('isolated')
     monkeypatch.setenv("LAB_ENV_PROBE", "should-stay-outside")
     monkeypatch.setattr(_sandbox, "WORKER", probe)
     assert _sandbox.run_assertion(b"", b"fixture").strip() == b"isolated"
+
+
+def test_timeout_stops_real_sandbox_and_worker(tmp_path, monkeypatch):
+    # Sleep long enough to hit the deadline without spinning a CPU or hanging CI.
+    worker = tmp_path / "slow_worker.py"
+    worker.write_text("import time\nprint('started', flush=True)\ntime.sleep(20)\n")
+    monkeypatch.setattr(_sandbox, "WORKER", worker)
+    monkeypatch.setattr(_sandbox, "TIMEOUT", 1)
+    popen = subprocess.Popen
+    launches = []
+
+    with ExitStack() as resources:
+
+        def observe(*args, **kwargs):
+            process = popen(*args, **kwargs)
+            if isinstance(process.args, list) and process.args[0] == _sandbox.BWRAP:
+                # Keep a read end to detect a surviving descendant after run() returns.
+                fd = os.dup(process.stdout.fileno())
+                resources.callback(os.close, fd)
+                launches.append((process, fd))
+            return process
+
+        monkeypatch.setattr(_sandbox.subprocess, "Popen", observe)
+        with pytest.raises(tools.ToolError, match="^timeout$") as error:
+            tools.ToolManager().execute_once("run_test", {"test_name": "test_review_wait_time"})
+        assert isinstance(error.value.__context__, subprocess.TimeoutExpired)
+        assert error.value.__context__.stdout == b"started\n"
+        ((process, fd),) = launches
+        assert process.poll() is not None
+        poll = select.poll()
+        poll.register(fd, select.POLLHUP)
+        assert poll.poll(1000) == [(fd, select.POLLHUP)]
+
+
+def test_missing_isolation_does_not_run_the_test_on_host(tmp_path, monkeypatch):
+    monkeypatch.setattr(_sandbox, "BWRAP", str(tmp_path / "missing-bwrap"))
+    with pytest.raises(tools.ToolError, match="^execution_error$") as error:
+        tools.ToolManager().execute_once("run_test", {"test_name": "test_review_wait_time"})
+    assert isinstance(error.value.__context__, FileNotFoundError)

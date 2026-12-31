@@ -1,0 +1,10 @@
+line-length = 100
+include = ["*.py", "*.pyi"]
+# Preserve exact bytes and line numbers of pinned teaching material.
+extend-exclude = ["fixtures"]
+
+[lint]
+extend-select = ["I"]
+
+[lint.isort]
+known-first-party = ["agent_lab"]
