@@ -66,7 +66,7 @@ sequenceDiagram
 | 공통 설정 | 모델명, 도구 4개의 스키마, `tool_choice=auto`, `parallel_tool_calls=false`, `store=false` | 각 요청 최상위에 한 번씩 넣는다. |
 | 메시지 | `developer`, `user`, 이전 `assistant`와 `tool` 메시지 | 이 실습에서는 현재까지의 배열 전체를 복사한다. |
 | 실행 상태 | 실행 ID, 단계, 호출 수, 재시도 수, 남은 한도와 대기 중인 도구 ID | `state_after`는 차수별 로컬 상태의 예시다. 이 객체는 보내지 않는다. |
-| 관측 데이터 | 지연, 결과 분류, 토큰 수, trace ID와 span ID | 별도 계측 경로에서 처리한다. |
+| 관측 데이터 | 지연, 결과 분류, 토큰 수, trace ID와 span ID, 허용된 근거 요약 | [A안의 트레이스와 로그](otel-evidence.md)로 처리한다. 관측용 ID나 로그를 자동으로 모델 메시지에 덧붙이지 않는다. |
 
 OpenAI Chat Completions 예시에서 `turns[i].request`만 HTTP 요청 본문이다. `response_excerpt`는 응답 일부다. 다음 호출에는 이 중 `choices[0].message`를 추가한다. `finish_reason`과 `usage`는 제어와 계측에 쓴다.
 

@@ -132,7 +132,7 @@ a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
       <div class="msg assistant"><div class="msgtop"><span>M03</span><b>assistant</b><em>call_001</em></div><div class="func"><strong>run_test</strong><span>(</span>test_name=<b>&quot;test_review_wait_time&quot;</b><span>)</span></div></div><div class="msg tool"><div class="msgtop"><span>M04</span><b>tool</b><em>call_001</em></div><dl class="pairs"><div><dt>execution_status</dt><dd>success</dd></div><div><dt>test_status</dt><dd>failed</dd></div><div><dt>expected_minutes</dt><dd>30</dd></div><div><dt>actual_minutes</dt><dd>3</dd></div><div><dt>file</dt><dd>test_review.py</dd></div><div><dt>line</dt><dd>24</dd></div></dl></div><p class="memo">기대값은 30분, 실제값은 3분입니다. 실패한 위치를 알아냈지만 어느 쪽이 맞는지는 아직 모릅니다.</p></section></div>
       <div class="nextrow"><span>도구 실행 후 메시지 두 개를 추가합니다 (M03, M04).</span><label class="next" for="t2">2차 요청 보기 <span>→</span></label></div>
       <section class="comparison" aria-label="1차 기록 비교">
-      <header><h3>1차 기록 비교</h3><span>보관 방식 논의 중</span></header>
+      <header><h3>1차 기록 비교</h3><span>이전 보관 비교안</span></header>
       <div class="incoming">이번 입력에 포함한 근거 <b>없음</b></div>
       <div class="tworecords">
         <div class="observed"><h4>OTel <span>실행 상태</span></h4>
@@ -369,7 +369,7 @@ a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
     assert result == 30</pre></div><p class="memo">3분은 Bot 리뷰까지, 30분은 사람 리뷰까지 걸린 시간입니다. 어떤 리뷰를 기준으로 삼을지 확인해야 합니다.</p></section></div>
       <div class="nextrow"><span>도구 실행 후 메시지 두 개를 추가합니다 (M05, M06).</span><label class="next" for="t3">3차 요청 보기 <span>→</span></label></div>
       <section class="comparison" aria-label="2차 기록 비교">
-      <header><h3>2차 기록 비교</h3><span>보관 방식 논의 중</span></header>
+      <header><h3>2차 기록 비교</h3><span>이전 보관 비교안</span></header>
       <div class="incoming">이번 입력에 포함한 근거 <b>E01</b></div>
       <div class="tworecords">
         <div class="observed"><h4>OTel <span>실행 상태</span></h4>
@@ -627,7 +627,7 @@ a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
       <div class="msg assistant"><div class="msgtop"><span>M07</span><b>assistant</b><em>call_003</em></div><div class="func"><strong>read_spec</strong><span>(</span>name=<b>&quot;review_wait_time&quot;</b><span>)</span></div></div><div class="msg tool"><div class="msgtop"><span>M08</span><b>tool</b><em>call_003</em></div><p class="text"><b>KPI-001</b>　PR 생성부터 최초 사람 리뷰까지의 경과 시간을 분 단위로 계산한다. 자동화 도구와 Bot의 리뷰는 제외한다.</p></div><p class="memo">KPI-001은 Bot을 제외합니다. 이제 30분이 올바른 기대값임을 확인했습니다.</p></section></div>
       <div class="nextrow"><span>도구 실행 후 메시지 두 개를 추가합니다 (M07, M08).</span><label class="next" for="t4">4차 요청 보기 <span>→</span></label></div>
       <section class="comparison" aria-label="3차 기록 비교">
-      <header><h3>3차 기록 비교</h3><span>보관 방식 논의 중</span></header>
+      <header><h3>3차 기록 비교</h3><span>이전 보관 비교안</span></header>
       <div class="incoming">이번 입력에 포함한 근거 <b>E01 · E02</b></div>
       <div class="tworecords">
         <div class="observed"><h4>OTel <span>실행 상태</span></h4>
@@ -905,7 +905,7 @@ a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
     return diff_minutes(created_at, first_review["time"])</pre></div><p class="memo">구현은 리뷰어 유형과 무관하게 가장 빠른 리뷰를 선택합니다. 다음 요청에 이 코드가 들어갑니다.</p></section></div>
       <div class="nextrow"><span>도구 실행 후 메시지 두 개를 추가합니다 (M09, M10).</span><label class="next" for="t5">5차 요청 보기 <span>→</span></label></div>
       <section class="comparison" aria-label="4차 기록 비교">
-      <header><h3>4차 기록 비교</h3><span>보관 방식 논의 중</span></header>
+      <header><h3>4차 기록 비교</h3><span>이전 보관 비교안</span></header>
       <div class="incoming">이번 입력에 포함한 근거 <b>E01 · E02 · E03</b></div>
       <div class="tworecords">
         <div class="observed"><h4>OTel <span>실행 상태</span></h4>
@@ -1207,7 +1207,7 @@ a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
       <div class="msg assistant"><div class="msgtop"><span>M11</span><b>assistant</b><em></em></div><p class="text">review.py 9~12행의 min()이 리뷰어 유형을 구분하지 않아 10시 03분의 Bot 리뷰를 선택했습니다. KPI-001에 따르면 10시 00분부터 첫 사람 리뷰인 10시 30분까지 30분이 맞습니다. 사람 리뷰만 남긴 뒤 가장 이른 시각을 선택하세요. 사람 리뷰가 없는 경우의 반환 기준은 별도로 확인해야 합니다.</p></div><p class="memo">답변을 M11로 보관하고 종료합니다. 도구 결과를 더 붙이거나 6차 호출을 할 필요가 없습니다.</p></section></div>
       <div class="nextrow"><span>응답을 이력에 추가하면 총 11개입니다.</span><label class="next" for="t1">1차로 돌아가기 <span>↺</span></label></div>
       <section class="comparison" aria-label="5차 기록 비교">
-      <header><h3>5차 기록 비교</h3><span>보관 방식 논의 중</span></header>
+      <header><h3>5차 기록 비교</h3><span>이전 보관 비교안</span></header>
       <div class="incoming">이번 입력에 포함한 근거 <b>E01 · E02 · E03 · E04</b></div>
       <div class="tworecords">
         <div class="observed"><h4>OTel <span>실행 상태</span></h4>
@@ -1489,7 +1489,7 @@ a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
 <div class="summarygrid">
 <div><h4>1　고정 설정</h4><p>예시 모델 gpt-5.4-mini, 도구 4개의 이름·설명·입력 스키마, 자동 도구 선택, 병렬 호출 비활성화, store=false를 각 요청에 한 번씩 넣습니다. 이 설정은 메시지 개수에 포함하지 않습니다.</p></div>
 <div><h4>2　작업 메모리</h4><p>실행마다 새 messages 배열을 준비합니다. 첫 두 메시지는 지침과 질문입니다. 매번 이전 응답의 choices[0].message를 추가하고, 도구 호출이 있으면 해당 결과를 다음 메시지로 저장합니다. 위 M번호는 자료에서 위치를 가리키는 표기입니다.</p></div>
-<div><h4>3　컨트롤러의 실행 상태</h4><p>실행 ID, 호출 횟수, 남은 한도, 대기 중인 도구 ID는 로컬에서 관리합니다. 요청에는 실행 상태 전체를 넣지 않습니다. 실행별 이력을 분리합니다. 이력을 비우기 전 어떤 근거를 반환하거나 보관할지는 논의 중입니다.</p></div>
+<div><h4>3　컨트롤러의 실행 상태</h4><p>실행 ID, 호출 횟수, 남은 한도, 대기 중인 도구 ID는 로컬에서 관리합니다. 요청에는 실행 상태 전체를 넣지 않습니다. 실행별 이력을 분리합니다. 이 화면의 기록 비교는 D08 결정 전 자료입니다. 현재 설계는 otel-guide.html에서 트레이스와 로그를 함께 보여 줍니다.</p></div>
 <div><h4>4　계측할 정보</h4><p>다음 단계에서 호출 시간, 모델명, 도구명, 성공 여부, 실제 토큰 수를 따로 측정합니다. 파일 원문과 대화 내용을 기본 계측 항목에서 제외합니다. 도구 호출 ID와 OpenTelemetry의 Trace ID는 별개입니다.</p></div></div></div></details>
 <details><summary>호출부터 종료까지의 처리 규칙<small></small></summary><div class="fold">
 <div class="flowtext">
