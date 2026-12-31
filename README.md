@@ -4,6 +4,8 @@
 
 ## Agent Observability Lab
 
+[E · 태블릿 실습 화면](./agent-lab/docs/stage-e.md)에서 한 차수씩 실행하고 모델 입력, 도구 결과, 저장 여부와 평가를 대조합니다.
+
 [D · MongoDB에서 5차 실행과 채점 다시 보기](./agent-lab/docs/stage-d.md)에서 사양 근거가 늦게 도착했을 때 평가율과 정답률이 어떻게 바뀌는지 확인합니다.
 
 [C · OpenTelemetry로 5차 실행을 추적하고 진단을 채점하기](./agent-lab/docs/stage-c.md)에서 분석과 평가를 분리해 확인합니다.

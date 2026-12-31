@@ -101,6 +101,25 @@ class Memory:
     def next_evidence_id(self):
         return f"E{len(self.evidence) + 1:02d}"
 
+    def outline(self):
+        """Expose roles and registered call parameters, never message or result text."""
+        rows = []
+        for index, message in enumerate(self.messages, 1):
+            row = {"id": f"M{index:02d}", "role": message["role"]}
+            if message.get("tool_calls"):
+                function = message["tool_calls"][0]["function"]
+                name = function["name"]
+                key, value = REGISTRY[name]
+                row["function"] = name
+                if function["arguments"] == compact({key: value}):
+                    row["arguments"] = {key: value}
+            elif message["role"] == "tool":
+                item = self.evidence.get(message["tool_call_id"])
+                if item:
+                    row["evidence_id"] = item["reference"]["evidence_id"]
+            rows.append(row)
+        return rows
+
     def add_result(self, result, *, failed=False):
         key = self.pending
         if not key:
