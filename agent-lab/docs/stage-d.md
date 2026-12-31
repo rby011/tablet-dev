@@ -1,6 +1,6 @@
 # D · 사양 근거 하나가 늦게 저장되면 채점은 어떻게 달라질까
 
-[실습 안내](../README.md) · [C의 SDK 계측](stage-c.md) · [평가 계약](evaluation-contract.md) · [KPI 사전](agent-kpis.md) · [빌드 절차](../experiments/mongodb-exporter/README.md)
+[실습 안내](../README.md) · [C의 SDK 계측](stage-c.md) · [평가 계약](evaluation-contract.md) · [KPI 사전](agent-kpis.md) · [빌드 절차](../experiments/mongodb-exporter/README.md) · [최종 시험 기록](../experiments/2026-12-31.md#12-c의-sdk-신호를-collector를-거쳐-mongodb에서-다시-읽기)
 
 **실험 질문**　5차 답변에서 사양 E03을 인용했는데 MongoDB에 그 근거 로그만 아직 없다. 이때 정답으로 집계해도 될까? 분석은 이미 완료됐다. 저장소에서 입력과 인용을 확인할 수 있을 때까지 평가만 보류한다.
 
@@ -64,5 +64,13 @@ PYTHONPATH=. .venv/bin/python -B experiments/mongodb-exporter/stage_d.py \
 | E03 도착 | 4/5 | 4/4 | 2/4 |
 
 보고서 자체가 누락되면 대상 추정치를 유지하고 `unconfirmed_reports`와 `provisional`로 표시한다. 평가 오류 뒤 유효 판정 한 건은 채택한다. 서로 다른 정상 판정 두 건은 점수가 같아도 보류한다. `usage_probes`는 전송 직전 사용량을 주입한 T13 검증이다. 합성 Live와 운영 가정, Mock을 분리하며 외부 모델을 호출하지 않는다.
+
+## 같은 자료를 두 번 받은 경우와 실행 ID가 충돌한 경우
+
+| 받은 자료 | 판단 | 확인할 값 |
+| --- | --- | --- |
+| 똑같은 trace·span·로그를 다시 받음 | 유일 인덱스로 한 번만 저장 | `replay`와 `kpis` 동일 |
+| trace와 루트 span이 다른 두 실행이 같은 `run_id`를 사용 | 어느 쪽의 판정도 채택하지 않고 잠정 한 건으로 유지 | `probes.run_collision`에서 `ambiguous_roots=2`, `runs=1`, `evaluated=0` |
+| 로그 ID는 모두 연결됐지만 사양의 필수 내용이나 보고서 진단 코드가 없음 | 로그 연결과 평가 가능 여부를 따로 판단 | K23은 5/5여도 `ready=false`, `grade=null` |
 
 **적용 범위**　이 실험은 격리된 로컬 환경과 정제된 합성 자료 전용이다. 원본 메시지나 코드를 보내지 않는다. Collector의 키 제한만으로 임의 입력의 민감한 내용을 제거할 수는 없다. 같은 span에서 같은 종류의 로그는 한 건이라는 조건으로 유일 인덱스를 둔다. 동일 키로 내용을 수정하면 최초 문서가 남고 충돌을 놓칠 수 있다. 재평가는 새 평가 span으로 발행한다. 상시 수집과 장애 복구, 태블릿의 실행 제어는 여기서 다루지 않는다.

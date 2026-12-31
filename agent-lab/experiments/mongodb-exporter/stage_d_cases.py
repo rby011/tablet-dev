@@ -21,6 +21,10 @@ def traces(batch):
     return [s for r in batch.resource_spans for g in r.scope_spans for s in g.spans]
 
 
+def records(batch):
+    return [log for r in batch.resource_logs for g in r.scope_logs for log in g.log_records]
+
+
 def select_logs(batch, keep):
     selected = deepcopy(batch)
     for res in selected.resource_logs:
@@ -75,6 +79,27 @@ def delayed(db, ch, defs, data, wire, original):
     data["replay"] = compare(db, defs, row["trace_id"], original)
     assert data["replay"] == data["kpis"]
     print("PASS delayed E03, logs first, duplicate redelivery")
+
+
+def colliding_roots(db, ch, defs, previous):
+    # A new execution mistakenly reuses the first run ID, not its transport IDs.
+    tid, _, (spans, logs) = execute()
+    root = next(s for s in traces(spans) if s.name.startswith("invoke_agent "))
+    assert tid != previous["trace_id"] and root.span_id.hex() != previous["root_id"]
+    for item in [root, *records(logs)]:
+        attrs(item)["lab.run_id"].string_value = previous["run_id"]
+    send(ch, spans)
+    send(ch, logs)
+    row = single(db, defs)
+    assert row["run_id"] == previous["run_id"] and row["ambiguous_roots"] == 2
+    assert row["ready"] is False and row["measures"] is None and row["grade"] is None
+    assert all(not query(db, defs, trace_id=t) for t in (tid, previous["trace_id"]))
+    (summary,) = query(db, defs, "summary")
+    assert summary["runs"] == summary["eligible"] == 1
+    assert summary["evaluated"] == summary["correct"] == 0
+    assert summary["provisional"] and summary["accuracy_pct"] is None
+    print("PASS two trace roots sharing run_id -> 1 provisional run, 0 verdicts")
+    return {"row": row, "summary": summary}
 
 
 class Scenario(MockLLM):
@@ -222,15 +247,39 @@ def grade_probes(db, ch, defs):
             send(ch, spans)
             assert compare(db, defs, tid, tel.snapshot())["grade"] == expected
     tid, _, (spans, logs) = execute()
-    for res in logs.resource_logs:
-        for group in res.scope_logs:
-            for record in group.log_records:
-                if record.event_name == "gen_ai.evaluation.result":
-                    attrs(record)["lab.eval.model_span_id"].string_value = "1" * 16
+    for record in records(logs):
+        if record.event_name == "gen_ai.evaluation.result":
+            attrs(record)["lab.eval.model_span_id"].string_value = "1" * 16
     send(ch, logs)
     send(ch, spans)
     assert single(db, defs, tid)["grade"] is None
     print("PASS evaluation error, late span, retry, conflicting verdicts, bad model link")
+
+
+def damaged_inputs(db, ch, defs):
+    # Keep every ID and the positive verdict, damage only a required field.
+    for case in ("facts", "diagnosis_code", "severity", "model_error"):
+        tid, _, (spans, logs) = execute()
+        spec = next(r for r in records(logs) if is_spec(r))
+        report = next(r for r in records(logs) if r.event_name == "lab.report")
+        if case == "severity":
+            spec.severity_number = 17
+        elif case == "model_error":
+            last = next(
+                s
+                for s in traces(spans)
+                if s.name.startswith("chat ") and attrs(s)["lab.round"].int_value == 5
+            )
+            last.status.code = 2
+        else:
+            fields = (spec if case == "facts" else report).body.kvlist_value.values
+            del fields[next(i for i, field in enumerate(fields) if field.key == case)]
+        send(ch, spans)
+        send(ch, logs)
+        row = single(db, defs, tid)
+        assert row["linked_logs"] == 5 and not row["ready"] and row["grade"] is None, case
+        assert row["counts"]["eligible"] == 1 and row["counts"]["evaluated"] == 0
+    print("PASS damaged evidence, report, severity and final model status")
 
 
 def exercise(client, work, binary, port, db, channel, defs, data, wire, original):
@@ -238,6 +287,7 @@ def exercise(client, work, binary, port, db, channel, defs, data, wire, original
     data["usage_probes"] = synthetic_usage(db, channel, defs)
     data["probes"] = fault_probes(db, channel, defs)
     grade_probes(db, channel, defs)
+    damaged_inputs(db, channel, defs)
     # Existing reference records share raw storage but not views or denominators.
     before = query(db, defs, "summary")
     sizes = {key: legacy.send(channel, key) for key in ("traces", "logs")}
@@ -250,3 +300,4 @@ def exercise(client, work, binary, port, db, channel, defs, data, wire, original
         legacy.check_indices(other)
         legacy.install_views(other, defs)
         delayed(other, second, defs, data, wire, original)
+        data["probes"]["run_collision"] = colliding_roots(other, second, defs, data["kpis"])

@@ -9,7 +9,7 @@ import verify as legacy
 from bson import json_util
 
 from agent_lab.controller import Controller
-from agent_lab.evaluation import assess
+from agent_lab.evaluation import assess, evidence_shapes
 from agent_lab.facts import REVISION
 from agent_lab.otlp import capture, send
 from agent_lab.outcomes import evaluation_counts
@@ -24,10 +24,11 @@ def definitions(rule=RULE):
       const mapping = {...require("../../examples/review-wait/mongo/mapping.json"),
                        ...require("./mapping-v11.json")}
       const views = require("./views.js").versioned(mapping)
-      const queries = require("./stage-d.js")(process.argv[1], process.argv[2])
+      const queries = require("./stage-d.js")(process.argv[1], process.argv[2], JSON.parse(process.argv[3]))
       console.log(JSON.stringify({mapping, views, queries}))
     """
-    return json.loads(subprocess.check_output(["node", "-e", code, REVISION, rule], cwd=HERE))
+    args = ["node", "-e", code, REVISION, rule, json.dumps(evidence_shapes())]
+    return json.loads(subprocess.check_output(args, cwd=HERE))
 
 
 def query(db, defs, name="kpis", trace_id=None):

@@ -1,6 +1,7 @@
 // v1.1 only. The four views isolate scope and schema before any lookups.
 // Analyze one root at a time. A grade can never multiply a model or tool row.
 const buildAgentLab = require("../../examples/review-wait/mongo/aggregations.js")
+const response = require("../../schema/diagnosis-v1.json").properties
 
 const eq = (x, y) => ({$eq: [x, y]})
 const and = (...xs) => ({$and: xs})
@@ -73,6 +74,34 @@ const completeInputs = {$allElementsTrue: [{$map: {
   )
 }}]}
 
+// A linked log may be missing part of its payload. Require the same shape as
+// the evaluator, without making "correct" values a precondition for grading.
+const every = (input, as, condition) => ({$allElementsTrue: [{$map: {input, as, in: condition}}]})
+function completeReport(shapes) {
+  const types = {int: "long", str: "string", bool: "bool"}
+  const facts = "$$log.body.facts"
+  const keys = {$objectToArray: {$cond: [eq({$type: facts}, "object"), facts, {}]}}
+  const validTools = Object.entries(shapes).map(([name, [source, lines, fields]]) => and(
+    eq("$$tool.attr.tool_name", name), eq("$$log.body.source_id", source),
+    eq({$ifNull: ["$$log.body.lines", null]}, lines),
+    eq(size(keys), Object.keys(fields).length),
+    ...Object.entries(fields).map(([key, type]) => eq({$type: facts + "." + key}, types[type]))
+  ))
+  return and(
+    every("$records", "log", eq("$$log.severity_number", 9)),
+    every("$found", "tool", {$let: {vars: {log: first("$$tool.facts")}, in: or(...validTools)}}),
+    every("$models", "m", {$cond: [eq(size("$$m.choices"), 1),
+      and(eq("$$m.status", 0), eq("$$m.attr.finish_reasons",
+        {$cond: [eq("$$m.action", "finish"), ["stop"], ["tool_calls"]]})),
+      and(eq("$$m.status", 2), eq("$$m.attr.error_type", "503"))
+    ]}),
+    {$isArray: "$report.body.cited_sources"},
+    ...["diagnosis_code", "suggestion_code"].map(key =>
+      ({$in: ["$report.body." + key, response[key].enum]})),
+    {$in: [{$ifNull: ["$report.body.open_question", null]}, response.open_question.enum]}
+  )
+}
+
 // Transport duplicates are suppressed by the unique span index. Two distinct roots
 // claiming the same run are ambiguous. Keep one provisional row and no winning trace.
 const common = values => ({$cond: [eq(size(values), 1), first(values), null]})
@@ -92,7 +121,7 @@ const uniqueRuns = [
   }]}}
 ]
 
-module.exports = function queries(revision, rule = "diagnosis_correctness_v1") {
+module.exports = function queries(revision, rule, shapes) {
   if (typeof revision !== "string" || typeof rule !== "string") throw new TypeError("revision and rule required")
   const reviewCase = and(eq("$a.source_fixture", "review-wait-v1"), eq("$a.source_revision", {$literal: revision}))
   const target = and(
@@ -102,10 +131,11 @@ module.exports = function queries(revision, rule = "diagnosis_correctness_v1") {
   const stages = [
     evaluations(rule),
     {$set: {
-      ready: and("$ready", or(eq("$a.mode", "live"), completeInputs)),
+      ready: and("$ready", or(eq("$a.mode", "live"), completeInputs),
+        or({$ne: ["$a.phase", "completed"]}, {$not: ["$reviewCase"]}, completeReport(shapes))),
       target, scores: {$filter: {input: "$grades", as: "g", cond: "$$g.scored"}}
     }},
-    {$set: {grade: {$cond: [and(
+    {$set: {live: and("$ready", eq("$a.mode", "live")), grade: {$cond: [and(
       "$target", "$ready", eq("$report.body.evaluation_status", "pending"),
       eq("$validRefs", size("$cited")), eq("$toolOK", size("$evidence")),
       eq(size("$scores"), 1), {$allElementsTrue: ["$grades.valid"]}

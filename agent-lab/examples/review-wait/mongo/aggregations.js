@@ -170,8 +170,9 @@ function buildAgentLab(v11 = null) {
         eq("$toolChoices",count("$tools","t",eq("$$t.attempt",1))),
         eq(size({$setUnion:["$models.round",[]]}),size("$decisions"))))
     )}},
-    {$set:{live:and("$ready",eq("$a.mode","live"),v11 ? true : eq("$a.synthetic",false))}},
-    ...(v11 ? v11.stages : []),
+    ...(v11 ? v11.stages : [
+      {$set:{live:and("$ready",eq("$a.mode","live"),eq("$a.synthetic",false))}}
+    ]),
     {$project:{
       ...(v11 ? v11.fields : {}),
       _id:"$_id",trace_id:1,root_id:"$span_id",run_id:"$a.run_id",mode:"$a.mode",synthetic:"$a.synthetic",
