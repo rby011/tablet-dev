@@ -120,7 +120,7 @@ def test_unapproved_history_never_sent(field, connection):
 
 
 def test_503_has_no_hidden_retry_and_rechecks_consent(connection):
-    allow = Mock(side_effect=[True, False])
+    allow = Mock(side_effect=[True, True, False])
     adapter = live.OpenAILive(SECRET, authorize=allow)
     connection.return_value.getresponse.return_value.status = 503
     with pytest.raises(ServiceUnavailable):
@@ -129,7 +129,7 @@ def test_503_has_no_hidden_retry_and_rechecks_consent(connection):
     with pytest.raises(RuntimeError, match="blocked"):
         adapter.complete(Memory().request(), timeout=5)
     assert adapter.external_requests == connection.return_value.request.call_count == 1
-    assert allow.call_count == 2 and adapter._key is None
+    assert allow.call_count == 3 and adapter._key is None
 
 
 def test_only_http_503_can_trigger_retry(connection):

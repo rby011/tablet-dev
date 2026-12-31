@@ -179,3 +179,39 @@ def test_cancel_during_request_keeps_metering_without_adoption(wire):
     assert ctl.status()["stop_reason"] == "user_cancelled" and ctl.status()["report"] is None
     assert tel.snapshot()["spans"][0]["attributes"]["gen_ai.usage.input_tokens"] == 12
     tel.close()
+
+
+@pytest.mark.parametrize("interruption", ["connect_failure", "cancel", "deadline"])
+def test_connection_is_not_a_dispatch(wire, interruption):
+    now = [0]
+    ctl, tel, model = live.prepare(live.approved("continuous"), MARKER, clock=lambda: now[0])
+    conn = wire.return_value
+    connected = False
+
+    def connect():
+        nonlocal connected
+        if interruption == "connect_failure":
+            raise OSError(MARKER)
+        if interruption == "cancel":
+            ctl.command("stop", "cancel", 0)
+        if interruption == "deadline":
+            now[0] += 121
+        connected = True
+
+    # http.client starts a connection inside request() if none was opened explicitly.
+    conn.connect.side_effect = connect
+    conn.request.side_effect = lambda *args: None if connected else connect()
+    ctl.command("start", "continue", 0)
+    assert model.external_requests == 0
+    conn.request.assert_not_called()
+    conn.close.assert_called_once()
+    assert (
+        ctl.status()["stop_reason"]
+        == {
+            "connect_failure": "model_error",
+            "cancel": "user_cancelled",
+            "deadline": "deadline_exceeded",
+        }[interruption]
+    )
+    assert MARKER not in str(ctl.inspect())
+    tel.close()

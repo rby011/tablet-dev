@@ -5,6 +5,7 @@ import json
 import re
 from collections.abc import Callable
 from hashlib import sha256
+from time import monotonic
 
 from .facts import evidence_body
 from .memory import Memory, StopRun, _unique, compact
@@ -155,6 +156,18 @@ class OpenAILive:
     def _send(self, body, timeout):
         conn = http.client.HTTPSConnection("api.openai.com", timeout=timeout)
         try:
+            self.last_error = "blocked"
+            if self._authorize() is not True or not self._key:
+                raise ValueError
+            self.last_error = None
+            # Resolve DNS and complete TLS before claiming a dispatch. No credential
+            # or prompt is sent during connection setup, which can block or fail.
+            deadline = monotonic() + timeout
+            conn.connect()
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                raise TimeoutError
+            conn.sock.settimeout(remaining)
             self.last_error = "blocked"
             if self._authorize() is not True or not self._key:
                 raise ValueError
