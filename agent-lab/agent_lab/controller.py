@@ -15,10 +15,12 @@ class Conflict(Exception):
 
 
 class Controller:
-    def __init__(self, *, model=None, tools=None, trace=False, clock=monotonic):
+    def __init__(self, *, model=None, tools=None, trace=False, clock=monotonic, telemetry=None):
         self._model = model if model is not None else MockLLM()
         self._tools = tools if tools is not None else ToolManager()
         self._clock = clock
+        self._telemetry = telemetry
+        self._started = False
         self._lock = Lock()
         self._cancel = Event()
         self._commands = {}
@@ -33,6 +35,19 @@ class Controller:
         self._report = None
         # Explicit educational capture of the synthetic case, disabled by default.
         self.trace = [] if trace else None
+
+    def _observe(self, method, *args):
+        """Local hooks only. A dropped observation must never trigger another model call."""
+        if self._telemetry is not None:
+            try:
+                return getattr(self._telemetry, method)(*args)
+            except Exception:  # noqa: BLE001 - an observer cannot decide the agent's outcome
+                self._telemetry.collection_failed = True
+
+    def _begin(self, action):
+        if not self._started:
+            self._started = True
+            self._observe("begin", "continuous" if action == "continue" else "step")
 
     def _state(self):
         return {
@@ -49,11 +64,14 @@ class Controller:
         }
 
     def _finish(self, reason, report=None):
+        self._begin("cancel")
+        left = self._remaining if self._phase == "waiting" else self._deadline - self._clock()
         self._reason = reason
         self._phase = "completed" if reason == "stop" else "failed"
         self._report = report
         self._memory = None
         self._revision += 1
+        self._observe("finish", self._state(), max(0, int((120 - left) * 1000)), report)
 
     def _expire_wait(self):
         if self._phase == "waiting" and self._clock() - self._idle_since >= 900:
@@ -92,6 +110,7 @@ class Controller:
             else:
                 if self._phase != "waiting" or revision != self._revision:
                     raise Conflict
+                self._begin(action)
                 self._phase = "running"
                 self._revision += 1
                 self._deadline = self._clock() + self._remaining
@@ -132,10 +151,11 @@ class Controller:
                         turn["request"] = json.loads(request)
                         turn["request_bytes"] = len(request)
                         turn["input_evidence"] = deepcopy(included)
-                reply = self._attempt(turn, request=request)
+                reply = self._attempt(turn, request=request, included=included)
                 with self._lock:
                     self._check()
                     action, value = self._memory.accept(reply, included)
+                    self._observe("decision", self._round, turn["attempts"][-1]["attempt"], action)
                     self._message_count += 1
                     self._revision += 1
                     if self.trace is not None:
@@ -183,7 +203,7 @@ class Controller:
                 key: deepcopy(item["reference"]) for key, item in self._memory.evidence.items()
             }
 
-    def _attempt(self, turn, *, request=None, function=None):
+    def _attempt(self, turn, *, request=None, included=None, function=None):
         model = request is not None
         for attempt in (1, 2):
             with self._lock:
@@ -199,7 +219,13 @@ class Controller:
                 self._revision += 1
                 turn["attempts"].append(record)
                 started = self._clock()
-            error = None
+            error = result = None
+            if model:
+                span = self._observe("model", self._round, attempt, request, included)
+            else:
+                span = self._observe(
+                    "tool", self._round, attempt, function["name"], self._memory.pending
+                )
             try:
                 if model:
                     result = self._model.complete(request, timeout=timeout)
@@ -222,6 +248,8 @@ class Controller:
             with self._lock:
                 if self._clock() - started >= timeout:
                     error = "timeout"
+                eid = None if model or error else self._memory.next_evidence_id
+                self._observe("end_attempt", span, result, error, eid)
                 if error is None:
                     record["status"] = "success"
                     self._check()

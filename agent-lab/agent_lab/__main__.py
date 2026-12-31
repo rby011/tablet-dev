@@ -1,4 +1,4 @@
-"""Exercise the four tools without a model or the recorded tool responses."""
+"""Exercise the four tools or run the mock agent with optional SDK inspection."""
 
 import argparse
 import json
@@ -19,18 +19,23 @@ def show_tools() -> int:
     return 0
 
 
-def run_mock(step, trace):
+def run_mock(step, trace, telemetry=None):
     from .controller import Conflict, Controller
 
-    run = Controller(trace=trace)
+    run = Controller(trace=trace, telemetry=telemetry)
+    console = sys.stderr if telemetry else sys.stdout
     count = 0
     while (state := run.status())["phase"] == "waiting":
         action = "continue"
         if step:
             try:
-                choice = input(
-                    f"입력 {state['message_count']}개 · Enter 다음 / c 연속 / q 중단 > "
-                ).strip()
+                print(
+                    f"입력 {state['message_count']}개 · Enter 다음 / c 연속 / q 중단 > ",
+                    file=console,
+                    end="",
+                    flush=True,
+                )
+                choice = input().strip()
             except (EOFError, KeyboardInterrupt):
                 choice = "q"
             if choice not in ("", "c", "q"):
@@ -45,11 +50,20 @@ def run_mock(step, trace):
         if step:
             current = run.status()
             print(
-                f"{current['round']}차 · Memory {current['message_count']}개 · {current['phase']}"
+                f"{current['round']}차 · Memory {current['message_count']}개 · {current['phase']}",
+                file=console,
             )
     output = {"mode": "mock", "synthetic": True, "result": state}
     if trace:
         output["turns"] = run.trace
+    if telemetry:
+        from .outcomes import evaluation_counts
+
+        assessment = telemetry.evaluate()
+        output = telemetry.snapshot()
+        output["assessment"] = assessment
+        output["counts"] = evaluation_counts(output)
+        output["provisional"] = output["counts"]["unconfirmed_reports"] > 0
     print(json.dumps(output, ensure_ascii=False, indent=2))
     return 0 if state["phase"] == "completed" else 1
 
@@ -63,10 +77,25 @@ def main() -> int:
         "--trace", action="store_true", help="합성 요청·응답과 차수별 Memory를 JSON으로 출력"
     )
     options.add_argument("--step", action="store_true", help="한 차수씩 진행")
+    mock.add_argument(
+        "--otel", action="store_true", help="메모리에서 수집한 OTel 기록과 평가를 JSON으로 출력"
+    )
+    mock.add_argument("--no-evaluation", action="store_true", help="--otel에서 분석만 수집")
     args = parser.parse_args()
     if args.mode is None:
         return show_tools()
+    if args.otel and args.trace:
+        parser.error("--otel과 원문을 담는 --trace는 함께 사용할 수 없습니다")
+    if args.no_evaluation and not args.otel:
+        parser.error("--no-evaluation은 --otel과 함께 사용하세요")
     try:
+        if args.otel:
+            from contextlib import closing
+
+            from .telemetry import Telemetry
+
+            with closing(Telemetry(evaluation=not args.no_evaluation)) as telemetry:
+                return run_mock(args.step, False, telemetry)
         return run_mock(args.step, args.trace)
     except ToolError as error:
         print(json.dumps({"error": error.code}), file=sys.stderr)
