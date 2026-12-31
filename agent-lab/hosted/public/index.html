@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#10343c">
+  <title>Agent Lab · 리뷰 대기시간 분석</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <rect width="23" height="6" x="1" y="4" rx="3" fill="#087769"/>
+        <rect width="23" height="6" x="5" y="13" rx="3" fill="#22AE8F"/>
+        <rect width="23" height="6" x="9" y="22" rx="3" fill="#E9AB41"/>
+      </svg>Agent Lab
+    </div>
+    <span class="identity">테스트 실패 분석</span>
+    <span class="spacer"></span>
+    <small id="connection">GitHub 확인 중</small>
+    <a id="connect" hidden href="/connect">연결 설정</a>
+    <button type="button" class="refresh" id="reload" aria-label="실행 상태 새로고침" title="실행 상태 새로고침">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg>
+    </button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="launch">
+    <div class="brief">
+      <div class="label">합성 과제　/　review-wait-v1</div>
+      <h1>리뷰 대기시간이 왜<br><em>30분</em> 대신 <em>3분</em>으로 기록됐을까?</h1>
+      <p>테스트와 사양, 구현 코드를 읽고 에이전트가 원인과 수정 방향을 제안합니다.</p>
+    </div>
+    <div class="control">
+      <div class="row"><b>새 분석</b><small class="spacer"></small><small id="quota"></small></div>
+      <div class="switch" role="group" aria-label="모델 선택">
+        <button id="mock" aria-pressed="true">Mock</button>
+        <button id="live" aria-pressed="false">Live · OpenAI</button>
+      </div>
+      <p id="mode-help">모의 모델로 연속 실행합니다. OpenAI 비용은 없습니다.</p>
+      <label id="agreement" hidden><input id="consent" type="checkbox" autocomplete="off"><span>이번 분석 한 건의 외부 전송과 API 과금에 동의합니다.</span></label>
+      <button id="start" class="start" disabled>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 2.1a1 1 0 0 1 1.52-.85l9.8 5.91a1 1 0 0 1 0 1.68l-9.8 5.91A1 1 0 0 1 3 13.9Z"/></svg>
+        <span>Mock 분석 실행</span>
+      </button>
+    </div>
+  </section>
+  <div id="alert" role="alert" hidden></div>
+  <div id="activity" role="status" aria-live="polite"></div>
+  <section id="history">
+    <div class="row viewer">
+      <h2>실행 기록</h2>
+      <label for="runs" class="visually-hidden">실행 기록 선택</label>
+      <select id="runs" disabled><option>기록 불러오는 중</option></select>
+      <span class="spacer"></span>
+      <a id="github" hidden rel="noopener noreferrer" target="_blank">GitHub에서 보기</a>
+    </div>
+    <div id="summary" aria-live="polite"></div>
+    <div id="inspector" hidden>
+      <nav aria-label="분석 결과">
+        <button data-tab="trace" aria-pressed="true">호출 흐름</button>
+        <button data-tab="otel" aria-pressed="false">관측 · OTel</button>
+        <button data-tab="grade" aria-pressed="false">진단 평가</button>
+      </nav>
+      <div id="detail"></div>
+    </div>
+  </section>
+  <footer>GitHub Actions에서 연속 실행 후 기록을 불러옵니다. 저장된 결과를 다시 봐도 API 비용이 발생하지 않습니다.</footer>
+</main>
+</body>
+</html>
