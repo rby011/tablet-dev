@@ -10,6 +10,7 @@ import setup from "./public/connect.js?raw";
 import learn from "./public/learn.html?raw";
 import learnCSS from "./public/learn.css?raw";
 import sysCSS from "./public/learn-system.css?raw";
+import io from "./public/learn-io.mjs?raw";
 import learnUI from "./public/learn.mjs?raw";
 import learnView from "./public/learn-view.mjs?raw";
 import learnModel from "./public/learn-model.mjs?raw";
@@ -23,6 +24,8 @@ import guided from "./samples/guided.json" with { type:"json" };
 import autonomous from "./samples/autonomous.json" with { type:"json" };
 
 const pages = new Map([
+  ["/",["text/html",learn]],
+  ["/learn-io.mjs",["text/javascript",io]],
   ["/learn",["text/html",learn]],
   ["/learn.css",["text/css",learnCSS]],
   ["/learn-system.css",["text/css",sysCSS]],
@@ -34,7 +37,7 @@ const pages = new Map([
   ["/pair-ui.mjs",["text/javascript",pairUI]],["/pair-view.mjs",["text/javascript",pairView]],
   ["/comparison.mjs",["text/javascript",metrics]],
   ["/compare-example.json",["application/json",JSON.stringify([guided,autonomous])]],
-  ["/",["text/html",home]],["/style.css",["text/css",style]],
+  ["/analysis",["text/html",home]],["/style.css",["text/css",style]],
   ["/correlate.js",["text/javascript",correlation]],["/flow.js",["text/javascript",flow]],
   ["/app.js",["text/javascript",app]],["/connect",["text/html",connect]],
   ["/connect.js",["text/javascript",setup]]

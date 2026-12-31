@@ -20,27 +20,18 @@
         <rect width="23" height="6" x="9" y="22" rx="3" fill="#E9AB41"/>
       </svg>Agent Lab
     </div>
-    <span aria-current="page">실행 지도</span>
-    <a href="/compare">A/B 비교</a>
-    <a href="/">단일 분석</a>
+    <h1>실행 지도</h1>
     <span class="spacer"></span>
-    <small>저장 기록 재생 · 추가 과금 없음</small>
+    <div id="picker" class="row" hidden>
+      <div id="variants" class="switch" role="group" aria-label="에이전트"></div>
+      <select id="records" aria-label="저장된 비교 기록"></select>
+    </div>
   </div>
 </header>
 <main class="wrap">
-  <div class="heading">
-    <h1>에이전트와 OpenTelemetry</h1>
-    <nav id="views" aria-label="학습 화면"></nav>
-  </div>
-  <section id="picker" class="row" aria-label="실행 기록" hidden>
-    <div id="variants" class="switch" role="group" aria-label="에이전트"></div>
-    <span id="guide"></span>
-    <span class="spacer"></span>
-    <select id="records" aria-label="저장된 비교 기록"></select>
-  </section>
   <div role="status" id="notice"></div>
   <div id="screen"><p>저장된 관측 기록을 읽고 있습니다.</p></div>
-  <footer>review-wait-v1 · 합성 과제　/　계측된 동작과 정제된 데이터만 표시합니다. 대화 원문과 모델의 내부 추론은 저장하지 않습니다.</footer>
+  <footer>저장 기록만 재생합니다. 추가 과금은 없습니다.　·　review-wait-v1 합성 과제　·　대화 원문과 모델 내부 추론은 저장하지 않습니다.</footer>
 </main>
 </body>
 </html>

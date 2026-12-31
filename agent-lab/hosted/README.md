@@ -6,6 +6,8 @@ ChatGPT 소유자 전용 사이트에서 공개 합성 과제 `review-wait-v1`�
 2. Mock은 외부 모델 호출이 없다. Live는 매번 전송·과금에 동의하고 실행한다. GitHub Actions가 Mock 사전 점검에 성공한 뒤에만 기존 GitHub Secrets의 `OPENAI_API_KEY`를 사용한다. 모델은 `gpt-5.4-mini`, 최대 10회다. 다른 저장소, 임의 코드나 프롬프트를 입력할 수 없다.
 3. 실행 중 화면을 닫아도 Actions가 계속 진행된다. 다시 열면 상태 조회를 재개한다. 호출별 메모리와 도구, OTel, 평가를 확인한다. 이 경로는 SDK 스냅샷을 사용한다. 별도 Collector와 MongoDB 적재 실험은 독립 경로다.
 
+단일 실행은 [분석](https://tablet-agent-lab.airybrine.chatgpt.site/analysis)에서, A/B 실행은 [비교](https://tablet-agent-lab.airybrine.chatgpt.site/compare)에서 시작할 수 있다.
+
 ## 경계와 운영
 
 - `adapter.mjs`의 `serve(request,env)`를 Vite Worker에 연결한다. Sites 인증 게이트웨이의 소유자 전용 정책과 검증된 사용자 헤더가 필수다. 일반 인터넷에서 헤더를 직접 받는 서버로 노출하면 안 된다. D1 `DB`에 `schema.sql`을 마이그레이션하고 호스팅 환경의 비밀 설정 `LAB_SEAL_KEY`에 난수 32바이트를 소문자 16진수로 등록한다. 키 변경 시 기존 연결을 복호화할 수 없다.
@@ -34,8 +36,8 @@ ChatGPT 소유자 전용 사이트에서 공개 합성 과제 `review-wait-v1`�
 
 ## 실행 지도
 
-[실행 지도](https://tablet-agent-lab.airybrine.chatgpt.site/learn)는 저장된 비교 기록과 내장 예시만 읽는다. 최신 Live 기록을 우선 선택하고, 사양 조회가 있으면 그 차수부터 보여준다. 재생 간격은 설명을 읽기 위한 값이다. 실제 경과 시간은 Span의 시작·종료 시각에서 확인한다.
+[기본 화면](https://tablet-agent-lab.airybrine.chatgpt.site)과 기존 `/learn` 주소는 같은 실행 지도를 연다. 저장된 A/B 비교 기록과 내장 예시만 읽는다. 최신 Live 기록을 우선 선택하고, 사양 조회가 있으면 그 차수의 결과부터 보여준다.
 
-- **동작과 계측**에서 같은 열의 동작과 SDK 기록을 함께 선택한다. 사양 Log를 보고 **다음 입력 보기**를 누르면 해당 근거가 다음 호출의 입력 Event에도 있는지 확인할 수 있다. E 번호는 실행 안에서만 유효하다. 메시지 역할은 실습 코드와 관측 개수로 복원한다. B의 파일 설명은 기록된 출처와 원본 행 범위에 근거한 실습 해설이다.
-- [데이터 구조](https://tablet-agent-lab.airybrine.chatgpt.site/learn?view=data)에서 선택한 차수의 Span 트리, 전체 분석의 실제 소요 시간, ID와 속성, SDK JSON을 확인한다. 시도 번호는 모델과 도구가 따로 관리한다. 입력 Event는 모델 Span을 연 직후에, 결정 Event는 응답을 검증한 뒤 루트에 기록한다.
-- [시스템 경로](https://tablet-agent-lab.airybrine.chatgpt.site/learn?view=system)에서 각 구성 요소를 눌러 처리 내용을 확인한다. 태블릿의 SDK 스냅샷과 로컬의 OTLP 실험을 구분한다. 저장소를 바꾸거나 작업을 실행하지 않는다.
+- 동작이나 Trace 트리의 항목을 누르면 입력과 출력, SDK 신호와 속성, 트리의 선택 위치, Memory, 수집 경로가 동시에 바뀐다. **처음**을 누른 뒤 **순서 재생**을 누르면 첫 입력부터 재생한다. 실제 실행 시간은 Span 타임라인에서 확인한다.
+- 예를 들어 A의 3차 `read_spec`에서 나온 E03을 선택하고 **다음**을 누르면 4차 입력의 `lab.input.ready`에 그 근거가 포함된다. E 번호는 실행 안에서만 유효하다. 메시지 역할은 실습 코드와 관측 개수로 복원한다. B의 파일 해설은 기록된 출처와 원본 행 범위를 기준으로 표시한다.
+- **수집 경로**는 선택한 신호에 따라 달라진다. Event는 소속 Span에 포함되어 전송된다. Log는 별도 처리 후 Trace ID와 Span ID로 연결한다. 하단에서 정제된 SDK JSON과 전체 Span 타임라인을 펼칠 수 있다. 로컬 OTLP/MongoDB 실험은 별도 설명으로 구분한다.

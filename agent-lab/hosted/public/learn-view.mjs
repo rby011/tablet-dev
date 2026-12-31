@@ -1,3 +1,5 @@
+import {ioFor} from "./learn-io.mjs";
+import {systemView} from "./learn-system.mjs";
 import {evidenceItems} from "./learn-model.mjs";
 
 export const esc = value => String(value).replace(/[&<>"']/g, c =>
@@ -27,16 +29,6 @@ const duration = span => {
 };
 const items = row=>evidenceItems(row.result);
 const ids = xs=>xs?.length ? xs.join(" · ") : "없음";
-const covers = (it,lo,hi)=>it.lines && it.lines[0]<=lo && it.lines[1]>=hi;
-const why = it=>{
-  if(it.kind==="test") return "테스트 기대값 30분, 실행값 3분";
-  if(it.source==="KPI-001" || it.source==="review_wait_time.json" && covers(it,3,3))
-    return "첫 사람 리뷰까지 계산하고 Bot 리뷰는 제외";
-  if(it.source==="test_review.py" && covers(it,16,20)) return "10:00 PR 생성, 10:03 Bot 리뷰, 10:30 사람 리뷰";
-  if(it.source==="review.py" && covers(it,9,12)) return "코드는 사람 여부를 거르지 않고 가장 이른 리뷰 시각을 선택";
-  return "기록된 범위만 확인 가능";
-};
-const source = it=>it.source+(it.lines?" · "+it.lines.join("–")+"행":"");
 const outcome = r=>({list:"파일 목록",empty:"검색 결과 없음",invalid:"잘못된 입력",content:"자료 조회"})[r.result?.body.outcome];
 export function roundLabel(r){
   if (r.report) return "최종 보고";
@@ -94,46 +86,7 @@ export function stages(root,r) {
 }
 
 const badge = type=>`<span class="tag ${type}">${type}</span>`;
-const sub = (s,r)=>({memory:"입력 근거 "+r.before.length+"건",model:duration(r.model),decision:"lab.action = "+attrs(r.decision)["lab.action"],tool:s.key==="tool"?duration(s.obj):"",result:r.report?"루트에 연결":"도구에 연결"})[s.key];
-export function flowView(t,i,k) {
-  const r=t.rounds[i], nodes=stages(t.root,r);
-  return `<section class="board">
-    <div class="legend-line"><b>Agent</b><span>실행 순서</span><small>각 단계를 눌러 계측값을 확인하세요.</small></div>
-    <div class="tracks" style="--count:${nodes.length}">
-    ${nodes.map((s,j)=>`<button data-step="${j}" aria-pressed="${j===k}" class="stage">
-      <span class="node"><span class="medal">${icon(s.key,24)}</span><span class="node-label">${s.role}</span><strong>${esc(s.action)}</strong></span>
-      <span class="drop" aria-hidden="true"></span>
-      <span class="signal">${badge(s.type)}<code>${esc(s.name)}</code><span>${esc(sub(s,r))}</span></span>
-    </button>`).join("")}</div>
-    <div class="legend-line bottom"><b>OTel</b><span>Trace · …${tail(t.root.trace_id)}</span><small>Span은 구간 · Event는 그 안의 순간 · Log는 연결된 내용</small></div>
-  </section>
-  ${focusView(nodes[k],r)}
-  ${memoryView(t,i)}
-  `;
-}
-function fields(s,r) {
-  const a=attrs(s.obj);
-  switch(s.key) {
-    case "memory":return [["모델 Span · lab.message_count",r.messages],["Event · lab.evidence.ids",ids(r.before)]];
-    case "model":return [["gen_ai.request.model",a["gen_ai.request.model"]],["gen_ai.usage.input_tokens",fmt(a["gen_ai.usage.input_tokens"])],["gen_ai.usage.output_tokens",fmt(a["gen_ai.usage.output_tokens"])],["gen_ai.usage.cache_read.input_tokens",fmt(a["gen_ai.usage.cache_read.input_tokens"])]];
-    case "decision":return [["lab.round",a["lab.round"]],["lab.attempt",a["lab.attempt"]],["lab.action",a["lab.action"]]];
-    case "tool":return [["gen_ai.tool.name",toolName(s.obj)],["lab.execution_status",a["lab.execution_status"]],["lab.attempt",a["lab.attempt"]]];
-    case "result":return r.report?[["body.model_span_id",s.obj.body.model_span_id],["body.cited_sources",ids(s.obj.body.cited_sources.map(x=>x.evidence_id))]]:
-      items(r).map(it=>[it.id+" · "+source(it),why(it)]).concat(items(r).length?[]:[["body.outcome",r.result.body.outcome+" · "+outcome(r)]]);
-    default:return [["lab.model_attempts",a["lab.model_attempts"]],["lab.tool_attempts",a["lab.tool_attempts"]]];
-  }
-}
-
-const factRows = rows=>rows.map(([key,v])=>`<div><code>${esc(key)}</code><b>${esc(v)}</b></div>`).join("");
-function focusView(s,r) {
-  return `<section class="focus-panel">
-    <div><div class="focus-title">${badge(s.type)}<strong>${esc(s.name)}</strong></div><p>${esc(s.description)}</p>
-    <button class="inspect" data-view="data">데이터 구조 보기</button></div>
-    <div class="values">${s.obj.event_name==="lab.tool.result"&&items(r).length?'<small>기록된 출처와 행 번호에 따른 실습 자료 해설</small>':""}${factRows(fields(s,r))}
-    <code class="snippet"><span>계측 예시</span> ${esc(s.sdk)}</code></div>
-  </section>`;
-}
-function memoryView(t,i) {
+function memoryView(t,i,s) {
   const r=t.rounds[i], next=t.rounds[i+1];
   const chips = (xs,active=[])=>xs.length ? xs.map(x=>{
     const ri=t.rounds.findIndex(row=>row.added.includes(x));
@@ -141,16 +94,18 @@ function memoryView(t,i) {
   }).join(""):"<span>근거 없음</span>";
   const diff=r.nextMessages==null ? null : r.nextMessages-r.messages;
   const last=r.report?.body.cited_sources.map(x=>x.evidence_id);
-  return `<section class="memory-card"><div class="legend-line"><b>Memory</b><span>메시지와 근거</span><small>E 번호는 실행마다 새로 매깁니다. 누르면 수집 단계로 이동합니다.</small></div>
+  const applied=s.key==="result";
+  const highlighted=s.key==="model"||s.key==="memory";
+  return `<section class="memory-card"><div class="panel-top">${icon("memory")}<h2>Memory</h2><small>근거 번호를 누르면 수집 단계로 이동합니다.</small></div>
     <div class="evolution">
-      <div><strong>${r.round}차 입력 · ${fmt(r.messages)}개</strong><div>${chips(r.before)}</div></div>
-      <div class="delta">${diff===2?"모델 요청 + 도구 응답":r.report?"모델의 최종 답변":next?"다음 모델 시도":"기록 종료"}<b>${diff!=null?"메시지 "+(diff>=0?"+":"")+diff:""}</b></div>
-      <div><strong>${next?next.round+"차 입력":r.report?"종료 시 집계":"마지막 상태"} · ${fmt(r.nextMessages)}개</strong><div>${last?"인용 "+chips(last):next?chips(next.before,r.added):"다음 입력 없음"}</div></div>
+      <div class="bucket ${highlighted?"active":""}"><strong>${r.round}차 입력 · ${fmt(r.messages)}개</strong><div>${chips(r.before)}</div></div>
+      <div class="delta ${s.key==="tool"||s.key==="decision"?"active":""}">${diff===2?"모델 요청 + 도구 응답":r.report?"모델의 최종 답변":next?"다음 모델 시도":"기록 종료"}<b>${diff!=null?"메시지 "+(diff>=0?"+":"")+diff:""}</b></div>
+      <div class="bucket ${applied?"active":""}"><strong>${next?next.round+"차 입력":r.report?"종료 시 집계":"마지막 상태"} · ${fmt(r.nextMessages)}개</strong><div>${last?"인용 "+chips(last):next?chips(next.before,r.added):"다음 입력 없음"}</div></div>
       ${next?`<button data-round="${i+1}" class="next-call">다음 입력 보기</button>`:""}
     </div>
-    <details><summary>어떤 메시지가 쌓였나요?</summary>
+    <details id="messages"><summary>어떤 메시지가 쌓였나요?</summary>
       <p>첫 요청은 개발자 지침과 사용자 질문으로 시작합니다. 실습 코드에 정의된 질문은 “PR 리뷰 대기시간을 계산하는 테스트가 실패하고 있어. 원인을 분석하고 수정 방향을 알려줘.”입니다.</p>
-      <p> 도구 호출 요청과 도구 응답을 한 쌍씩 추가합니다. 마지막 답변은 종료 시 집계에 포함합니다.</p>
+      <p>도구 호출 요청과 도구 응답을 한 쌍씩 추가합니다. 마지막 답변은 종료 시 집계에 포함합니다.</p>
       <div class="messages">${Array.from({length:r.nextMessages??r.messages},(_,j)=>`<span class="${j>=r.messages?"inserted":""}">M${String(j+1).padStart(2,"0")} · ${j===0?"지침":j===1?"질문":j%2?"도구 응답":r.report&&j===r.messages?"최종 답변":"호출 요청"}</span>`).join("")}</div>
       <p>역할과 M 번호는 실행 방식과 메시지 수로 복원한 표시입니다. 도구 목록은 메시지와 별도로 전달합니다. E 번호는 관측 기록을 연결하는 키입니다.</p>
     </details></section>`;
@@ -164,62 +119,147 @@ function bar(root,s) {
   const start=pct(BigInt(s.start_ns)-origin), width=pct(BigInt(s.end_ns)-BigInt(s.start_ns));
   return `<span class="axis"><i style="left:${start}%;width:${width}%"></i></span>`;
 }
-const treeNode=(s,k,selected)=>`<button class="leaf ${s.type} ${s.key}" data-step="${k}" aria-pressed="${k===selected}">
-  ${badge(s.type)}<span>${esc(s.name)}</span><small>${s.type==="Span"?duration(s.obj):s.type==="Log"?"연결":"포함"}</small>
-</button>`;
-export function dataView(t,i,k){
-  const r=t.rounds[i],a=stages(t.root,r), root=rootNode(t.root), s=k===-1?root:a[k];
-  const child=n=>treeNode(a[n],n,k);
+
+// A single selection drives the action, data, signal, containing span and storage path.
+const pathFor=s=>s.type==="Log"?"snapshot.logs[]":s.type==="Span"?"snapshot.spans[]":"snapshot.spans[].events[]";
+const pathLabel=s=>s.key==="flow"?"전체 분석":s.key==="model"?"모델 호출":s.key==="memory"?"입력 준비":
+  s.key==="decision"?"행동 선택":s.key==="tool"?"도구 실행":s.name==="lab.report"?"최종 보고":"결과 기록";
+const renderValue=(key,value)=>`<div class="kv"><code>${esc(key)}</code><b>${esc(value)}</b></div>`;
+function signalFacts(s,r){
+  const a=attrs(s.obj);
+  switch(s.key){
+    case "memory":return [["lab.evidence.ids",JSON.stringify(r.before)],["모델 Span · lab.message_count",r.messages]];
+    case "decision":return [["lab.action",a["lab.action"]],["lab.round",r.round],["lab.attempt",r.attempt]];
+    case "model":return [
+      ["gen_ai.response.finish_reasons",a["gen_ai.response.finish_reasons"]?.join(", ")??"미수집"],
+      ["gen_ai.usage.input_tokens",fmt(a["gen_ai.usage.input_tokens"])],
+      ["gen_ai.usage.output_tokens",fmt(a["gen_ai.usage.output_tokens"])],
+      ["gen_ai.usage.cache_read.input_tokens",fmt(a["gen_ai.usage.cache_read.input_tokens"])]
+    ];
+    case "tool":return [["gen_ai.tool.name",toolName(s.obj)],["lab.execution_status",a["lab.execution_status"]],
+      ["lab.attempt",a["lab.attempt"]],...["lab.test.status","lab.evidence.id"].filter(key=>Object.hasOwn(a,key)).map(key=>[key,a[key]])];
+    case "result":{
+      const body=s.obj.body;
+      if(r.report)return [["body.model_span_id",body.model_span_id],
+        ["body.cited_sources",ids(body.cited_sources.map(c=>c.evidence_id))],["body.diagnosis_code",body.diagnosis_code]];
+      if(s.name==="lab.tool.result")return [["body.outcome",body.outcome],["body.items[].evidence_id",ids(r.added)],
+        ...(body.items.length?[["body.items[0].source_id",body.items[0].source_id],["body.items[0].lines",JSON.stringify(body.items[0].lines)]]:[])];
+      return [["lab.evidence.id",a["lab.evidence.id"]],["body.source_id",body.source_id],
+        ...Object.entries(body.facts).map(([key,val])=>["body.facts."+key,val])];
+    }
+    default:return [["gen_ai.agent.name",a["gen_ai.agent.name"]],["lab.model_attempts",a["lab.model_attempts"]],["lab.tool_attempts",a["lab.tool_attempts"]]];
+  }
+}
+const ioBox=(item,kind)=>`<div class="io ${kind}"><div><span>${kind==="in"?"IN":"OUT"}</span>${esc(item.label)}</div>
+    <strong>${esc(item.value)}</strong><p>${esc(item.note)}</p></div>`;
+function ioView(t,i,s){
+  const data=ioFor(t,i,s);
+  return `<section class="pane inputs" aria-label="입력과 출력">
+    <div class="panel-top">${icon("flow")}<h2>입력과 출력</h2><small>${esc(pathLabel(s))}</small></div>
+    <div class="io-chain">${ioBox(data.input,"in")}<div class="transfer" aria-hidden="true"></div>${ioBox(data.output,"out")}</div>
+  </section>`;
+}
+function telemetry(s,r){
+  const signal=s.type==="Span"?"실행 구간":s.type==="Log"?"결과 기록":"발생 시점";
+  const facts=signalFacts(s,r);
+  if(s.type!=="Event") facts.push(["span_id",s.obj.span_id]);
+  const error=attrs(s.obj)["error.type"];
+  if(error)facts.unshift(["error.type",error]);
+  return `<section class="pane telemetry" aria-label="선택된 텔레메트리">
+    <div class="panel-top">${icon("model")}<h2>텔레메트리</h2><small>${signal}${s.type==="Span"?" · "+duration(s.obj):""}</small></div>
+    <div class="signal-name">${badge(s.type)}<strong>${esc(s.name)}</strong></div>
+    <div class="fields">${facts.map(([key,value])=>renderValue(key,value)).join("")}</div>
+    <div class="emit"><span>SDK 계측 예시</span><code>${esc(s.sdk)}</code></div>
+  </section>`;
+}
+function traceView(t,i,nodes,k,s){
+  const r=t.rounds[i];
+  const branch=(node,j)=>{
+    const selected=k===j;
+    const parent=!selected&&node.type==="Span"&&node.obj===(s.type==="Span"?t.root:s.owner);
+    const name=node.key==="flow"?"invoke_agent":node.name;
+    return `<button class="leaf${parent?" owner":""}" data-tree="${j}" aria-pressed="${selected}" title="${esc(node.name)}">
+      ${badge(node.type)}<code>${esc(name)}</code>${node.type==="Span"?`<small>${duration(node.obj)}</small>`:""}</button>`;
+  };
+  const child=n=>branch(nodes[n],n);
   const owner=s.owner;
-  const label=s.type==="Event"?"포함하는 Span":s.type==="Log"?"연결된 Span":"이 Span";
-  const links=[
-    ["span.trace_id",owner.trace_id],
-    ["span.span_id",owner.span_id],
-    ...(s.type==="Span" ? [["parent_span_id",owner.parent_span_id??"없음 · 루트"]] : []),
-    ...(s.type==="Log" ? [["log.trace_id",s.obj.trace_id],["log.span_id",s.obj.span_id]]:[])
-  ];
-  const array=s.type==="Log"?"snapshot.logs[]":s.type==="Span"?"snapshot.spans[]":"snapshot.spans[].events[]";
-  const entries=Object.entries(attrs(s.obj)).map(([key,v])=>[key,JSON.stringify(v)]);
-  const body=s.type==="Log" ? `<h3>Body · 기록한 내용</h3><pre>${esc(JSON.stringify(s.obj.body,null,2))}</pre>`:"";
-  const total=t.rounds.reduce((n,row)=>n+1+row.tools.length,1);
-  return `<div class="data-grid">
-    <section class="tree">
-      <div class="legend-line"><b>Trace</b><span>분석 Span ${total}개 중 ${r.round}차 상세</span></div>
-      ${treeNode(root,-1,k)}
+  const context=s.type==="Log"?"같은 Trace ID와 Span ID로 연결":s.type==="Event"?"이 Span의 events[]에 포함":k===-1?"분석의 루트 Span":"루트와 parent_span_id로 연결";
+  return `<section class="pane structure" aria-label="텔레메트리 구조">
+    <div class="panel-top">${icon("data")}<h2>Trace 구조</h2><small>${r.round}차 · 시도 ${r.attempt}　<code title="${esc(owner.trace_id)}">ID …${esc(tail(owner.trace_id))}</code></small></div>
+    <div class="tree">${branch(rootNode(t.root),-1)}
       <div class="children">
         ${child(1)}
-        <div class="nested">${child(0)}</div>
+        <div class="children">${child(0)}</div>
         ${r.decision?child(2):""}
-        ${r.tools.map((tool,j)=>child(j+3)).join("")}
-        ${r.result?`<div class="nested">${child(a.length-1)}</div>`:""}
-        ${r.report?child(a.length-1):""}
+        ${r.tools.map((_,j)=>child(j+3)).join("")}
+        ${r.result?`<div class="children">${child(nodes.length-1)}</div>`:""}
+        ${r.report?child(nodes.length-1):""}
       </div>
-      <p class="explain">모델과 도구의 부모는 모두 <code>invoke_agent</code>입니다. <code>decision</code>은 루트에, <code>lab.input.ready</code>는 모델 Span에 들어갑니다.</p>
-      <h3>전체 실행 시간 · ${duration(t.root)}</h3>
-      <div class="scale"><span>0</span><span>모델</span><span>도구</span><span>${duration(t.root)}</span></div>
-      ${t.rounds.map((row,n)=>[row.model,...row.tools].map((obj,j)=>`<button class="water ${j?"tool":""}" data-jump="${n}" data-part="${j?j+2:1}" aria-pressed="${obj===owner}">
-        <span>${row.round}차 ${esc(toolName(obj)??"chat")}</span>${bar(t.root,obj)}<span>${duration(obj)}</span>
+    </div>
+    <div class="parent-id">${context}<code>${esc(s.type==="Span"&&k!==-1?"parent_span_id · "+owner.parent_span_id:"span_id · "+owner.span_id)}</code></div>
+  </section>`;
+}
+function technical(t,s){
+  const owner=s.owner, obj=s.obj;
+  const links=[["span.trace_id",owner.trace_id],["span.span_id",owner.span_id],
+    ["parent_span_id",owner.parent_span_id??"없음 · 루트"],
+    ...(s.type==="Log"?[["log.trace_id",obj.trace_id],["log.span_id",obj.span_id]]:[])];
+  return `<details id="raw" class="extra"><summary>${badge(s.type)} ${esc(s.name)} · 속성과 JSON</summary>
+    <div class="raw-grid">
+      <div>
+        <h3>${s.type==="Event"?"Event를 담은 Span":s.type==="Log"?"Log에 연결된 Span":"선택한 Span"} · ${esc(owner.name)}</h3>
+        ${links.map(entry=>renderValue(...entry)).join("")}
+        <h3>Resource · 계측 범위</h3>
+        ${[...Object.entries(owner.resource),["scope_name",owner.scope_name],["scope_version",owner.scope_version]].map(entry=>renderValue(...entry)).join("")}
+        <p>컨텍스트를 전달하면 SDK가 ID와 시각을 채웁니다. 에이전트가 Span을 열고 닫으며 호출 차수, 모델 사용량, 도구 이름과 근거 ID를 직접 기록합니다.</p>
+      </div>
+      <div><h3>정제된 SDK 기록 · ${pathFor(s)}</h3><pre>${esc(JSON.stringify(obj,null,2))}</pre></div>
+    </div></details>
+    <details id="waterfall" class="extra"><summary>전체 Span 타임라인 · ${duration(t.root)}</summary>
+      ${t.rounds.map((row,n)=>[row.model,...row.tools].map((span,j)=>`<button class="water ${j?"tool":""}" data-jump="${n}" data-part="${j?j+2:1}" aria-pressed="${span===owner}">
+        <span>${row.round}차 ${esc(toolName(span)??"chat")}</span>${bar(t.root,span)}<span>${duration(span)}</span>
       </button>`).join("")).join("")}
       <small>루트 시작 시각 기준입니다. 짧은 구간은 최소 너비로 표시합니다.</small>
-    </section>
-    <section class="inspector">
-      <div class="focus-title">${badge(s.type)}<strong>${esc(s.name)}</strong><button data-view="flow">동작 보기</button></div>
-      <code class="path">${array}</code>
-      <p>${esc(s.description)}</p>
-      <h3>${label} · ${esc(owner.name)}</h3>
-      <div class="key-links">${factRows(links)}</div>
-      <div class="key-rule">${s.type==="Log"?"두 ID가 모두 일치해 이 Log를 연결합니다.":s.type==="Event"?"Event는 이 Span의 events 배열에 들어갑니다.":owner.parent_span_id?"부모 ID가 루트 Span의 ID인 …"+tail(t.root.span_id)+"와 같습니다.":"이 Span이 Trace의 시작입니다."}</div>
-      ${body}
-      <h3>Attributes · 속성값</h3>
-      <div class="key-links attrs">${factRows(entries)}</div>
-      <details><summary>Resource · 실행 환경과 계측 범위</summary>
-        <div class="key-links">${factRows([...Object.entries(owner.resource),["scope_name",owner.scope_name],["scope_version",owner.scope_version]])}</div>
-      </details>
-      <details><summary>정제된 SDK 기록 JSON</summary><pre>${esc(JSON.stringify(s.obj,null,2))}</pre></details>
-    </section>
+    </details>`;
+}
+function transport(s,lane,example) {
+  const log=s.type==="Log";
+  const writer=log?"SimpleLogRecordProcessor":"SimpleSpanProcessor";
+  const buffer=log?"InMemoryLogRecordExporter":"InMemorySpanExporter";
+  const source=log?"Log 발행":s.type==="Span"?"Span 종료":"소속 Span 종료";
+  return `<section class="route" aria-label="선택 기록의 처리 경로">
+    <div class="panel-top">${icon("system")}<h2>수집 경로</h2><small>${example?"내장 예시 · 태블릿 실행 시 경로 설명":"태블릿 실행 · SDK 스냅샷"}</small></div>
+    <div class="pipeline">
+      <div><b>${source}</b><code>${esc(s.name)}</code></div>
+      <div><b>SDK 처리</b><code>${writer}</code></div>
+      <div><b>메모리 내보내기</b><code>${buffer}</code></div>
+      <div><b>Actions 작업 로그</b><code>${pathFor(s)}</code></div>
+      <div><b>Worker · D1</b><code>runs.record</code></div>
+    </div>
+    <details id="systems"><summary>시스템 구성과 로컬 OTLP 실험</summary>${systemView(lane)}</details>
+  </section>`;
+}
+
+export function mapView(t,i,k,{lane="hosted",example=false}={}){
+  const row=t.rounds[i], nodes=stages(t.root,row), s=k===-1?rootNode(t.root):nodes[k];
+  const pos=k<0?"전체 실행":(k+1)+" / "+nodes.length;
+  return `<section class="board">
+    <div class="panel-top">
+      ${icon("flow")}<h2>에이전트 동작</h2><span class="counter">${pos}</span>
+      <small>동작이나 Trace 항목을 누르면 같은 기록이 함께 표시됩니다.</small>
+    </div>
+    <div class="tracks" style="--count:${nodes.length}">
+      ${nodes.map((node,n)=>`<button class="stage" data-step="${n}" aria-pressed="${n===k}">
+        <span class="medal">${icon(node.key,22)}</span>
+        <span class="role">${node.role}</span><strong>${esc(node.action)}</strong>
+      </button>`).join("")}
+    </div>
+    <div class="narration" role="status">${badge(s.type)}<p>${esc(s.description)}</p></div>
+  </section>
+  <div class="linked" data-selected="${k}" data-round-index="${i}">
+    ${ioView(t,i,s)}${telemetry(s,row)}${traceView(t,i,nodes,k,s)}
   </div>
-  <div class="instrument">
-    <div><strong>SDK가 자동으로 채우는 값</strong><p>Trace ID, Span ID, 시작·종료 시각, Event 시각을 채웁니다. 코드에서 전달한 부모 컨텍스트로 자식 Span과 Log를 연결합니다.</p></div>
-    <div><strong>에이전트 코드가 직접 넣는 값</strong><p>Span의 시작과 종료를 지정하고 호출 차수, 모델의 사용량, 도구 이름, 근거 ID를 기록합니다. SDK가 업무의 의미를 추측하지는 않습니다.</p><code>${esc(s.sdk)}</code></div>
-  </div>`;
+  ${memoryView(t,i,s)}
+  ${transport(s,lane,example)}
+  ${technical(t,s)}`;
 }

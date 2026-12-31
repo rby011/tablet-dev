@@ -11,9 +11,11 @@ async function openExplorer(t,search,pairs) {
     addEventListener(name,fn){this[name]=fn},
     replaceChildren(...options){this.options=options},
     scrollIntoView(){},
+    querySelectorAll(selector){
+      return selector==="details[id][open]"&&els.get("messages")?.open?[els.get("messages")]:[];
+    },
     querySelector(selector){
       if(selector===".rounds")return rounds;
-      if(selector===".memory-card details")return this.memory;
       if(selector==="[data-play]")return this.playButton;
       return null;
     }
@@ -48,15 +50,19 @@ test("saved Live replay, auto play, trace drilldown and sample switching issue o
   assert.ok(el("records").options[1].selected);
   assert.match(el("variants").innerHTML,/disabled/);
   assert.match(html(),/data-round="2" aria-pressed="true"/);
+  click({move:"first"});
+  assert.match(html(),/data-round="0" aria-pressed="true"/);
   click({play:"toggle"});
   assert.equal(timers.size,1);
   [...timers][0]();
   assert.match(html(),/data-step="1" aria-pressed="true"/);
-  click({view:"data"});
+  assert.match(html(),/data-tree="1" aria-pressed="true"/);
+  click({tree:"0"});
   assert.equal(timers.size,0);
   assert.match(html(),/snapshot.spans\[\]/);
-  click({step:"-1"});
-  click({view:"flow"});
+  click({tree:"-1"});
+  assert.match(html(),/data-tree="-1" aria-pressed="true"/);
+  click({move:"next"});
   assert.match(html(),/data-step="0" aria-pressed="true"/);
   el("records").change({target:{value:"0"}});
   click({variant:"B"});
@@ -67,7 +73,15 @@ test("saved Live replay, auto play, trace drilldown and sample switching issue o
   click({origin:"3"});
   assert.match(html(),/data-round="3" aria-pressed="true"/);
   assert.match(html(),/lab.tool.result/);
-  click({view:"system"});
+  click({step:"3"});
+  assert.match(html(),/data-tree="3" aria-pressed="true"/);
+  click({tree:"4"});
+  assert.match(html(),/data-step="4" aria-pressed="true"/);
+  click({move:"next"});
+  assert.match(html(),/data-round="4" aria-pressed="true"/);
+  assert.match(html(),/data-tree="0" aria-pressed="true"/);
+  click({move:"back"});
+  assert.match(html(),/data-tree="4" aria-pressed="true"/);
   click({lane:"local"});
   assert.match(html(),/otel_traces/);
   assert.deepEqual(calls,[["/api/pairs?detail=1","GET",undefined],["/compare-example.json","GET",undefined]]);
@@ -79,21 +93,23 @@ test("offline deep link defaults to the requested agent and round without a sess
   assert.match(html(),/execute_tool list_files/);
   assert.match(html(),/lab.tool.result/);
   assert.doesNotMatch(html(),/execute_tool run_test</);
+  assert.equal(el("raw").open,true);
 });
 test("reading the message details pauses replay and resuming preserves the open disclosure",async t=>{
   const {el,click,timers}=await openExplorer(t,"",[]);
   click({play:"toggle"});
   const screen=el("screen");
-  screen.memory={open:false};
+  const memory=el("messages");
+  Object.assign(memory,{open:false,id:"messages"});
   screen.playButton={};
   document.click({target:{closest:selector=>selector==="summary"?{}:null}});
   assert.equal(timers.size,0);
   assert.match(screen.playButton.innerHTML,/순서 재생/);
-  screen.memory.open=true;
+  memory.open=true;
   // The new screen loses native disclosure state on every innerHTML swap.
-  Object.defineProperty(screen,"innerHTML",{set(){this.memory={open:false}}});
+  Object.defineProperty(screen,"innerHTML",{set(){memory.open=false}});
   click({play:"toggle"});
-  assert.equal(screen.memory.open,true);
+  assert.equal(memory.open,true);
   [...timers][0]();
-  assert.equal(screen.memory.open,true);
+  assert.equal(memory.open,true);
 });
