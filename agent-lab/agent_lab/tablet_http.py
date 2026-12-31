@@ -163,7 +163,11 @@ class _Handler(BaseHTTPRequestHandler):
             return self.send_error(429 if login else 401)
         cookie, owner, csrf = session
         if self.path == "/session":
-            return self._json(200, {"csrf": csrf}, cookie if login else None)
+            live = getattr(self.server.api, "live", None)
+            data = {"csrf": csrf}
+            if live:
+                data["live"] = live
+            return self._json(200, data, cookie if login else None)
         if self.command == "POST" and not _matches(self._header("X-CSRF-Token"), csrf):
             return self.send_error(403)
         status, payload = self.server.api.request(owner, self.command, self.path, body)

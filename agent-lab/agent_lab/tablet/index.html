@@ -44,7 +44,27 @@
             <div class="diff">차이 <b>27분</b></div>
           </figure>
         </div>
-        <div class="setup card">
+        <div class="setup card" id="mode-picker" hidden>
+          <label for="mode"><b>모델 선택</b></label>
+          <select id="mode" autocomplete="off">
+            <option value="mock">Mock · 외부 요청 없음</option>
+            <option value="live">Live · OpenAI API</option>
+          </select>
+        </div>
+        <section class="card" id="live-info" hidden>
+          <h2>Live · OpenAI API 사용료가 발생할 수 있습니다</h2>
+          <p id="live-target"></p>
+          <p>
+            이 합성 과제 한 건의 지침과 질문, 도구 정의와 응답 형식, 누적된 모델 응답과 도구 결과(테스트·구현
+            코드 일부와 사양 포함)를 OpenAI에 전송합니다. 도구 순서와 차수는 모델이 결정합니다.
+          </p>
+          <p id="live-limits"></p>
+          <label
+            ><input type="checkbox" id="live-consent" autocomplete="off" />이번 실습 1건에 한해 외부 전송과
+            API 사용료 발생 가능성에 동의합니다.</label
+          >
+        </section>
+        <div class="setup card" id="faults">
           <div>
             <h2>실습 시나리오</h2>
             <p id="description"></p>

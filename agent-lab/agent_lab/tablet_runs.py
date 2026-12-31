@@ -1,4 +1,4 @@
-"""One authenticated, local Mock lab. All admission and command receipts share one lock."""
+"""One authenticated, local lab. All admission and command receipts share one lock."""
 
 import re
 import secrets
@@ -10,8 +10,10 @@ from time import monotonic
 
 from .controller import Conflict, Controller
 from .facts import FIXTURE, REVISION
+from .live_run import OFFER, prepare, valid
 from .mock import MockLLM, ServiceUnavailable, _reply
 from .telemetry import Telemetry
+from .tools import ToolError
 
 SCENARIOS = ("normal", "retry", "cut", "late")
 ID = re.compile(r"[a-zA-Z0-9_-]{1,100}")
@@ -88,7 +90,9 @@ def _valid_id(value):
 
 
 class Runs:
-    def __init__(self, store, *, clock=monotonic):
+    def __init__(self, store, *, clock=monotonic, live_key=None):
+        self._live_key = live_key
+        self.live = dict(OFFER) if live_key else None
         self.store = store
         self.clock = clock
         self.lock = Lock()
@@ -116,6 +120,7 @@ class Runs:
         self.worker.shutdown()
         for run in self.runs.values():
             run.telemetry.close()
+        self._live_key = None
 
     def _expire(self):
         while not self.closed.wait(1):
@@ -174,17 +179,24 @@ class Runs:
             self._settle(run)
 
     def _prepare(self, owner, body):
-        if (
+        if body.get("mode") == "live":
+            if not valid(body):
+                return 400, {"error": "invalid_configuration"}
+            if not self._live_key:
+                return 403, {"error": "live_not_authorized"}
+            config = dict(body)
+        elif (
             set(body) != {"mode", "pace", "scenario"}
             or body["mode"] != "mock"
             or body["pace"] not in ("step", "continuous")
             or body["scenario"] not in SCENARIOS
         ):
             return 400, {"error": "invalid_configuration"}
+        else:
+            config = {**body, **CONFIG}
         if len(self.starts) >= 256:
             return 429, {"error": "too_many_starts"}
         key = secrets.token_urlsafe(24)
-        config = {**body, **CONFIG}
         self.starts[key] = (owner, config, self.clock() + 300, None)
         return 200, {**config, "start_id": key}
 
@@ -194,7 +206,9 @@ class Runs:
         if not token or token[0] != owner:
             return 410, {"error": "start_expired"}
         _, config, expires, rid = token
-        if body != {**config, "start_id": key}:
+        if body != {**config, "start_id": key} or (
+            config["mode"] == "live" and body.get("consent") is not True
+        ):
             return 409, {"error": "configuration_changed"}
         if rid:
             return 202, {"run_id": rid}
@@ -202,13 +216,19 @@ class Runs:
             return 409, {"error": "busy"}
         if len(self.runs) >= 64:
             return 429, {"error": "run_capacity"}
-        tel = Telemetry()
-        ctl = Controller(
-            model=Lesson(config["scenario"]),
-            telemetry=tel,
-            clock=self.clock,
-            progress_revisions=True,
-        )
+        if config["mode"] == "live":
+            try:
+                ctl, tel, _ = prepare(config, self._live_key, clock=self.clock)
+            except (ValueError, ToolError):
+                return 403, {"error": "live_preflight_failed"}
+        else:
+            tel = Telemetry()
+            ctl = Controller(
+                model=Lesson(config["scenario"]),
+                telemetry=tel,
+                clock=self.clock,
+                progress_revisions=True,
+            )
         run = Run(owner, config, ctl, tel)
         rid = tel.run_id
         self.runs[rid] = run

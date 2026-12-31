@@ -1,4 +1,4 @@
-name: Agent Live runtime check
+name: Agent Live measurement
 on:
   push:
     branches: [codex/agent-f-measure]
@@ -10,7 +10,7 @@ jobs:
       github.repository == 'rby011/tablet-dev' &&
       github.actor == 'rby011' &&
       github.run_attempt == '1' &&
-      github.event.before == 'e6940432b1155788ee363778214870718d54705f'
+      github.event.before == '569a1f07f44c074204b8af56954d29f04002e094'
     runs-on: ubuntu-22.04
     timeout-minutes: 8
     steps:
@@ -32,13 +32,28 @@ jobs:
           "$python" -V
           "$python" -m venv .venv
           .venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt -r experiments/mongodb-exporter/requirements.txt
-          .venv/bin/python -B -c 'from agent_lab import _sandbox,tools; f=tools._snapshot();print(_sandbox.run_assertion(f["test_review.py.in"],f["review.py"]))' || { .venv/bin/python -B - <<'PY'
-          from agent_lab import _sandbox, tools
-          import subprocess
-          f=tools._snapshot()
-          try: _sandbox.run_assertion(f["test_review.py.in"],f["review.py"])
-          except subprocess.CalledProcessError as e: print(e.stderr[:600])
-          PY
-          exit 1; }
           .venv/bin/python -B -m agent_lab mock --otel > "$RUNNER_TEMP/agent-preflight.json"
           .venv/bin/python -B -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/agent-preflight.json")); assert r["counts"]["correct"]==1; print("PREFLIGHT_OK")'
+      - name: Run one approved synthetic analysis
+        shell: bash
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          cd agent-lab
+          .venv/bin/python -B -m agent_lab.live_run --approve-one-review-wait-v1 --otlp > "$RUNNER_TEMP/agent-live.json"
+      - name: Show sanitized observations including OTLP for offline verification
+        if: always()
+        shell: bash
+        run: |
+          cd agent-lab
+          .venv/bin/python -B - "$RUNNER_TEMP/agent-live.json" <<'PY'
+          import json, pathlib, sys
+          raw = pathlib.Path(sys.argv[1]).read_text().strip()
+          report = json.loads(raw)
+          print("LIVE_STATUS", report["http_status"], report["error"], report["state"], report["grade"])
+          for span in report["snapshot"]["spans"]:
+              if span["kind"] == "CLIENT":
+                  print("LIVE_CALL", span["attributes"], (span["end_ns"]-span["start_ns"])//1000000)
+          for i in range(0, len(raw), 2500):
+              print("LIVE_PROBE", i, raw[i:i+2500])
+          PY
