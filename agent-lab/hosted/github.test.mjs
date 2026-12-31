@@ -90,10 +90,10 @@ test("reconcile by exact title and origin, never re-dispatch", async t => {
   const pending = { ...run, ghid: null };
   const active = { ...job, status: "in_progress" };
   const wrong = [{ actor: { login: "other" } }, { event: "push" }, { head_branch: "dev" },
-    { repository: null }, { run_attempt: 2 }, { path: "other" }, { display_title: "tablet x" }]
+    { repository: null }, { run_attempt: 0 }, { path: "other" }, { display_title: "tablet x" }]
     .map(override => ({ ...active, ...override }));
   const calls = server(t, { workflow_runs: wrong }, { workflow_runs: [...wrong, active] },
-    { ...active, status: "queued" }, { ...active, run_attempt: 2 }, status(404));
+    { ...active, status: "queued" }, { ...active, run_attempt: 0 }, status(404));
   assert.deepEqual(await follow(credential, pending), { ghid: null, status: "unknown" });
   assert.deepEqual(await follow(credential, pending), { ghid: 21, status: "running" });
   assert.deepEqual(await follow(credential, run), { ghid: 21, status: "queued" });
@@ -129,7 +129,7 @@ test("reject untrusted redirects, oversized logs and mismatched frames", async t
 
 test("allow lagging logs to settle and keep failure bounded", async t => {
   server(t, job, jobs, status(404), job, jobs, new Response("TABLET_PART 0 x"),
-    { ...job, updated_at: new Date(0).toISOString() }, jobs, status(404),
+    { ...job, conclusion: "failure", updated_at: new Date(0).toISOString() }, jobs, status(404),
     { ...job, conclusion: "failure" }, jobs, new Response(frames(record)));
   for (const state of ["running", "running", "failed", "failed"]) {
     assert.equal((await follow(credential, run)).status, state);
@@ -149,4 +149,29 @@ test("accept an incorrect answer, reject a malformed result or a foreign trace",
   for (const _ of cases.slice(1)) {
     await assert.rejects(follow(credential, run), { message: "configuration" });
   }
+});
+
+test("late first read of a successful job can recover from 404 or 202", async t => {
+  const old = {...job, updated_at:new Date(0).toISOString()};
+  server(t, old, jobs, status(404), old, jobs, status(202), old, jobs, new Response(frames(record)));
+  assert.equal((await follow(credential,run)).status,"unknown");
+  assert.equal((await follow(credential,run)).status,"unknown");
+  assert.equal((await follow(credential,run)).status,"completed");
+});
+
+test("after a manual rerun recover only attempt one with or without a dispatch receipt", async t => {
+  const rerun = {...job,run_attempt:2,conclusion:"skipped"};
+  const calls = server(t,rerun,job,jobs,new Response(frames(record)),
+    {workflow_runs:[rerun]},job,jobs,new Response(frames(record)),
+    rerun,{...job,id:22},rerun,{...job,display_title:"other"});
+  for (const ghid of [21,null]) {
+    const result = await follow(credential,{...run,ghid});
+    assert.equal(result.status,"completed");
+    assert.deepEqual(result.record,record);
+  }
+  assert.equal(calls[1].url,base+"/runs/21/attempts/1");
+  assert.equal(calls[5].url,calls[1].url);
+  await assert.rejects(follow(credential,run),/configuration/);
+  await assert.rejects(follow(credential,run),/configuration/);
+  assert.ok(calls.every(c=>c.method==="GET"));
 });

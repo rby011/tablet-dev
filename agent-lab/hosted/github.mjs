@@ -112,7 +112,17 @@ function matches(job, id) {
   return integerId(job?.id) && job.display_title === "tablet " + id &&
     job.path === ".github/workflows/agent-tablet.yml" &&
     job.repository?.full_name === REPO && job.event === "workflow_dispatch" &&
-    job.actor?.login === OWNER && job.head_branch === "main" && job.run_attempt === 1;
+    job.actor?.login === OWNER && job.head_branch === "main" && integerId(job.run_attempt);
+}
+
+// A later rerun is deliberately skipped. Never use its conclusion or logs for the original request.
+async function firstAttempt(token, job, id) {
+  if (!job || job.run_attempt === 1) return job;
+  const result = await api(token, ACTIONS + "/runs/" + job.id + "/attempts/1");
+  if (result.status === 404) return null;
+  const first = await json(result);
+  requireValue(first.id === job.id && first.run_attempt === 1 && matches(first, id));
+  return first;
 }
 
 async function findRun(token, run) {
@@ -122,14 +132,14 @@ async function findRun(token, run) {
     if (result.status === 404) return null;
     const job = await json(result);
     requireValue(job.id === run.ghid && matches(job, run.id));
-    return job;
+    return firstAttempt(token, job, run.id);
   }
   const results = await json(await api(token, WORKFLOW +
     "/runs?event=workflow_dispatch&branch=main&actor=" + OWNER + "&per_page=30"));
   requireValue(Array.isArray(results.workflow_runs), "unavailable");
   const hits = results.workflow_runs.filter((job) => matches(job, run.id));
   requireValue(hits.length <= 1);
-  return hits[0] ?? null;
+  return firstAttempt(token, hits[0] ?? null, run.id);
 }
 
 // A one-minute GitHub job log download URL is itself sensitive. Do not persist,
@@ -262,5 +272,7 @@ export async function follow(token, run) {
   // The status can beat the finalized log. Wait briefly even for a failed agent
   // so any billable attempts in a terminal failure can still be shown.
   const updated = Date.parse(job.updated_at);
-  return { ghid, status: Date.now() - updated < 90000 ? "running" : "failed" };
+  if (Date.now() - updated < 90000) return { ghid, status: "running" };
+  // A temporary 404/202 or missing job listing must not erase a billable success.
+  return { ghid, status: job.conclusion === "success" ? "unknown" : "failed" };
 }
