@@ -243,7 +243,7 @@ async function api(path,body) {
       else sessionStorage.removeItem("lab.pending");
     } catch {}
   }
-  async function refresh(message="") {
+  async function refresh(message="",justQueued=null) {
     if(submitting) return;
     clearTimeout(timer);
     const token=++generation;
@@ -266,6 +266,9 @@ async function api(path,body) {
       const ids=new Set();
       if(selection && !record) ids.add(selection);
       if(connected() && active()) ids.add(active().id);
+      // The receipt can precede GitHub's run title. Render the queue and quota
+      // immediately, then perform the first metadata check on the normal poll.
+      ids.delete(justQueued);
       if(!record) display();
       const results=await Promise.allSettled([...ids].map(id=>api("runs/"+encodeURIComponent(id))));
       if(token!==generation) return;
@@ -305,9 +308,10 @@ async function api(path,body) {
     $("#reload").disabled=true;
     controls();
     notice();
-    let message="";
+    let message="", justQueued=null;
     try {
       const {run}=await api("runs",request);
+      if (run.status==="queued") justQueued=run.id;
       remember(null);
       selectRun(run.id);
       session.runs.unshift(run);
@@ -320,7 +324,7 @@ async function api(path,body) {
     } finally {
       submitting=false;
       $("#runs").disabled=false;
-      await refresh(message);
+      await refresh(message,justQueued);
     }
   };
   $("#runs").onchange=(event)=>{
