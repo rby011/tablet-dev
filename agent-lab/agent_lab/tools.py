@@ -91,9 +91,10 @@ def _function(filename: str, source: bytes, name: str) -> dict:
     raise ToolError("execution_error")
 
 
-def _run_test(files: dict[str, bytes]) -> dict:
+def _run_test(files: dict[str, bytes], timeout=None) -> dict:
     try:
-        raw = _sandbox.run_assertion(files["test_review.py.in"], files["review.py"])
+        opts = {} if timeout is None else {"timeout": timeout}
+        raw = _sandbox.run_assertion(files["test_review.py.in"], files["review.py"], **opts)
         values = json.loads(raw)
     except subprocess.TimeoutExpired:
         raise ToolError("timeout") from None
@@ -124,10 +125,10 @@ class ToolManager:
     def __init__(self):
         self._files = _snapshot()
 
-    def execute_once(self, name: str, arguments: str | dict) -> dict:
+    def execute_once(self, name: str, arguments: str | dict, *, timeout=None) -> dict:
         _validate(name, arguments)
         if name == "run_test":
-            return _run_test(self._files)
+            return _run_test(self._files, timeout)
         if name == "read_file":
             return _function(
                 "test_review.py", self._files["test_review.py.in"], "test_review_wait_time"

@@ -84,7 +84,7 @@ def _isolate(project, policy_fd):
     ]
 
 
-def run_assertion(test_source, implementation):
+def run_assertion(test_source, implementation, *, timeout=None):
     import pyseccomp
 
     with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryFile() as policy:
@@ -110,6 +110,6 @@ def run_assertion(test_source, implementation):
             env={},
             stdin=subprocess.DEVNULL,
             capture_output=True,
-            timeout=TIMEOUT,
+            timeout=TIMEOUT if timeout is None else min(TIMEOUT, timeout),
             check=True,
         ).stdout
