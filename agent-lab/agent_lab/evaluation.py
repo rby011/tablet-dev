@@ -23,6 +23,14 @@ _EXPECTED = {
 }
 
 
+def evidence_shapes():
+    """Source, range and fact types for validating the stored public fixture."""
+    return {
+        tool: (source, lines, {key: type(value).__name__ for key, value in facts.items()})
+        for tool, (source, lines, facts) in _EXPECTED.items()
+    }
+
+
 def _require(condition):
     if not condition:
         raise ValueError
