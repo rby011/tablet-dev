@@ -1,0 +1,575 @@
+{
+  "resourceLogs": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "agent-lab"
+            }
+          },
+          {
+            "key": "lab.schema.version",
+            "value": {
+              "stringValue": "1.0.0"
+            }
+          }
+        ]
+      },
+      "scopeLogs": [
+        {
+          "scope": {
+            "name": "agent-lab.design",
+            "version": "1.0.0"
+          },
+          "logRecords": [
+            {
+              "timeUnixNano": "1798675200085000000",
+              "observedTimeUnixNano": "1798675200085000000",
+              "severityNumber": 9,
+              "severityText": "INFO",
+              "body": {
+                "kvlistValue": {
+                  "values": [
+                    {
+                      "key": "source_id",
+                      "value": {
+                        "stringValue": "test_review.py"
+                      }
+                    },
+                    {
+                      "key": "lines",
+                      "value": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "intValue": "24"
+                            },
+                            {
+                              "intValue": "24"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "key": "facts",
+                      "value": {
+                        "kvlistValue": {
+                          "values": [
+                            {
+                              "key": "expected_minutes",
+                              "value": {
+                                "intValue": "30"
+                              }
+                            },
+                            {
+                              "key": "actual_minutes",
+                              "value": {
+                                "intValue": "3"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "eventName": "lab.evidence",
+              "attributes": [
+                {
+                  "key": "lab.run_id",
+                  "value": {
+                    "stringValue": "demo-001"
+                  }
+                },
+                {
+                  "key": "lab.source.fixture",
+                  "value": {
+                    "stringValue": "llm-memory-requests.json"
+                  }
+                },
+                {
+                  "key": "lab.source.revision",
+                  "value": {
+                    "stringValue": "0cbc006944b5fb4e2df83a893addbbd56930fd10"
+                  }
+                },
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "lab.evidence.id",
+                  "value": {
+                    "stringValue": "E01"
+                  }
+                },
+                {
+                  "key": "lab.execution_status",
+                  "value": {
+                    "stringValue": "success"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "run_test"
+                  }
+                }
+              ],
+              "flags": 1,
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bc00000000000001"
+            },
+            {
+              "timeUnixNano": "1798675200185000000",
+              "observedTimeUnixNano": "1798675200185000000",
+              "severityNumber": 9,
+              "severityText": "INFO",
+              "body": {
+                "kvlistValue": {
+                  "values": [
+                    {
+                      "key": "source_id",
+                      "value": {
+                        "stringValue": "test_review.py"
+                      }
+                    },
+                    {
+                      "key": "lines",
+                      "value": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "intValue": "15"
+                            },
+                            {
+                              "intValue": "24"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "key": "facts",
+                      "value": {
+                        "kvlistValue": {
+                          "values": [
+                            {
+                              "key": "created_at",
+                              "value": {
+                                "stringValue": "10:00"
+                              }
+                            },
+                            {
+                              "key": "first_bot_at",
+                              "value": {
+                                "stringValue": "10:03"
+                              }
+                            },
+                            {
+                              "key": "first_human_at",
+                              "value": {
+                                "stringValue": "10:30"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "eventName": "lab.evidence",
+              "attributes": [
+                {
+                  "key": "lab.run_id",
+                  "value": {
+                    "stringValue": "demo-001"
+                  }
+                },
+                {
+                  "key": "lab.source.fixture",
+                  "value": {
+                    "stringValue": "llm-memory-requests.json"
+                  }
+                },
+                {
+                  "key": "lab.source.revision",
+                  "value": {
+                    "stringValue": "0cbc006944b5fb4e2df83a893addbbd56930fd10"
+                  }
+                },
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": "2"
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "lab.evidence.id",
+                  "value": {
+                    "stringValue": "E02"
+                  }
+                },
+                {
+                  "key": "lab.execution_status",
+                  "value": {
+                    "stringValue": "success"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "read_file"
+                  }
+                }
+              ],
+              "flags": 1,
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bc00000000000002"
+            },
+            {
+              "timeUnixNano": "1798675200285000000",
+              "observedTimeUnixNano": "1798675200285000000",
+              "severityNumber": 9,
+              "severityText": "INFO",
+              "body": {
+                "kvlistValue": {
+                  "values": [
+                    {
+                      "key": "source_id",
+                      "value": {
+                        "stringValue": "KPI-001"
+                      }
+                    },
+                    {
+                      "key": "facts",
+                      "value": {
+                        "kvlistValue": {
+                          "values": [
+                            {
+                              "key": "first_human_only",
+                              "value": {
+                                "boolValue": true
+                              }
+                            },
+                            {
+                              "key": "exclude_bot",
+                              "value": {
+                                "boolValue": true
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "eventName": "lab.evidence",
+              "attributes": [
+                {
+                  "key": "lab.run_id",
+                  "value": {
+                    "stringValue": "demo-001"
+                  }
+                },
+                {
+                  "key": "lab.source.fixture",
+                  "value": {
+                    "stringValue": "llm-memory-requests.json"
+                  }
+                },
+                {
+                  "key": "lab.source.revision",
+                  "value": {
+                    "stringValue": "0cbc006944b5fb4e2df83a893addbbd56930fd10"
+                  }
+                },
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": "3"
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "lab.evidence.id",
+                  "value": {
+                    "stringValue": "E03"
+                  }
+                },
+                {
+                  "key": "lab.execution_status",
+                  "value": {
+                    "stringValue": "success"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "read_spec"
+                  }
+                }
+              ],
+              "flags": 1,
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bc00000000000003"
+            },
+            {
+              "timeUnixNano": "1798675200385000000",
+              "observedTimeUnixNano": "1798675200385000000",
+              "severityNumber": 9,
+              "severityText": "INFO",
+              "body": {
+                "kvlistValue": {
+                  "values": [
+                    {
+                      "key": "source_id",
+                      "value": {
+                        "stringValue": "review.py"
+                      }
+                    },
+                    {
+                      "key": "lines",
+                      "value": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "intValue": "8"
+                            },
+                            {
+                              "intValue": "13"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "key": "facts",
+                      "value": {
+                        "kvlistValue": {
+                          "values": [
+                            {
+                              "key": "aggregation",
+                              "value": {
+                                "stringValue": "min"
+                              }
+                            },
+                            {
+                              "key": "reviewer_filter_before_min",
+                              "value": {
+                                "boolValue": false
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "eventName": "lab.evidence",
+              "attributes": [
+                {
+                  "key": "lab.run_id",
+                  "value": {
+                    "stringValue": "demo-001"
+                  }
+                },
+                {
+                  "key": "lab.source.fixture",
+                  "value": {
+                    "stringValue": "llm-memory-requests.json"
+                  }
+                },
+                {
+                  "key": "lab.source.revision",
+                  "value": {
+                    "stringValue": "0cbc006944b5fb4e2df83a893addbbd56930fd10"
+                  }
+                },
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": "4"
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "lab.evidence.id",
+                  "value": {
+                    "stringValue": "E04"
+                  }
+                },
+                {
+                  "key": "lab.execution_status",
+                  "value": {
+                    "stringValue": "success"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "search_code"
+                  }
+                }
+              ],
+              "flags": 1,
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bc00000000000004"
+            },
+            {
+              "timeUnixNano": "1798675200465000000",
+              "observedTimeUnixNano": "1798675200465000000",
+              "severityNumber": 9,
+              "severityText": "INFO",
+              "body": {
+                "kvlistValue": {
+                  "values": [
+                    {
+                      "key": "model_span_id",
+                      "value": {
+                        "stringValue": "bb00000000000005"
+                      }
+                    },
+                    {
+                      "key": "diagnosis_code",
+                      "value": {
+                        "stringValue": "bot_review_included"
+                      }
+                    },
+                    {
+                      "key": "suggestion_code",
+                      "value": {
+                        "stringValue": "filter_humans_before_min"
+                      }
+                    },
+                    {
+                      "key": "cited_sources",
+                      "value": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "kvlistValue": {
+                                "values": [
+                                  {
+                                    "key": "evidence_id",
+                                    "value": {
+                                      "stringValue": "E03"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kvlistValue": {
+                                "values": [
+                                  {
+                                    "key": "evidence_id",
+                                    "value": {
+                                      "stringValue": "E04"
+                                    }
+                                  },
+                                  {
+                                    "key": "lines",
+                                    "value": {
+                                      "arrayValue": {
+                                        "values": [
+                                          {
+                                            "intValue": "9"
+                                          },
+                                          {
+                                            "intValue": "12"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "key": "open_question",
+                      "value": {
+                        "stringValue": "no_human_review"
+                      }
+                    },
+                    {
+                      "key": "evaluation_status",
+                      "value": {
+                        "stringValue": "pending"
+                      }
+                    }
+                  ]
+                }
+              },
+              "eventName": "lab.report",
+              "attributes": [
+                {
+                  "key": "lab.run_id",
+                  "value": {
+                    "stringValue": "demo-001"
+                  }
+                },
+                {
+                  "key": "lab.source.fixture",
+                  "value": {
+                    "stringValue": "llm-memory-requests.json"
+                  }
+                },
+                {
+                  "key": "lab.source.revision",
+                  "value": {
+                    "stringValue": "0cbc006944b5fb4e2df83a893addbbd56930fd10"
+                  }
+                },
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": "5"
+                  }
+                }
+              ],
+              "flags": 1,
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "ba00000000000001"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,8 @@
 | 리뷰 반영 | 분석 실패 기록과 컨트롤러의 재시도 관리를 확정했다. | [종료 상태](docs/observability.md#종료-상태) · [재시도와 호출 한도](docs/agent-loop.md#재시도와-호출-한도) |
 | A안 · OTel 통합 | 근거 4건과 입력 이력 5건, 진단 1건을 OTel 트레이스와 로그로 표현했다. | [저장소의 역할과 차수별 설계](docs/otel-evidence.md) |
 | SDK 삽입 위치 | Controller·LLM Client·Tool Manager의 계측 시점을 설계하고 자동 계측 범위를 모의 전송으로 확인했다. | [세 컴포넌트의 계측 순서](docs/instrumentation.md) |
+| 공통 스키마 v1 제안 | 기본 필드·표준 속성·프로젝트 확장 및 로그 본문 84개 항목에 수집 조건과 주체를 연결했다. | [필드 사전](docs/common-schema.md) · [JSON](schema/agent-v1.json) |
+| KPI 26개 | 실행·시간·사용량·근거·평가를 단위와 분모별로 구분한다. | [산식과 5회 호출 검산](docs/agent-kpis.md) |
 | 실험 기록 | 선택적 PR 리뷰와 GitHub Actions의 OpenAI 텍스트 응답을 확인했다. | [실행 결과와 검증 범위](experiments/2026-12-31.md) |
 | 다음 단계 | 에이전트 실행기, 실제 모델의 도구 선택, Collector와 백엔드 연동은 구현 전이다. | [계측 및 캐시 설계](docs/observability.md) |
 
@@ -23,6 +25,7 @@
 3. [같은 예시의 JSON](examples/review-wait/llm-memory-requests.json)에서 `turns[0].tool_result_message`와 `turns[1].request.messages[3]`을 비교한다. 같은 도구 결과가 다음 요청에 그대로 실린다.
 4. [A안 · OTel 해설 화면](examples/review-wait/otel-guide.html)을 내려받아 연다. 3차에 확보한 E03이 4차 입력에 들어가고 5차 답변에서 언급되는 과정을 따라간다. [GitHub에서 바로 읽기](docs/otel-evidence.md)와 [이전 비교안](docs/evidence-options.md)도 제공한다.
 5. 같은 화면에서 **SDK 호출 순서**를 펼친다. [3차 시퀀스와 Python 의사코드](docs/instrumentation.md)를 보며 도구의 근거 로그를 언제 발행해야 하는지 확인한다.
+6. [공통 스키마 v1](docs/common-schema.md)에서 기존 예시를 표준 키로 바꾼 [트레이스](examples/review-wait/v1/otel-traces.json)와 [로그](examples/review-wait/v1/otel-logs.json)를 대조한다. 기존 HTML은 변환 전 예시다. 두 버전은 동일한 실행을 나타낸다.
 
 <details>
 <summary>2차 요청 화면 미리 보기</summary>

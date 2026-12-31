@@ -1,5 +1,7 @@
 # A안 · 진단 근거를 OpenTelemetry로 연결하기
 
+> 이 문서와 HTML은 원래 합성 자료를 보존한다. [공통 스키마 v1](common-schema.md)은 같은 기록을 표준 속성으로 변환한 후속 설계다.
+
 [실습 안내](../README.md) · [차수별 해설 화면](../examples/review-wait/otel-guide.html) · [트레이스 OTLP JSON](../examples/review-wait/otel-traces.json) · [로그 OTLP JSON](../examples/review-wait/otel-logs.json)
 
 ## 저장소가 필요한 이유

@@ -1,0 +1,1687 @@
+{
+  "profile": "agent-lab",
+  "version": "1.0.0",
+  "status": "proposal",
+  "semconv": "1.45.0",
+  "gen_ai_semconv": "0.1.0",
+  "field_count": 84,
+  "kpi_count": 26,
+  "sources": {
+    "trace": "https://opentelemetry.io/docs/specs/otel/trace/api/",
+    "log": "https://opentelemetry.io/docs/specs/otel/logs/data-model/",
+    "otlp": "https://opentelemetry.io/docs/specs/otlp/",
+    "service": "https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/resource/service.md",
+    "http": "https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/http/http-spans.md",
+    "agent": "https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/gen-ai-agent-spans.md",
+    "inference": "https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/client-inference.md",
+    "openai": "https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/openai.md",
+    "tools": "https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/execute-tool.md",
+    "evaluation": "https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/gen-ai-events.md",
+    "registry": "https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/model/gen-ai/registry.yaml"
+  },
+  "fields": [
+    {
+      "id": "F01",
+      "group": "공통",
+      "location": "Resource",
+      "key": "service.name",
+      "category": "OTel 일반 규약",
+      "otel_level": "필수",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "agent-lab",
+      "condition": "공통 서비스 식별자",
+      "owner": "초기화 설정",
+      "kpis": [
+        "K01",
+        "K02",
+        "K15"
+      ]
+    },
+    {
+      "id": "F02",
+      "group": "공통",
+      "location": "Resource",
+      "key": "service.version",
+      "category": "OTel 일반 규약",
+      "otel_level": "권장",
+      "lab_level": "선택",
+      "type": "string",
+      "allowed": "배포 버전 또는 공개 가능한 빌드 ID",
+      "condition": "버전별 비교 시",
+      "owner": "초기화 설정",
+      "kpis": [
+        "K02",
+        "K03",
+        "K08"
+      ]
+    },
+    {
+      "id": "F03",
+      "group": "공통",
+      "location": "Resource",
+      "key": "lab.schema.version",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "1.0.0",
+      "condition": "파이프라인별 해석 규칙 선택",
+      "owner": "초기화 설정",
+      "kpis": [
+        "K01",
+        "K23"
+      ]
+    },
+    {
+      "id": "F04",
+      "group": "공통",
+      "location": "계측 범위",
+      "key": "scope.name",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "agent-lab.design",
+      "condition": "실습용 직접 계측 식별. 자동 계측 범위와 구별",
+      "owner": "초기화 설정",
+      "kpis": [
+        "K04",
+        "K06",
+        "K15"
+      ]
+    },
+    {
+      "id": "F05",
+      "group": "공통",
+      "location": "계측 범위",
+      "key": "scope.version",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "선택",
+      "type": "string",
+      "allowed": "식별 가능한 계측 코드 버전",
+      "condition": "버전이 있는 경우. 이 예시는 1.0.0",
+      "owner": "초기화 설정",
+      "kpis": [
+        "K23"
+      ]
+    },
+    {
+      "id": "F06",
+      "group": "공통",
+      "location": "Span·로그",
+      "key": "traceId",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "bytes[16]",
+      "allowed": "0이 아닌 32자리 hex",
+      "condition": "같은 분석의 span과 업무 로그. 사후 평가는 원 문맥이 있을 때",
+      "owner": "SDK 자동",
+      "kpis": [
+        "K01",
+        "K17",
+        "K23"
+      ]
+    },
+    {
+      "id": "F07",
+      "group": "공통",
+      "location": "Span·로그",
+      "key": "spanId",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "bytes[8]",
+      "allowed": "0이 아닌 16자리 hex",
+      "condition": "Span의 고유 ID. 업무 로그는 발행 당시 현재 span ID",
+      "owner": "SDK 자동",
+      "kpis": [
+        "K04",
+        "K06",
+        "K19",
+        "K23"
+      ]
+    },
+    {
+      "id": "F08",
+      "group": "공통",
+      "location": "Span",
+      "key": "parentSpanId",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "조건",
+      "type": "bytes[8]",
+      "allowed": "같은 trace 내 부모의 spanId",
+      "condition": "자식만 필수. 독립 실행 루트는 생략",
+      "owner": "SDK 자동",
+      "kpis": [
+        "K04",
+        "K06",
+        "K13"
+      ]
+    },
+    {
+      "id": "F09",
+      "group": "공통",
+      "location": "Span",
+      "key": "name",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "invoke_agent {이름}, chat {모델}, execute_tool {도구}",
+      "condition": "v1 업무 작업 이름. 값에 실행 ID 금지",
+      "owner": "Controller·Client·Tool 직접",
+      "kpis": [
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "F10",
+      "group": "공통",
+      "location": "Span",
+      "key": "kind",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "enum",
+      "allowed": "INTERNAL(1), CLIENT(3)",
+      "condition": "루트·로컬 도구·Mock은 1, Live 모델과 HTTP는 3",
+      "owner": "각 계측 주체",
+      "kpis": [
+        "K04",
+        "K13",
+        "K25"
+      ]
+    },
+    {
+      "id": "F11",
+      "group": "공통",
+      "location": "Span",
+      "key": "startTimeUnixNano",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "uint64",
+      "allowed": "Unix ns > 0",
+      "condition": "작업 시작",
+      "owner": "SDK 자동",
+      "kpis": [
+        "K03",
+        "K13"
+      ]
+    },
+    {
+      "id": "F12",
+      "group": "공통",
+      "location": "Span",
+      "key": "endTimeUnixNano",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "uint64",
+      "allowed": "시작 이상인 Unix ns",
+      "condition": "작업 종료",
+      "owner": "SDK 자동",
+      "kpis": [
+        "K03",
+        "K13"
+      ]
+    },
+    {
+      "id": "F13",
+      "group": "공통",
+      "location": "Span",
+      "key": "status.code",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "enum",
+      "allowed": "UNSET(0), ERROR(2)",
+      "condition": "업무 span의 논리값. 0은 전송 시 생략 가능",
+      "owner": "직접 판정·SDK 기본",
+      "kpis": [
+        "K02",
+        "K08",
+        "K09",
+        "K25"
+      ]
+    },
+    {
+      "id": "F14",
+      "group": "공통",
+      "location": "Span·평가",
+      "key": "error.type",
+      "category": "OTel 일반 규약",
+      "otel_level": "조건부",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "루트 실패 사유 또는 503, timeout, permission_denied, invalid_argument, execution_error 등 등록 코드",
+      "condition": "해당 작업이 Error일 때만. 오류 원문은 제외",
+      "owner": "각 계측 주체",
+      "kpis": [
+        "K02",
+        "K08",
+        "K09",
+        "K22",
+        "K25"
+      ]
+    },
+    {
+      "id": "F15",
+      "group": "공통",
+      "location": "Span·로그",
+      "key": "flags",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "선택",
+      "type": "uint32",
+      "allowed": "OTLP 플래그 비트값",
+      "condition": "SDK가 제공할 때. Span과 로그의 비트 의미를 따로 해석",
+      "owner": "SDK 자동",
+      "kpis": [
+        "K23"
+      ]
+    },
+    {
+      "id": "F16",
+      "group": "분석",
+      "location": "루트·모델·도구",
+      "key": "gen_ai.operation.name",
+      "category": "OTel GenAI",
+      "otel_level": "필수",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "invoke_agent, chat, execute_tool",
+      "condition": "루트, 모델, 도구 순서. 이 실습의 허용 부분집합",
+      "owner": "Controller·Client·Tool 직접",
+      "kpis": [
+        "K01",
+        "K04",
+        "K06",
+        "K15"
+      ]
+    },
+    {
+      "id": "F17",
+      "group": "분석",
+      "location": "루트·도구",
+      "key": "gen_ai.agent.name",
+      "category": "OTel GenAI",
+      "otel_level": "조건부",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "test-failure-analyst",
+      "condition": "실습에서 이름을 알고 있음. 도구에는 호출한 에이전트명",
+      "owner": "Controller·Tool 직접",
+      "kpis": [
+        "K01",
+        "K02",
+        "K06"
+      ]
+    },
+    {
+      "id": "F18",
+      "group": "분석",
+      "location": "루트·업무 로그·평가",
+      "key": "lab.run_id",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "비어 있지 않은 불투명 ID. 예 demo-001",
+      "condition": "실행마다 유일. 사후 평가 연결에도 사용",
+      "owner": "Controller 발급·로그에 전달",
+      "kpis": [
+        "K01",
+        "K02",
+        "K21",
+        "K23"
+      ]
+    },
+    {
+      "id": "F19",
+      "group": "분석",
+      "location": "루트",
+      "key": "lab.mode",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "mock, live",
+      "condition": "모델 실행 경로",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K04",
+        "K05",
+        "K14",
+        "K15",
+        "K16"
+      ]
+    },
+    {
+      "id": "F20",
+      "group": "분석",
+      "location": "루트",
+      "key": "lab.synthetic",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "bool",
+      "allowed": "true, false",
+      "condition": "합성 입력·시각을 사용한 실습이면 true. 운영 통계 제외",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K02",
+        "K03",
+        "K13",
+        "K15"
+      ]
+    },
+    {
+      "id": "F21",
+      "group": "분석",
+      "location": "루트",
+      "key": "lab.phase",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "completed, failed",
+      "condition": "종료 시점에 확정한 상태",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K02",
+        "K23"
+      ]
+    },
+    {
+      "id": "F22",
+      "group": "분석",
+      "location": "루트",
+      "key": "lab.stop_reason",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "stop, output_truncated, invalid_response, request_limit, deadline_exceeded, model_error, tool_error",
+      "condition": "completed이면 stop, failed이면 나머지 중 하나",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "F23",
+      "group": "분석",
+      "location": "루트",
+      "key": "lab.model_attempts",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "int",
+      "allowed": "0 이상",
+      "condition": "실제로 시작한 모델 시도 수. 재시도 포함",
+      "owner": "Controller 집계",
+      "kpis": [
+        "K04",
+        "K07",
+        "K23"
+      ]
+    },
+    {
+      "id": "F24",
+      "group": "분석",
+      "location": "루트",
+      "key": "lab.external_requests",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "int",
+      "allowed": "0 이상. Mock은 0",
+      "condition": "외부 모델 전송 직전의 디스패치 수. 로컬 호출 제외",
+      "owner": "Client 계수·Controller 집계",
+      "kpis": [
+        "K05"
+      ]
+    },
+    {
+      "id": "F25",
+      "group": "분석",
+      "location": "루트",
+      "key": "lab.tool_attempts",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "int",
+      "allowed": "0 이상",
+      "condition": "도구 시도 수. 재시도 포함",
+      "owner": "Controller 집계",
+      "kpis": [
+        "K06",
+        "K07",
+        "K23"
+      ]
+    },
+    {
+      "id": "F26",
+      "group": "분석",
+      "location": "루트",
+      "key": "lab.retry_count",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "int",
+      "allowed": "0 이상",
+      "condition": "시작된 모델·도구 추가 시도의 합",
+      "owner": "Controller 집계",
+      "kpis": [
+        "K07",
+        "K23"
+      ]
+    },
+    {
+      "id": "F27",
+      "group": "분석",
+      "location": "루트·업무 로그",
+      "key": "lab.source.fixture",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "등록된 합성 입력 이름. 예 llm-memory-requests.json",
+      "condition": "고정 예제를 재생한 경우",
+      "owner": "Controller 발급·로그에 전달",
+      "kpis": [
+        "K23",
+        "K24",
+        "K26"
+      ]
+    },
+    {
+      "id": "F28",
+      "group": "분석",
+      "location": "루트·업무 로그",
+      "key": "lab.source.revision",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "공개 가능한 입력 버전 또는 전체 커밋 SHA",
+      "condition": "고정 예제를 재생한 경우. 입력 버전을 뜻함",
+      "owner": "Controller 발급·로그에 전달",
+      "kpis": [
+        "K19",
+        "K23",
+        "K26"
+      ]
+    },
+    {
+      "id": "F29",
+      "group": "분석",
+      "location": "모델·도구·결정·업무 로그",
+      "key": "lab.round",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "int",
+      "allowed": "1부터 증가",
+      "condition": "모델 판단 차수. 해당 도구와 로그가 상속. 재시도는 그대로 유지",
+      "owner": "Controller 발급·각 주체 기록",
+      "kpis": [
+        "K04",
+        "K11",
+        "K12",
+        "K17"
+      ]
+    },
+    {
+      "id": "F30",
+      "group": "분석",
+      "location": "모델·도구·결정·근거 로그",
+      "key": "lab.attempt",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "int",
+      "allowed": "각 작업의 첫 시도 1, 재시도마다 +1",
+      "condition": "결정은 채택한 모델 시도, 근거 로그는 도구 시도 번호",
+      "owner": "Controller 발급·각 주체 기록",
+      "kpis": [
+        "K04",
+        "K07",
+        "K12",
+        "K17"
+      ]
+    },
+    {
+      "id": "F31",
+      "group": "모델",
+      "location": "모델",
+      "key": "gen_ai.provider.name",
+      "category": "OTel GenAI",
+      "otel_level": "필수",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "openai",
+      "condition": "Chat Completions 형식. Mock은 이 형식만 재생",
+      "owner": "LLM Client 직접",
+      "kpis": [
+        "K04",
+        "K08",
+        "K15"
+      ]
+    },
+    {
+      "id": "F32",
+      "group": "모델",
+      "location": "모델",
+      "key": "gen_ai.request.model",
+      "category": "OTel GenAI",
+      "otel_level": "조건부",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "요청한 모델의 정확한 이름. 예 gpt-5.4-mini",
+      "condition": "이 예제는 모델명을 항상 제공. OpenAI 세부 규약도 필수",
+      "owner": "LLM Client 직접",
+      "kpis": [
+        "K04",
+        "K08",
+        "K13",
+        "K15"
+      ]
+    },
+    {
+      "id": "F33",
+      "group": "모델",
+      "location": "모델",
+      "key": "gen_ai.response.model",
+      "category": "OTel GenAI",
+      "otel_level": "권장",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "실제 응답 모델명",
+      "condition": "응답에 있으면 기록. 요청값으로 대체하지 않음",
+      "owner": "LLM Client 응답 매핑",
+      "kpis": [
+        "K08",
+        "K13",
+        "K15"
+      ]
+    },
+    {
+      "id": "F34",
+      "group": "모델",
+      "location": "모델·평가",
+      "key": "gen_ai.response.id",
+      "category": "OTel GenAI",
+      "otel_level": "권장",
+      "lab_level": "선택",
+      "type": "string",
+      "allowed": "제공사가 발급한 불투명 응답 ID",
+      "condition": "보관이 허용될 때만. 사후 평가의 보조 연결 키",
+      "owner": "Client·평가자 매핑",
+      "kpis": [
+        "K21",
+        "K22"
+      ]
+    },
+    {
+      "id": "F35",
+      "group": "모델",
+      "location": "모델",
+      "key": "gen_ai.response.finish_reasons",
+      "category": "OTel GenAI",
+      "otel_level": "권장",
+      "lab_level": "조건",
+      "type": "string[]",
+      "allowed": "제공사 종료 사유 배열. 예 [\"tool_calls\"], [\"stop\"], [\"length\"]",
+      "condition": "응답에 사유가 있을 때. 선택지 순서 보존",
+      "owner": "LLM Client 응답 매핑",
+      "kpis": [
+        "K02",
+        "K08",
+        "K12"
+      ]
+    },
+    {
+      "id": "F36",
+      "group": "모델",
+      "location": "모델",
+      "key": "gen_ai.usage.input_tokens",
+      "category": "OTel GenAI",
+      "otel_level": "권장",
+      "lab_level": "조건",
+      "type": "int",
+      "allowed": "0 이상, 캐시분 포함",
+      "condition": "제공사가 보고한 입력 총량이 있을 때",
+      "owner": "LLM Client 응답 매핑",
+      "kpis": [
+        "K14",
+        "K15",
+        "K16"
+      ]
+    },
+    {
+      "id": "F37",
+      "group": "모델",
+      "location": "모델",
+      "key": "gen_ai.usage.output_tokens",
+      "category": "OTel GenAI",
+      "otel_level": "권장",
+      "lab_level": "조건",
+      "type": "int",
+      "allowed": "0 이상",
+      "condition": "제공사가 보고한 출력 총량이 있을 때",
+      "owner": "LLM Client 응답 매핑",
+      "kpis": [
+        "K14",
+        "K15"
+      ]
+    },
+    {
+      "id": "F38",
+      "group": "모델",
+      "location": "모델",
+      "key": "gen_ai.usage.cache_read.input_tokens",
+      "category": "OTel GenAI",
+      "otel_level": "권장",
+      "lab_level": "조건",
+      "type": "int",
+      "allowed": "0 이상, 입력 총량 이하",
+      "condition": "제공 시 명시적 0도 수집. 미제공은 생략",
+      "owner": "LLM Client 응답 매핑",
+      "kpis": [
+        "K15",
+        "K16"
+      ]
+    },
+    {
+      "id": "F39",
+      "group": "모델",
+      "location": "모델",
+      "key": "gen_ai.usage.cache_write.input_tokens",
+      "category": "OTel GenAI",
+      "otel_level": "권장",
+      "lab_level": "조건",
+      "type": "int",
+      "allowed": "0 이상, 입력 총량 이하",
+      "condition": "제공사가 쓰기 수를 보고할 때만",
+      "owner": "LLM Client 응답 매핑",
+      "kpis": [
+        "K15"
+      ]
+    },
+    {
+      "id": "F40",
+      "group": "모델",
+      "location": "모델",
+      "key": "lab.message_count",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "int",
+      "allowed": "1 이상",
+      "condition": "최종 messages 배열 길이. 도구 정의와 로컬 상태는 제외",
+      "owner": "LLM Client 직접",
+      "kpis": [
+        "K11"
+      ]
+    },
+    {
+      "id": "F41",
+      "group": "도구",
+      "location": "도구·근거 로그",
+      "key": "gen_ai.tool.name",
+      "category": "OTel GenAI",
+      "otel_level": "필수",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "run_test, read_file, read_spec, search_code",
+      "condition": "도구 span은 표준 필수. 근거 로그에는 같은 키를 재사용",
+      "owner": "Tool Manager 직접",
+      "kpis": [
+        "K06",
+        "K09",
+        "K23"
+      ]
+    },
+    {
+      "id": "F42",
+      "group": "도구",
+      "location": "도구",
+      "key": "gen_ai.tool.type",
+      "category": "OTel GenAI",
+      "otel_level": "권장",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "function",
+      "condition": "등록한 네 가지 로컬 함수에 한정",
+      "owner": "Tool Manager 직접",
+      "kpis": [
+        "K06",
+        "K09"
+      ]
+    },
+    {
+      "id": "F43",
+      "group": "도구",
+      "location": "도구",
+      "key": "gen_ai.tool.call.id",
+      "category": "OTel GenAI",
+      "otel_level": "조건부",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "제공사가 준 호출 ID. 예 call_003",
+      "condition": "제공된 경우에만 원래 값. 같은 요청의 재시도에서 유지",
+      "owner": "Tool Manager 응답 매핑",
+      "kpis": [
+        "K06",
+        "K07"
+      ]
+    },
+    {
+      "id": "F44",
+      "group": "도구",
+      "location": "도구·근거 로그",
+      "key": "lab.execution_status",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "success, failed",
+      "condition": "도구 실행 자체의 결과. 유효한 근거 로그는 success",
+      "owner": "Tool Manager 직접",
+      "kpis": [
+        "K09",
+        "K10"
+      ]
+    },
+    {
+      "id": "F45",
+      "group": "도구",
+      "location": "도구",
+      "key": "lab.test.status",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "passed, failed",
+      "condition": "run_test가 유효한 단언 결과를 반환한 경우",
+      "owner": "Tool Manager 직접",
+      "kpis": [
+        "K10",
+        "K24"
+      ]
+    },
+    {
+      "id": "F46",
+      "group": "도구",
+      "location": "도구·근거 로그",
+      "key": "lab.evidence.id",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "실행 내 고유한 E와 두 자리 이상 양의 순번. 예 E03",
+      "condition": "유효한 근거를 만든 도구와 대응 로그에 필수",
+      "owner": "Controller 발급·Tool 기록",
+      "kpis": [
+        "K17",
+        "K18",
+        "K19",
+        "K23"
+      ]
+    },
+    {
+      "id": "F47",
+      "group": "이벤트",
+      "location": "Span Event",
+      "key": "name",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "lab.input.ready, decision",
+      "condition": "실습에서 정한 두 가지 이벤트명. 첫째는 모델, 둘째는 루트",
+      "owner": "Client·Controller 직접",
+      "kpis": [
+        "K11",
+        "K12",
+        "K17"
+      ]
+    },
+    {
+      "id": "F48",
+      "group": "이벤트",
+      "location": "Span Event",
+      "key": "timeUnixNano",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "uint64",
+      "allowed": "부모 span 구간 안의 Unix ns",
+      "condition": "입력 확정 후 또는 행동 채택 후",
+      "owner": "SDK 자동",
+      "kpis": [
+        "K12",
+        "K17"
+      ]
+    },
+    {
+      "id": "F49",
+      "group": "이벤트",
+      "location": "입력 이벤트",
+      "key": "lab.evidence.ids",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "string[]",
+      "allowed": "실행 내 확보한 ID 목록. 첫 입력은 []",
+      "condition": "최종 요청에 남은 근거만 중복 제거. 시도별 1건",
+      "owner": "LLM Client 직접",
+      "kpis": [
+        "K17",
+        "K18",
+        "K19"
+      ]
+    },
+    {
+      "id": "F50",
+      "group": "이벤트",
+      "location": "결정 이벤트",
+      "key": "lab.action",
+      "category": "프로젝트 속성",
+      "otel_level": "확장",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "tool, finish",
+      "condition": "유효한 응답을 채택한 경우만. 차수별 최대 1회",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K12",
+        "K17"
+      ]
+    },
+    {
+      "id": "F51",
+      "group": "로그",
+      "location": "로그",
+      "key": "eventName",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "lab.evidence, lab.report, gen_ai.evaluation.result",
+      "condition": "앞의 둘은 업무 로그명, 셋째는 표준 평가 이벤트명",
+      "owner": "Tool·Controller·평가자 직접",
+      "kpis": [
+        "K20",
+        "K21",
+        "K22",
+        "K23"
+      ]
+    },
+    {
+      "id": "F52",
+      "group": "로그",
+      "location": "로그",
+      "key": "timeUnixNano",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "uint64",
+      "allowed": "Unix ns > 0",
+      "condition": "발생 시각. 업무 로그는 의도한 span 안에서 발행",
+      "owner": "발행자·SDK",
+      "kpis": [
+        "K23"
+      ]
+    },
+    {
+      "id": "F53",
+      "group": "로그",
+      "location": "로그",
+      "key": "observedTimeUnixNano",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "선택",
+      "type": "uint64",
+      "allowed": "Unix ns > 0",
+      "condition": "수집기가 관측한 시각. 작업 소요 시간으로 쓰지 않음",
+      "owner": "SDK 자동",
+      "kpis": [
+        "K23"
+      ]
+    },
+    {
+      "id": "F54",
+      "group": "로그",
+      "location": "로그",
+      "key": "severityNumber",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "선택",
+      "type": "enum",
+      "allowed": "INFO(9), ERROR(17)",
+      "condition": "실습은 정상 근거·보고서 9, 평가 실행 오류 17",
+      "owner": "각 로그 발행자",
+      "kpis": [
+        "K22",
+        "K23"
+      ]
+    },
+    {
+      "id": "F55",
+      "group": "로그",
+      "location": "로그",
+      "key": "severityText",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "선택",
+      "type": "string",
+      "allowed": "INFO, ERROR",
+      "condition": "severityNumber와 일치시킴",
+      "owner": "각 로그 발행자",
+      "kpis": [
+        "K22",
+        "K23"
+      ]
+    },
+    {
+      "id": "F56",
+      "group": "로그",
+      "location": "업무 로그",
+      "key": "body",
+      "category": "OTel 기본 필드",
+      "otel_level": "구조",
+      "lab_level": "필수",
+      "type": "map",
+      "allowed": "허용한 구조화 값만",
+      "condition": "lab.evidence와 lab.report의 본문. 아래 필드는 본문 내부 경로",
+      "owner": "Tool·Controller 직접",
+      "kpis": [
+        "K19",
+        "K20",
+        "K23"
+      ]
+    },
+    {
+      "id": "F57",
+      "group": "근거 본문",
+      "location": "근거",
+      "key": "source_id",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "등록된 출처 ID. 예 KPI-001, review.py",
+      "condition": "파일명은 공개된 예제만 허용",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K19",
+        "K26"
+      ]
+    },
+    {
+      "id": "F58",
+      "group": "근거 본문",
+      "location": "근거",
+      "key": "lines",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "int[2]",
+      "allowed": "[시작, 끝], 1 이상, 시작 ≤ 끝",
+      "condition": "파일 근거일 때, 양 끝 포함",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K19"
+      ]
+    },
+    {
+      "id": "F59",
+      "group": "근거 본문",
+      "location": "근거",
+      "key": "facts",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "필수",
+      "type": "map",
+      "allowed": "해당 도구에 정의된 사실 필드만",
+      "condition": "원본 소스와 도구 출력은 제외",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K24",
+        "K26"
+      ]
+    },
+    {
+      "id": "F60",
+      "group": "근거 본문",
+      "location": "run_test",
+      "key": "facts.expected_minutes",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "int",
+      "allowed": "0 이상, 분",
+      "condition": "E01의 기대값. 이 테스트의 유효 결과에 필수",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K24"
+      ]
+    },
+    {
+      "id": "F61",
+      "group": "근거 본문",
+      "location": "run_test",
+      "key": "facts.actual_minutes",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "int",
+      "allowed": "0 이상, 분",
+      "condition": "E01의 관찰값. 이 테스트의 유효 결과에 필수",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K24"
+      ]
+    },
+    {
+      "id": "F62",
+      "group": "근거 본문",
+      "location": "read_file",
+      "key": "facts.created_at",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "HH:mm, 00:00~23:59",
+      "condition": "E02의 PR 생성 시각. 같은 날·시간대의 모의 자료에 한정",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K24",
+        "K26"
+      ]
+    },
+    {
+      "id": "F63",
+      "group": "근거 본문",
+      "location": "read_file",
+      "key": "facts.first_bot_at",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "HH:mm, 00:00~23:59",
+      "condition": "E02에 Bot 리뷰가 있을 때",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K24",
+        "K26"
+      ]
+    },
+    {
+      "id": "F64",
+      "group": "근거 본문",
+      "location": "read_file",
+      "key": "facts.first_human_at",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "HH:mm, 00:00~23:59",
+      "condition": "E02에 사람 리뷰가 있을 때",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K24",
+        "K26"
+      ]
+    },
+    {
+      "id": "F65",
+      "group": "근거 본문",
+      "location": "read_spec",
+      "key": "facts.first_human_only",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "bool",
+      "allowed": "true, false",
+      "condition": "E03에서 기준을 확인한 경우",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K26"
+      ]
+    },
+    {
+      "id": "F66",
+      "group": "근거 본문",
+      "location": "read_spec",
+      "key": "facts.exclude_bot",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "bool",
+      "allowed": "true, false",
+      "condition": "E03에서 제외 규칙을 확인한 경우",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K26"
+      ]
+    },
+    {
+      "id": "F67",
+      "group": "근거 본문",
+      "location": "search_code",
+      "key": "facts.aggregation",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "min, max, other",
+      "condition": "E04에서 집계 연산을 확인한 경우",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K26"
+      ]
+    },
+    {
+      "id": "F68",
+      "group": "근거 본문",
+      "location": "search_code",
+      "key": "facts.reviewer_filter_before_min",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "bool",
+      "allowed": "true, false",
+      "condition": "E04에서 최솟값 계산 전 필터 유무를 확인한 경우",
+      "owner": "Tool Manager 정제",
+      "kpis": [
+        "K26"
+      ]
+    },
+    {
+      "id": "F69",
+      "group": "보고서 본문",
+      "location": "보고서",
+      "key": "model_span_id",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "16자리 hex",
+      "condition": "최종 답변을 채택한 모델 spanId. 보고서 자체의 spanId는 루트",
+      "owner": "Client 전달·Controller 기록",
+      "kpis": [
+        "K18",
+        "K19",
+        "K21"
+      ]
+    },
+    {
+      "id": "F70",
+      "group": "보고서 본문",
+      "location": "보고서",
+      "key": "diagnosis_code",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "bot_review_included, insufficient_evidence, other",
+      "condition": "검증한 진단 분류",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K20",
+        "K22"
+      ]
+    },
+    {
+      "id": "F71",
+      "group": "보고서 본문",
+      "location": "보고서",
+      "key": "suggestion_code",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "filter_humans_before_min, request_more_evidence, other",
+      "condition": "검증한 수정 방향 분류",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K20",
+        "K22"
+      ]
+    },
+    {
+      "id": "F72",
+      "group": "보고서 본문",
+      "location": "보고서",
+      "key": "cited_sources",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "필수",
+      "type": "map[]",
+      "allowed": "직접 인용한 근거 배열. 없으면 []",
+      "condition": "같은 ID·행 쌍의 중복 제거",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K18",
+        "K19"
+      ]
+    },
+    {
+      "id": "F73",
+      "group": "보고서 본문",
+      "location": "인용",
+      "key": "cited_sources[].evidence_id",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "확보한 근거 ID. 예 E04",
+      "condition": "모든 인용 항목에 필수. 미해결 참조는 검증 실패로 표시",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K18",
+        "K19"
+      ]
+    },
+    {
+      "id": "F74",
+      "group": "보고서 본문",
+      "location": "인용",
+      "key": "cited_sources[].lines",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "int[2]",
+      "allowed": "[시작, 끝], 원본 행 범위 내",
+      "condition": "행을 명시한 인용에 필수. 양 끝 포함",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K19"
+      ]
+    },
+    {
+      "id": "F75",
+      "group": "보고서 본문",
+      "location": "보고서",
+      "key": "open_question",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "no_human_review, other",
+      "condition": "미결 조건이 있을 때",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K20"
+      ]
+    },
+    {
+      "id": "F76",
+      "group": "보고서 본문",
+      "location": "보고서",
+      "key": "evaluation_status",
+      "category": "프로젝트 로그 본문",
+      "otel_level": "본문",
+      "lab_level": "필수",
+      "type": "string",
+      "allowed": "pending",
+      "condition": "보고서 발행 시점의 상태. 나중에 평가 이벤트를 연결",
+      "owner": "Controller 직접",
+      "kpis": [
+        "K21",
+        "K22"
+      ]
+    },
+    {
+      "id": "F77",
+      "group": "사후 평가",
+      "location": "평가 로그",
+      "key": "gen_ai.evaluation.name",
+      "category": "OTel GenAI",
+      "otel_level": "필수",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "diagnosis_correctness_v1",
+      "condition": "평가 이벤트가 있으면 필수. 버전별로 분리",
+      "owner": "평가자 직접",
+      "kpis": [
+        "K21",
+        "K22"
+      ]
+    },
+    {
+      "id": "F78",
+      "group": "사후 평가",
+      "location": "평가 로그",
+      "key": "gen_ai.evaluation.score.label",
+      "category": "OTel GenAI",
+      "otel_level": "조건부",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "correct, incorrect",
+      "condition": "정상 판정 시 필수. 평가 오류 시 생략",
+      "owner": "평가자 직접",
+      "kpis": [
+        "K21",
+        "K22"
+      ]
+    },
+    {
+      "id": "F79",
+      "group": "사후 평가",
+      "location": "평가 로그",
+      "key": "gen_ai.evaluation.score.value",
+      "category": "OTel GenAI",
+      "otel_level": "조건부",
+      "lab_level": "조건",
+      "type": "double",
+      "allowed": "1.0, 0.0",
+      "condition": "숫자까지 제공하면 각각 correct, incorrect와 일치",
+      "owner": "평가자 직접",
+      "kpis": [
+        "K22"
+      ]
+    },
+    {
+      "id": "F80",
+      "group": "통신",
+      "location": "HTTP",
+      "key": "http.request.method",
+      "category": "OTel 일반 규약",
+      "otel_level": "필수",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "POST",
+      "condition": "HTTP 자동 계측을 켠 이 실습의 모델 요청",
+      "owner": "HTTP 자동",
+      "kpis": [
+        "K25"
+      ]
+    },
+    {
+      "id": "F81",
+      "group": "통신",
+      "location": "HTTP",
+      "key": "http.response.status_code",
+      "category": "OTel 일반 규약",
+      "otel_level": "조건부",
+      "lab_level": "조건",
+      "type": "int",
+      "allowed": "100~599",
+      "condition": "HTTP 응답을 받은 경우만",
+      "owner": "HTTP 자동",
+      "kpis": [
+        "K25"
+      ]
+    },
+    {
+      "id": "F82",
+      "group": "통신",
+      "location": "HTTP",
+      "key": "server.address",
+      "category": "OTel 일반 규약",
+      "otel_level": "필수",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "허용된 호스트명",
+      "condition": "자동 계측된 HTTP 클라이언트. 경로와 쿼리 제외",
+      "owner": "HTTP 자동",
+      "kpis": [
+        "K25"
+      ]
+    },
+    {
+      "id": "F83",
+      "group": "통신",
+      "location": "HTTP",
+      "key": "server.port",
+      "category": "OTel 일반 규약",
+      "otel_level": "필수",
+      "lab_level": "조건",
+      "type": "int",
+      "allowed": "1~65535",
+      "condition": "HTTP 클라이언트 계측 시 기본 포트 포함",
+      "owner": "HTTP 자동",
+      "kpis": [
+        "K25"
+      ]
+    },
+    {
+      "id": "F84",
+      "group": "통신",
+      "location": "HTTP",
+      "key": "url.full",
+      "category": "OTel 일반 규약",
+      "otel_level": "필수",
+      "lab_level": "조건",
+      "type": "string",
+      "allowed": "허용된 합성 API의 고정 URL만",
+      "condition": "원본에 개인정보·인증값이 섞일 수 있으면 보관 제외. 누락 사유 구분",
+      "owner": "HTTP 자동·반출 전 필터",
+      "kpis": [
+        "K25"
+      ]
+    }
+  ],
+  "kpis": [
+    {
+      "id": "K01",
+      "area": "실행",
+      "metric": "분석 건수",
+      "formula": "기간에 종료한 서로 다른 실행 수. service.name과 lab.run_id로 중복 제거",
+      "example": "1건",
+      "note": "동일 실행의 재시도를 별도 분석으로 세지 않는다."
+    },
+    {
+      "id": "K02",
+      "area": "실행",
+      "metric": "분석 완료율",
+      "formula": "completed이고 stop으로 종료한 실행 수 ÷ 종료한 실행 수",
+      "example": "1/1 · 100%",
+      "note": "실패를 분모에 포함한다. 분석의 정확성은 K22로 평가한다."
+    },
+    {
+      "id": "K03",
+      "area": "실행",
+      "metric": "분석 경과 시간",
+      "formula": "루트의 종료 시각 − 시작 시각. 운영에서는 실행별 값으로 p50·p95 산출",
+      "example": "470 ms · 합성",
+      "note": "일시 정지와 대기가 포함될 수 있다. 실측 성능으로 해석하지 않는다."
+    },
+    {
+      "id": "K04",
+      "area": "호출",
+      "metric": "모델 시도 수와 차수",
+      "formula": "실행별 모델 시도 수와 서로 다른 lab.round 수를 각각 집계",
+      "example": "5회 · 5차",
+      "note": "응답을 채택한 횟수는 결정 수로 따로 센다. 3차 재시도 1회면 6회·5차다."
+    },
+    {
+      "id": "K05",
+      "area": "호출",
+      "metric": "외부 모델 요청 수",
+      "formula": "실행별 lab.external_requests의 합",
+      "example": "0회",
+      "note": "외부 모델로 전송을 시도한 횟수다. 로컬 Mock은 제외하며 청구 성공 건수와 다르다."
+    },
+    {
+      "id": "K06",
+      "area": "호출",
+      "metric": "도구 시도 수",
+      "formula": "실행별 도구 span 수. 이름별로도 집계",
+      "example": "4회 · 도구별 1회",
+      "note": "같은 tool.call.id라도 재시도마다 1회다. 호출 ID로 논리적 요청을 묶을 수 있다."
+    },
+    {
+      "id": "K07",
+      "area": "호출",
+      "metric": "재시도 비중",
+      "formula": "lab.attempt가 2 이상인 시도 수 ÷ 모델과 도구의 전체 시도 수",
+      "example": "0/9 · 0%",
+      "note": "루트 retry_count와 대조한다. 3차에서 한 번 더 시도하면 1/10이다."
+    },
+    {
+      "id": "K08",
+      "area": "신뢰성",
+      "metric": "모델 호출 오류율",
+      "formula": "Error인 모델 시도 수 ÷ 전체 모델 시도 수",
+      "example": "0/5 · 0%",
+      "note": "503 후 복구해도 첫 오류는 포함한다. 출력 잘림은 정상 수신 후 분석 실패일 수 있다."
+    },
+    {
+      "id": "K09",
+      "area": "신뢰성",
+      "metric": "도구 실행 성공률",
+      "formula": "execution_status가 success인 도구 시도 수 ÷ 전체 도구 시도 수",
+      "example": "4/4 · 100%",
+      "note": "단언 실패를 정상 반환한 run_test도 실행 성공이다."
+    },
+    {
+      "id": "K10",
+      "area": "신뢰성",
+      "metric": "테스트 단언 실패율",
+      "formula": "failed인 테스트 수 ÷ passed 또는 failed가 확인된 테스트 수",
+      "example": "1/1 · 100%",
+      "note": "한 도구가 테스트 하나를 실행한다. 실행 오류로 결과가 없는 시도는 제외한다."
+    },
+    {
+      "id": "K11",
+      "area": "입력",
+      "metric": "입력 이력 크기",
+      "formula": "모델 시도별 메시지 수의 합·평균과 첫 차수 대비 마지막 차수의 메시지 수 배수",
+      "example": "누적 30개 · 평균 6개 · 5배",
+      "note": "배수는 채택된 시도만 비교한다. 30은 반복 전송을 포함한 합계다. 고유 메시지는 응답 M11까지 11개다."
+    },
+    {
+      "id": "K12",
+      "area": "입력",
+      "metric": "도구 선택 비중",
+      "formula": "action이 tool인 결정 수 ÷ 채택된 전체 결정 수",
+      "example": "4/5 · 80%",
+      "note": "finish는 1건이다. tool_calls 응답만으로 도구 실행을 인정하지 않는다."
+    },
+    {
+      "id": "K13",
+      "area": "시간",
+      "metric": "작업별 경과 시간",
+      "formula": "모델·도구별 종료−시작의 합. 나머지 시간은 루트에서 직계 자식 구간의 합집합을 뺀 값",
+      "example": "모델 250 ms · 도구 100 ms · 나머지 120 ms",
+      "note": "모두 합성이다. 하위 chat·HTTP 시간은 더하지 않는다. 나머지에는 대기도 포함된다."
+    },
+    {
+      "id": "K14",
+      "area": "사용량",
+      "metric": "사용량 수집률",
+      "formula": "입력·출력 토큰을 모두 받은 Live 모델 시도 수 ÷ 전체 Live 모델 시도 수",
+      "example": "산출 불가 · Live 0회",
+      "note": "오류로 사용량이 없는 시도도 분모에 넣는다. 일부 수집이면 K15에 관측분만 표시한다."
+    },
+    {
+      "id": "K15",
+      "area": "사용량",
+      "metric": "입력·출력 토큰 합계",
+      "formula": "Live 모델 시도에서 보고된 입력과 출력을 각 필드별로 합산",
+      "example": "산출 불가 · usage 없음",
+      "note": "미제공은 미확인이다. 캐시 읽기·쓰기는 입력에 포함한다. 자동 계측의 중첩 span은 제외한다."
+    },
+    {
+      "id": "K16",
+      "area": "사용량",
+      "metric": "입력 토큰 캐시 재사용률",
+      "formula": "입력과 캐시 읽기 값이 둘 다 알려진 동일 Live 시도 집합에서 Σ캐시 읽기 ÷ Σ입력",
+      "example": "산출 불가 · usage 없음",
+      "note": "입력 토큰으로 가중한다. 누락은 제외하고 명시적 0은 포함한다. 대상 시도 수도 표시한다."
+    },
+    {
+      "id": "K17",
+      "area": "근거",
+      "metric": "다음 입력 반영률",
+      "formula": "다음 차수 첫 시도에 포함된 직전 근거 수 ÷ 다음 차수 첫 시도가 있는 직전 근거 수",
+      "example": "4/4 · 100%",
+      "note": "실행 내 고유 근거 기준이다. 마지막에 다음 요청이 없으면 제외한다. 입력 이벤트 누락은 확인 불가다."
+    },
+    {
+      "id": "K18",
+      "area": "근거",
+      "metric": "최종 입력 근거 인용률",
+      "formula": "최종 모델 입력 ID와 인용 ID의 교집합 크기 ÷ 최종 모델 입력의 고유 근거 수",
+      "example": "2/4 · 50%",
+      "note": "E03·E04만 직접 인용했다. 이 값만으로 진단 품질이나 모델의 내부 판단을 추정하지 않는다."
+    },
+    {
+      "id": "K19",
+      "area": "근거",
+      "metric": "인용 참조 일치율",
+      "formula": "최종 입력에 있으며 근거 로그와 행 범위가 일치하는 고유 인용 수 ÷ 전체 고유 인용 수",
+      "example": "2/2 · 100%",
+      "note": "ID와 인용 행 쌍으로 중복 제거한다. 행 범위는 원본 범위 안이어야 한다. 내용의 진위는 별도 평가한다."
+    },
+    {
+      "id": "K20",
+      "area": "진단",
+      "metric": "진단·제안·미결 항목 분포",
+      "formula": "중복 제거한 보고서를 원인 코드·제안 코드·미결 항목으로 각각 집계",
+      "example": "보고서 1건 · 미결 1건",
+      "note": "Bot 포함 1건, 사람 리뷰 우선 선별 1건이다. 실제 수정 반영은 확인하지 않았다."
+    },
+    {
+      "id": "K21",
+      "area": "평가",
+      "metric": "진단 평가 완료율",
+      "formula": "유효한 최종 판정이 있는 보고서 수 ÷ 평가 대상 보고서 수",
+      "example": "0/1 · 0%",
+      "note": "평가 대상 1건이 pending이다. 이 예시에서 평가 데이터의 부재는 의도적이다. 수집 장애는 구분한다."
+    },
+    {
+      "id": "K22",
+      "area": "평가",
+      "metric": "진단 정답률",
+      "formula": "같은 평가 기준에서 correct인 보고서 수 ÷ correct 또는 incorrect로 판정한 보고서 수",
+      "example": "산출 불가 · 평가 0건",
+      "note": "평가 기준과 버전을 고정한다. pending과 평가 실행 오류를 오답으로 처리하지 않는다."
+    },
+    {
+      "id": "K23",
+      "area": "수집",
+      "metric": "업무 로그 연결률",
+      "formula": "의도한 부모와 로그가 정확히 1대1로 연결된 건수 ÷ 기대한 근거·보고서 로그 수",
+      "example": "5/5 · 100%",
+      "note": "기대치는 근거 ID가 있는 도구 수와 완료 실행 수의 합이다. 루트 건수와 span 대조가 먼저다."
+    },
+    {
+      "id": "K24",
+      "area": "사례",
+      "metric": "테스트 기대값과 실제값 차이",
+      "formula": "run_test 근거의 기대 분 − 실제 분",
+      "example": "30 − 3 = 27분",
+      "note": "이 테스트의 불일치 크기다. 업무 시간 절감이나 개발 생산성 향상으로 해석하지 않는다."
+    },
+    {
+      "id": "K25",
+      "area": "통신",
+      "metric": "HTTP 요청 오류율",
+      "formula": "Error인 모델 하위 HTTP 요청 수 ÷ 수집된 모델 하위 HTTP 요청 수",
+      "example": "산출 불가 · HTTP 없음",
+      "note": "선택 계측이다. HTTP 상태 코드가 없는 전송 오류도 포함한다. 이 값으로 K05를 대체하지 않는다."
+    },
+    {
+      "id": "K26",
+      "area": "사례",
+      "metric": "규칙과 구현의 불일치",
+      "formula": "같은 분석에서 Bot 제외 규칙이 참이고 필터 없이 최솟값을 구한 구현이 확인된 경우의 수",
+      "example": "1건 · E03과 E04",
+      "note": "네 가지 근거가 있는 이 사례의 점검 항목이다. 누락은 정상 일치로 처리하지 않는다."
+    }
+  ]
+}

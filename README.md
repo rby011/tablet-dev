@@ -8,6 +8,8 @@
 
 [실습 안내](./agent-lab/README.md) · [설계 결정 기록](./agent-lab/docs/decisions.md) · [5회 호출 예시](./agent-lab/docs/agent-loop.md) · [A안 · OTel 통합](./agent-lab/docs/otel-evidence.md) · [실험 결과](./agent-lab/experiments/2026-12-31.md)
 
+[OTel 공통 필드 사전](./agent-lab/docs/common-schema.md) · [KPI 산식과 모의 실행 결과](./agent-lab/docs/agent-kpis.md)
+
 저장소 전체의 작업 방식과 독립 리뷰 요청 기준은 [AGENTS.md](./AGENTS.md)에 있습니다.
 
 ## 한글 처리 테스트

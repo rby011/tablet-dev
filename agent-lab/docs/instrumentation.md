@@ -1,5 +1,7 @@
 # 5회 호출에서 OpenTelemetry를 어디에 넣을까
 
+> 아래 표기와 의사코드는 P06의 계측 시점을 설명한다. P07의 [공통 스키마 변환표](common-schema.md#기존-예시를-v1으로-읽는-법)에서 span 이름, 종료 사유 배열과 도구 속성의 변경을 확인한다.
+
 [실습 안내](../README.md) · [모델과 메모리](agent-loop.md) · [A안의 기록 형식](otel-evidence.md) · [차수별 HTML](../examples/review-wait/otel-guide.html) · [Python 실험 결과](../experiments/2026-12-31.md#5-python에서-자동-계측과-직접-계측-비교)
 
 **P06 설계 제안**　Controller는 분석 한 건을, LLM Client는 모델에 한 번 요청하는 구간을, Tool Manager는 도구를 한 번 실행하는 구간을 감싼다. 세 곳에서 범위를 정하면 SDK가 시간과 부모 관계를 기록한다. **모델이 요청한 행동, Controller가 채택한 행동, 실제 도구 실행 결과**는 각각 다른 시점에 알 수 있다.
