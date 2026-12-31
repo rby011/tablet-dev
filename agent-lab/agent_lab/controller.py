@@ -15,7 +15,16 @@ class Conflict(Exception):
 
 
 class Controller:
-    def __init__(self, *, model=None, tools=None, trace=False, clock=monotonic, telemetry=None):
+    def __init__(
+        self,
+        *,
+        model=None,
+        tools=None,
+        trace=False,
+        clock=monotonic,
+        telemetry=None,
+        progress_revisions=False,
+    ):
         self._model = model if model is not None else MockLLM()
         self._tools = tools if tools is not None else ToolManager()
         self._clock = clock
@@ -28,6 +37,9 @@ class Controller:
         self._phase = "waiting"
         self._reason = None
         self._revision = 0
+        # A concurrent reader may observe an in-flight round and a completed SDK
+        # attempt before adoption. The synchronous CLI keeps its original receipts.
+        self._progress_revisions = progress_revisions
         self._idle_since = clock()
         self._remaining = 120.0
         self._round = self._models = self._tools_run = self._retries = 0
@@ -177,7 +189,8 @@ class Controller:
                     self._check()
                     self._budget()
                     self._round += 1
-                    self._revision += 1
+                    if self._progress_revisions:
+                        self._revision += 1
                     request = self._memory.request()
                     included = self._memory.included(request)
                     turn = {"round": self._round, "attempts": []}
@@ -286,13 +299,13 @@ class Controller:
                     error = "timeout"
                 eid = None if model or error else self._memory.next_evidence_id
                 self._observe("end_attempt", span, result, error, eid)
+                if self._progress_revisions:
+                    self._revision += 1
                 if error is None:
                     record["status"] = "success"
-                    self._revision += 1
                     self._check()
                     return result
                 record.update(status="failed", error=error)
-                self._revision += 1
                 self._check()
                 transient = error == ("503" if model else "startup_transient")
                 if not transient or attempt == 2:

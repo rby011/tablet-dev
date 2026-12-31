@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 from threading import Thread
+from unittest.mock import patch
 
 from playwright.sync_api import sync_playwright
 from tablet_store import storage
@@ -11,7 +12,40 @@ from agent_lab.tablet_http import server
 from agent_lab.tablet_runs import Runs
 
 
-def exercise(browser, web):
+def preview_timeout(first, store):
+    """Only the provisional lookup times out. The full readback must still arrive."""
+    read = store._read
+    calls = []
+
+    def timeout_once(snapshot, deadline):
+        calls.append(len(snapshot["logs"]))
+        if len(calls) == 1:
+            raise TimeoutError
+        return read(snapshot, deadline)
+
+    with patch.object(store, "_read", side_effect=timeout_once):
+        first.click("#reset")
+        first.select_option("#scenario", "late")
+        first.click("#auto")
+        first.wait_for_function(
+            """() => !document.querySelector('#notice').hidden ||
+              document.querySelector('#summary').textContent.includes('E03 도착 대기')"""
+        )
+        if first.is_visible("#notice"):
+            raise AssertionError("Preview timeout interrupted browser polling")
+        assert "%" not in first.inner_text("#summary")
+        first.wait_for_selector('body[data-evaluation="correct"]')
+        assert calls == [4, 5, 6]
+        assert (
+            first.evaluate(
+                "async () => (await (await fetch('/runs/current')).json()).llm_call_count"
+            )
+            == 5
+        )
+    print("PASS preview timeout, no invented percentage, automatic recovery and no new model call")
+
+
+def exercise(browser, web, store):
     errors = []
 
     def page():
@@ -89,6 +123,7 @@ def exercise(browser, web):
             row = current(first)
             assert row["llm_call_count"] == (6 if scenario == "retry" else 5)
             assert row["observation"]["kpis"]["log_link_pct"] == 100
+    preview_timeout(first, store)
     assert not errors
     print("PASS retries, truncation, late evidence and no external page requests")
 
@@ -109,7 +144,7 @@ def main():
         thread.start()
         try:
             with engine.chromium.launch(executable_path=args.chromium) as browser:
-                exercise(browser, web)
+                exercise(browser, web, store)
         except Exception:  # noqa: BLE001 - suppress private URLs embedded in browser errors
             raise SystemExit("Tablet UI check failed. Private browser details omitted.") from None
         finally:

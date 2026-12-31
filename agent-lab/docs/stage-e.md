@@ -1,6 +1,6 @@
 # E · 태블릿에서 테스트 실패의 근거 따라가기
 
-[실습 개요](../README.md) · [화면과 명령 계약](runtime-ui.md) · [인수 기준](runtime-acceptance.md) · [MongoDB 조회](stage-d.md)
+[실습 개요](../README.md) · [화면과 명령 계약](runtime-ui.md) · [인수 기준](runtime-acceptance.md) · [MongoDB 조회](stage-d.md) · [실험 기록](../experiments/2026-12-31.md#13-태블릿-화면에서-분석을-제어하고-저장을-확인하기)
 
 **핵심 질문**　사양을 3차에 조회했다면 모델도 3차에 이미 그 내용을 알고 있었을까? 화면에서 E03 경로를 눌러 도구 결과, 다음 입력, 최종 인용 시점을 직접 비교한다.
 

@@ -387,7 +387,9 @@
       `<div class="top"><div><div class="eyebrow">리뷰 대기시간　/　${scenarios[s.scenario][0]}</div><h2>${headline}${s.retry_count ? " · 재시도 " + s.retry_count + "회" : ""}</h2></div><div class="counts">${totals.map(([label, value]) => `<div><small>${label}</small><b>${value}</b></div>`).join("")}</div></div>` +
       (o.missing?.includes("E03")
         ? note(
-            `E03 도착 대기 · 업무 로그 연결 ${k.log_link_pct}%`,
+            k?.log_link_pct == null
+              ? "E03 도착 대기 · 업무 로그 연결 확인 중"
+              : `E03 도착 대기 · 업무 로그 연결 ${k.log_link_pct}%`,
             "분석은 끝났지만 4·5차 입력과 연결할 사양 로그가 아직 없습니다. 판정을 보류합니다.",
             "warn",
           )

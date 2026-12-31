@@ -203,7 +203,12 @@ class Runs:
         if len(self.runs) >= 64:
             return 429, {"error": "run_capacity"}
         tel = Telemetry()
-        ctl = Controller(model=Lesson(config["scenario"]), telemetry=tel, clock=self.clock)
+        ctl = Controller(
+            model=Lesson(config["scenario"]),
+            telemetry=tel,
+            clock=self.clock,
+            progress_revisions=True,
+        )
         run = Run(owner, config, ctl, tel)
         rid = tel.run_id
         self.runs[rid] = run
