@@ -69,9 +69,16 @@ export async function pairRequest({url,post,input,owner,now,dayStart,stmt,db,
       if (terminal(run.status) || run.status==="waiting" ||
           (run.status==="starting" && now-run.started<30000)) continue;
       const next=await client.follow(await token(),{...run,variant});
-      await stmt(`UPDATE runs SET status=?,ghid=COALESCE(?,ghid),record=COALESCE(?,record),grade=?
+      // Once observed, keep the start even when a subsequent poll sees no
+      // job or log. Merge just this bit, never JSON-merge nullable SDK data.
+      const payload=pack(next,variant);
+      const observed=next.status==="running" || next.status==="completed" || !!next.record;
+      await stmt(`UPDATE runs SET status=?,ghid=COALESCE(?,ghid),
+        record=CASE WHEN ? OR json_extract(record,'$.confirmedStart')=1
+          THEN json_set(COALESCE(?,record,'{}'),'$.confirmedStart',json('true'))
+          ELSE COALESCE(?,record) END,grade=?
         WHERE owner=? AND id=? AND status NOT IN ('completed','failed')`,
-        next.status,next.ghid??null,pack(next,variant),next.record?.grade?.label??null,owner,run.id).run();
+        next.status,next.ghid??null,Number(observed),payload,payload,next.record?.grade?.label??null,owner,run.id).run();
       pair=await read();
     }
     return reply({pair});

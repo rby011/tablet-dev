@@ -414,6 +414,7 @@ export function compare(pair) {
 function summary(rows,side) {
   const slots=rows.map(({pair,result})=>({
     state:pair[side]?.run?.status??"waiting",
+    confirmedStart:pair[side]?.confirmedStart===true,
     analysis:result.reason==="invalid" ? null : result[side],
     result
   }));
@@ -428,7 +429,7 @@ function summary(rows,side) {
   const usageComplete=measures.length>0 &&
     slots.every(s=>s.state==="waiting" || s.analysis?.metrics.usageComplete);
   return {
-    assigned:slots.length, started:count(s=>!!s.analysis || ["completed","running"].includes(s.state)),
+    assigned:slots.length, started:count(s=>s.confirmedStart || !!s.analysis || ["completed","running"].includes(s.state)),
     completed:count(s=>s.state==="completed"), failed:count(s=>s.state==="failed"),
     waiting:count(s=>s.state==="waiting"), unconfirmed:count(s=>s.state==="unknown"),
     reports:count(s=>s.state==="completed"),valid,success,

@@ -142,6 +142,8 @@ def test_no_eleventh_attempt_or_repair(monkeypatch):
     ("cause", "Bot 리뷰를 포함하진 않았습니다.", "diagnosis_code", "other"),
     ("cause", "Bot 리뷰가 포함되었는지 확인이 필요합니다.", "diagnosis_code", "unknown"),
     ("cause", "Bot 리뷰를 포함하는가?", "diagnosis_code", "unknown"),
+    ("cause", "Bot 리뷰가 포함되는지 확인이 필요하다.", "diagnosis_code", "unknown"),
+    ("cause", "Bot 리뷰가 포함된다는 근거는 없다.", "diagnosis_code", "unknown"),
     ("cause", "Bot 리뷰 포함", "diagnosis_code", "unknown"),
     ("cause", "Bot 리뷰가 포함되어 3분이 계산됩니다.", "diagnosis_code", "bot_review_included"),
     ("cause", "Bot 리뷰를 제외하지 않고 최솟값을 구한다.", "diagnosis_code", "bot_review_included"),

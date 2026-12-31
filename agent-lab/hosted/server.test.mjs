@@ -415,3 +415,20 @@ test("slow early poll cannot replace saved telemetry or a persisted comparison t
   assert.deepEqual(await pending,saved);
   assert.deepEqual(await call(path),saved);
 });
+
+test("a confirmed start survives later status loss and terminal failure without a record",async t=>{
+  const {aggregate}=await import("./public/comparison.mjs");
+  const {client,call}=await comparison(t);
+  const {pair}=await call("pairs",analysis("mock"),{status:202});
+  const path="pairs/"+pair.id;
+  for(const status of ["running","unknown","failed"]){
+    client.follow.mock.mockImplementationOnce(async()=>({status,ghid:101,sha}));
+    assert.equal((await call(path)).pair.a.run.status,status);
+  }
+  const saved=(await call("pairs?detail=1")).pairs;
+  const {a,b}=aggregate(saved);
+  assert.equal(a.started,1);
+  assert.equal(a.failed,1);
+  assert.equal(a.success,0);
+  assert.equal(b.started,0);
+});
