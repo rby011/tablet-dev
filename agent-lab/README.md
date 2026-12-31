@@ -16,6 +16,7 @@
 | 공통 스키마 v1 제안 | 기본 필드·표준 속성·프로젝트 확장 및 로그 본문 84개 항목에 수집 조건과 주체를 연결했다. | [필드 사전](docs/common-schema.md) · [JSON](schema/agent-v1.json) |
 | KPI 26개 | 실행·시간·사용량·근거·평가를 단위와 분모별로 구분한다. | [산식과 5회 호출 검산](docs/agent-kpis.md) |
 | Collector와 MongoDB | 합성 기록을 OTLP/gRPC로 재생해 span 10개와 로그 5개를 저장하고 실행 1건으로 집계했다. | [파싱·저장·연결 설계](docs/collector-mongodb.md) · [조회 결과](examples/review-wait/mongo/query-results.json) |
+| B안 · 직접 저장 | MongoDB Exporter를 포함한 Collector를 빌드했다. 기존 집계식으로 21개 값과 5개 미산출 상태가 일치했다. | [빌드와 9개 시험](experiments/mongodb-exporter/README.md) · [검증 결과](experiments/mongodb-exporter/results/verification.json) |
 | 실험 기록 | 선택적 PR 리뷰와 GitHub Actions의 OpenAI 텍스트 응답을 확인했다. | [실행 결과와 검증 범위](experiments/2026-12-31.md) |
 | 다음 단계 | 에이전트 실행기, 실제 모델의 도구 선택, 상시 수집 서비스는 구현 전이다. | [계측 및 캐시 설계](docs/observability.md) |
 
@@ -28,6 +29,7 @@
 5. 같은 화면에서 **SDK 호출 순서**를 펼친다. [3차 시퀀스와 Python 의사코드](docs/instrumentation.md)를 보며 도구의 근거 로그를 언제 발행해야 하는지 확인한다.
 6. [공통 스키마 v1](docs/common-schema.md)에서 기존 예시를 표준 키로 바꾼 [트레이스](examples/review-wait/v1/otel-traces.json)와 [로그](examples/review-wait/v1/otel-logs.json)를 대조한다. 기존 HTML은 변환 전 예시다. 두 버전은 동일한 실행을 나타낸다.
 7. [MongoDB 저장 설계](docs/collector-mongodb.md)의 3차 E03을 [도구 span](examples/review-wait/mongo/spans.json)과 [근거 로그](examples/review-wait/mongo/logs.json)에서 찾는다. [집계식](examples/review-wait/mongo/aggregations.js)으로 4·5차 입력과 최종 인용을 연결한다.
+8. [직접 저장한 로그](experiments/mongodb-exporter/results/otel_logs.json)에서 E03을 찾고 [원본 트레이스](experiments/mongodb-exporter/results/otel_traces.json)의 4·5차 입력에서 같은 ID를 찾는다. [실험 보고서](experiments/mongodb-exporter/README.md)에서 기본 설정과 보완 후의 차이를 비교한다.
 
 <details>
 <summary>2차 요청 화면 미리 보기</summary>

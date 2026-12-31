@@ -2,6 +2,8 @@
 
 [실습 안내](../README.md) · [공통 스키마 v1](common-schema.md) · [KPI 정의](agent-kpis.md) · [실험 기록](../experiments/2026-12-31.md#7-collector와-mongodb)
 
+> [후속 B안 실험](../experiments/mongodb-exporter/README.md)은 Collector에 MongoDB Exporter를 포함해 별도 적재기 없이 직접 저장했다. 이 문서는 비교 기준인 P08의 구조를 설명한다.
+
 **P08 제안**　[A안](otel-evidence.md)을 유지한다. 에이전트는 OTel SDK로 관측 데이터를 보낸다. MongoDB는 수집한 기록과 집계 결과를 보관한다. 실행 중 다음 모델 요청은 여전히 컨트롤러가 메모리에서 조립한다. MongoDB의 로그가 늦어져도 모델을 기다리게 할 필요가 없다.
 
 **먼저 볼 결과**　테스트는 30분을 기대했는데 3분이 나왔다. 3차 도구가 찾은 E03은 Bot을 제외하라는 규칙이다. 4차 도구가 찾은 E04는 필터 없이 최솟값을 고른다는 코드 근거다. 두 근거가 실제로 5차 모델 입력에 있었는지, 보고서가 둘을 인용했는지, 인용한 행이 맞는지를 각각 조회한다.

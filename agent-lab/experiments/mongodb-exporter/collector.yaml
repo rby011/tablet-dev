@@ -1,0 +1,79 @@
+# Synthetic agent-lab v1 only. Local OTLP/gRPC and MongoDB on loopback.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:4317
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+    spike_limit_mib: 48
+  transform/lab:
+    error_mode: propagate
+    trace_statements:
+      - context: resource
+        statements:
+          - keep_keys(resource.attributes, ["service.name", "service.version", "lab.schema.version"])
+      - context: span
+        statements:
+          - keep_keys(span.attributes, ["gen_ai.operation.name","gen_ai.agent.name","gen_ai.provider.name","gen_ai.request.model","gen_ai.response.model","gen_ai.response.id","gen_ai.response.finish_reasons","gen_ai.usage.input_tokens","gen_ai.usage.output_tokens","gen_ai.usage.cache_read.input_tokens","gen_ai.usage.cache_write.input_tokens","gen_ai.tool.name","gen_ai.tool.type","gen_ai.tool.call.id","lab.run_id","lab.mode","lab.synthetic","lab.phase","lab.stop_reason","lab.model_attempts","lab.external_requests","lab.tool_attempts","lab.retry_count","lab.source.fixture","lab.source.revision","lab.round","lab.attempt","lab.message_count","lab.execution_status","lab.test.status","lab.evidence.id","error.type"])
+          - set(span.attributes["lab_start_time_unix_nano"], span.start_time_unix_nano)
+          - set(span.attributes["lab_end_time_unix_nano"], span.end_time_unix_nano)
+      - context: spanevent
+        statements:
+          - keep_keys(spanevent.attributes, ["lab.evidence.ids","lab.round","lab.attempt","lab.action"])
+          - set(spanevent.attributes["lab_time_unix_nano"], spanevent.time_unix_nano)
+    log_statements:
+      - context: resource
+        statements:
+          - keep_keys(resource.attributes, ["service.name", "service.version", "lab.schema.version"])
+      - context: log
+        statements:
+          - keep_keys(log.attributes, ["lab.run_id","lab.source.fixture","lab.source.revision","lab.round","lab.attempt","lab.execution_status","lab.evidence.id","gen_ai.tool.name"])
+          - set(log.attributes["lab_event_name"], log.event_name)
+          - set(log.attributes["lab_time_unix_nano"], log.time_unix_nano)
+          - set(log.attributes["lab_observed_time_unix_nano"], log.observed_time_unix_nano)
+
+exporters:
+  mongodb:
+    endpoint: mongodb://127.0.0.1:27417
+    database: agent_lab_p09
+    collections:
+      traces: otel_traces
+      logs: otel_logs
+    # Synchronous acknowledgement for this finite replay.
+    sending_queue:
+      enabled: false
+    retry_on_failure:
+      enabled: false
+    indexes:
+      create_on_start: true
+      traces:
+        custom:
+          - name: lab_span_key
+            unique: true
+            keys:
+              - {field: trace_id, order: 1}
+              - {field: span_id, order: 1}
+      logs:
+        custom:
+          # Only one log of each kind per span in this fixture.
+          - name: lab_log_key
+            unique: true
+            keys:
+              - {field: trace_id, order: 1}
+              - {field: span_id, order: 1}
+              - {field: attributes.lab_event_name, order: 1}
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/lab]
+      exporters: [mongodb]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/lab]
+      exporters: [mongodb]
