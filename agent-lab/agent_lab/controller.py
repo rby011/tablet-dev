@@ -31,6 +31,7 @@ class Controller:
         self._idle_since = clock()
         self._remaining = 120.0
         self._round = self._models = self._tools_run = self._retries = 0
+        self._attempt_number = 0
         self._message_count = 2
         self._report = None
         # Explicit educational capture of the synthetic case, disabled by default.
@@ -67,6 +68,7 @@ class Controller:
         self._begin("cancel")
         left = self._remaining if self._phase == "waiting" else self._deadline - self._clock()
         self._reason = reason
+        self._remaining = max(0, left)
         self._phase = "completed" if reason == "stop" else "failed"
         self._report = report
         self._memory = None
@@ -84,6 +86,38 @@ class Controller:
 
     def command(self, command_id: str, action: str, revision: int) -> int:
         """A receipt identifies acceptance, not completion. Replays never advance a run."""
+        receipt, task = self.reserve(command_id, action, revision)
+        if task:
+            task()
+        return receipt
+
+    def open_step(self):
+        """Include the first wait in the tablet's root duration, outside the active budget."""
+        with self._lock:
+            self._begin("next")
+
+    def inspect(self):
+        """A consistent, public snapshot. Never return the conversation or a raw tool result."""
+        with self._lock:
+            self._expire_wait()
+            now = self._clock()
+            active = self._remaining
+            if self._phase in ("running", "stopping"):
+                active = self._deadline - now
+            return {
+                **self._state(),
+                "report": deepcopy(self._report),
+                "attempt": self._attempt_number,
+                "memory": self._memory.outline() if self._memory else None,
+                "remaining_ms": max(0, int(active * 1000)),
+                "idle_ms": max(0, int((900 + self._idle_since - now) * 1000))
+                if self._phase == "waiting"
+                else None,
+                "signals": self._observe("snapshot") or {"spans": [], "logs": []},
+            }
+
+    def reserve(self, command_id: str, action: str, revision: int):
+        """Atomically accept a command. Only a first dispatch returns work to schedule."""
         with self._lock:
             self._expire_wait()
             if (
@@ -97,7 +131,7 @@ class Controller:
                 previous, version, receipt = self._commands[command_id]
                 if (action, revision) != (previous, version):
                     raise Conflict
-                return receipt
+                return receipt, None
             if action == "cancel":
                 if self._reason is not None:
                     raise Conflict
@@ -116,9 +150,9 @@ class Controller:
                 self._deadline = self._clock() + self._remaining
             receipt = self._revision
             self._commands[command_id] = (action, revision, receipt)
-        if action != "cancel":
-            self._drive(single=action == "next")
-        return receipt
+        if action == "cancel":
+            return receipt, None
+        return receipt, lambda: self._drive(single=action == "next")
 
     def _check(self):
         if self._cancel.is_set():
@@ -143,6 +177,7 @@ class Controller:
                     self._check()
                     self._budget()
                     self._round += 1
+                    self._revision += 1
                     request = self._memory.request()
                     included = self._memory.included(request)
                     turn = {"round": self._round, "attempts": []}
@@ -216,6 +251,7 @@ class Controller:
                 if attempt == 2:
                     self._retries += 1
                 record = {"kind": "model" if model else "tool", "attempt": attempt}
+                self._attempt_number = attempt
                 self._revision += 1
                 turn["attempts"].append(record)
                 started = self._clock()
@@ -252,9 +288,11 @@ class Controller:
                 self._observe("end_attempt", span, result, error, eid)
                 if error is None:
                     record["status"] = "success"
+                    self._revision += 1
                     self._check()
                     return result
                 record.update(status="failed", error=error)
+                self._revision += 1
                 self._check()
                 transient = error == ("503" if model else "startup_transient")
                 if not transient or attempt == 2:

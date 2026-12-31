@@ -53,6 +53,10 @@ class Telemetry(Signals):
         self._root = None
         self._model_id = None
 
+    @property
+    def run_id(self):
+        return self._source["lab.run_id"]
+
     def begin(self, pace):
         if self._root is not None:
             raise ValueError("Telemetry belongs to one run")

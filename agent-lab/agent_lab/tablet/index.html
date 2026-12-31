@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Agent Lab · 리뷰 대기시간 분석</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body data-phase="connecting">
+    <header>
+      <div class="limit head">
+        <div class="brand">
+          <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+            <rect width="23" height="6" x="1" y="4" rx="3" fill="#087769" />
+            <rect width="23" height="6" x="5" y="13" rx="3" fill="#22AE8F" />
+            <rect width="23" height="6" x="9" y="22" rx="3" fill="#E9AB41" /></svg
+          >Agent Lab
+        </div>
+        <span class="subtitle">테스트 실패 분석</span>
+        <div class="spacer"></div>
+        <span class="source" id="source">연결 확인 중</span><span class="out">Mock · 외부 0회</span>
+      </div>
+    </header>
+    <main class="limit">
+      <div id="notice" role="alert" hidden></div>
+      <section id="intro" hidden>
+        <div class="intro">
+          <div>
+            <div class="eyebrow">실습 01　/　리뷰 대기시간</div>
+            <h1>30분을 기다렸는데,<br />왜 <em>3분</em>으로 기록됐을까?</h1>
+            <p>
+              테스트가 실패했습니다. 에이전트가 어떤 근거를 찾아 다음 요청에 넣고, 무엇을 인용해 수정 방향을
+              제안하는지 따라가세요.
+            </p>
+          </div>
+          <figure>
+            <figcaption>실패한 단언 <code>test_review_wait_time</code></figcaption>
+            <div class="barText">기대값 <strong>30분</strong></div>
+            <div class="bar"></div>
+            <div class="barText">실제 반환값 <strong>3분</strong></div>
+            <div class="bar short"></div>
+            <div class="diff">차이 <b>27분</b></div>
+          </figure>
+        </div>
+        <div class="setup card">
+          <div>
+            <h2>실습 시나리오</h2>
+            <p id="description"></p>
+          </div>
+          <select id="scenario" aria-label="실습 시나리오">
+            <option value="normal">기본 분석</option>
+            <option value="retry">3차 모델 오류 · 503 재시도</option>
+            <option value="late">저장 지연 · E03 늦게 도착</option>
+            <option value="cut">5차 응답 잘림</option>
+          </select>
+        </div>
+        <div class="guide">
+          <div>
+            <b>01</b>
+            <h3>요청과 응답</h3>
+            <p>메시지가 2개에서 10개로 늘어나는 과정을 확인합니다.</p>
+          </div>
+          <div>
+            <b>02</b>
+            <h3>도구와 근거</h3>
+            <p>3차에 얻은 사양 E03을 4차 입력과 5차 인용에서 찾습니다.</p>
+          </div>
+          <div>
+            <b>03</b>
+            <h3>관측과 평가</h3>
+            <p>SDK의 기록과 MongoDB에서 확인한 값, 진단의 채점 결과를 비교합니다.</p>
+          </div>
+        </div>
+      </section>
+      <section id="work" hidden>
+        <div id="summary" aria-live="polite"></div>
+        <div id="path"></div>
+        <div class="workspace">
+          <aside id="rail" class="card" aria-label="차수 및 시도"></aside>
+          <div class="card panel">
+            <nav aria-label="상세 보기">
+              <button data-tab="memory">요청·응답</button><button data-tab="tool">도구·근거</button>
+              <button data-tab="otel">관측</button><button data-tab="grade">평가</button>
+            </nav>
+            <div id="detail"></div>
+          </div>
+          <aside id="metrics" class="card" aria-label="관측 결과"></aside>
+        </div>
+      </section>
+      <p class="fine" id="context"></p>
+    </main>
+    <footer><div class="limit controls" id="controls"></div></footer>
+    <script src="/app.js"></script>
+  </body>
+</html>
