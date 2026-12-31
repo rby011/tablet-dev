@@ -1,0 +1,24 @@
+"""A single red test for the review waiting time lab.
+
+The .in suffix keeps this deliberately failing fixture out of normal
+pytest discovery. The isolated runner materializes it as test_review.py.
+
+All times belong to the same synthetic day. Keep the input and assertion
+on their original lines so the lab can compare the model's references
+with the recorded tool output.
+"""
+
+from review import calculate_review_time
+
+
+# Reproduce the failure in the recorded example.
+def test_review_wait_time():
+    created_at = "10:00"
+    reviews = [
+        {"type": "Bot", "time": "10:03"},
+        {"type": "User", "time": "10:30"}
+    ]
+    result = calculate_review_time(
+        created_at, reviews
+    )
+    assert result == 30

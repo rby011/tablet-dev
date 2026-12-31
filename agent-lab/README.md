@@ -6,6 +6,10 @@
 
 **[1단계 구현 기준과 검토 기록](docs/implementation-handoff.md)** · [진단과 평가](https://github.com/rby011/tablet-dev/blob/8b11ad2f585e006a0c07233ae74558d80f142ed1/agent-lab/docs/evaluation-contract.md) · [태블릿 실행](https://github.com/rby011/tablet-dev/blob/2444f4643a9cdd39a3fe3f28bc6968466057fc29/agent-lab/docs/runtime-ui.md) · [인수 시험 14개](https://github.com/rby011/tablet-dev/blob/2444f4643a9cdd39a3fe3f28bc6968466057fc29/agent-lab/docs/runtime-acceptance.md)
 
+## 첫 구현 실행하기
+
+[실패 재현과 도구 4종 실행 안내](docs/stage-a.md)에서 시작한다. 이 단계는 로컬 Linux에서 모델 호출 없이 네 도구를 실행한다.
+
 ## 현재 위치
 
 | 구분 | 2026-12-31 기준 | 확인할 곳 |
@@ -21,7 +25,7 @@
 | B안 · 직접 저장 | MongoDB Exporter를 포함한 Collector를 빌드했다. 기존 집계식으로 21개 값과 5개 미산출 상태가 일치했다. | [빌드와 9개 시험](experiments/mongodb-exporter/README.md) · [검증 결과](experiments/mongodb-exporter/results/verification.json) |
 | 실험 기록 | 선택적 PR 리뷰와 GitHub Actions의 OpenAI 텍스트 응답을 확인했다. | [실행 결과와 검증 범위](experiments/2026-12-31.md) |
 | 새 설계 검토 | 진단·채점과 실행·화면에 관한 Claude 의견 5건을 두 PR에 반영했다. | [두 리뷰와 보완 내역](docs/implementation-handoff.md#검토-기록과-한계) |
-| 첫 구현 후보 | 격리된 합성 과제와 도구 4개부터 시작한다. 에이전트 실행기와 학습 화면은 구현 전이다. | [구현 순서](docs/implementation-handoff.md#구현에-들어가면) |
+| A · 구현 | 실제 테스트 실패 1건을 재현하고 도구 4종의 반환값을 기존 이력과 대조한다. | [실행 안내](docs/stage-a.md) · [이후 순서](docs/implementation-handoff.md#구현에-들어가면) |
 
 ## 태블릿에서 예시 따라가기
 
