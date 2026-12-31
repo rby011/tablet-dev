@@ -1,0 +1,707 @@
+{
+  "state": {
+    "phase": "completed",
+    "stop_reason": "stop",
+    "revision": 34,
+    "round": 5,
+    "llm_call_count": 5,
+    "tool_call_count": 4,
+    "external_requests": 5,
+    "retry_count": 0,
+    "message_count": 11,
+    "pending_tool_call_id": null,
+    "report": {
+      "diagnosis_code": "bot_review_included",
+      "suggestion_code": "filter_humans_before_min",
+      "cited_sources": [
+        {
+          "evidence_id": "E01",
+          "lines": [
+            24,
+            24
+          ]
+        },
+        {
+          "evidence_id": "E02",
+          "lines": [
+            15,
+            24
+          ]
+        },
+        {
+          "evidence_id": "E03"
+        },
+        {
+          "evidence_id": "E04",
+          "lines": [
+            8,
+            13
+          ]
+        }
+      ],
+      "evaluation_status": "pending"
+    }
+  },
+  "grade": {
+    "status": "evaluated",
+    "label": "incorrect",
+    "checks": {
+      "reproduction": true,
+      "specification": true,
+      "cause": true,
+      "suggestion": true,
+      "question": false
+    }
+  },
+  "snapshot": {
+    "spans": [
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "3139e116e0466836",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "chat gpt-5.4-mini",
+        "parent_span_id": "01c39904df8ba573",
+        "kind": "CLIENT",
+        "start_ns": "1798707945508258570",
+        "end_ns": "1798707946913893884",
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-5.4-mini",
+          "lab.message_count": 2,
+          "lab.round": 1,
+          "lab.attempt": 1,
+          "gen_ai.response.model": "gpt-5.4-mini-2026-03-17",
+          "gen_ai.usage.input_tokens": 1421,
+          "gen_ai.usage.output_tokens": 21,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.response.finish_reasons": [
+            "tool_calls"
+          ]
+        },
+        "events": [
+          {
+            "name": "lab.input.ready",
+            "time_ns": "1798707945508282235",
+            "attributes": {
+              "lab.evidence.ids": []
+            }
+          }
+        ]
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "eeb8d2ddb7153fd4",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "execute_tool run_test",
+        "parent_span_id": "01c39904df8ba573",
+        "kind": "INTERNAL",
+        "start_ns": "1798707946914038677",
+        "end_ns": "1798707947176857393",
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.agent.name": "test-failure-analyst",
+          "gen_ai.tool.name": "run_test",
+          "gen_ai.tool.type": "function",
+          "lab.round": 1,
+          "lab.attempt": 1,
+          "lab.execution_status": "success",
+          "lab.test.status": "failed",
+          "lab.evidence.id": "E01"
+        },
+        "events": []
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "d45f212f82b97052",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "chat gpt-5.4-mini",
+        "parent_span_id": "01c39904df8ba573",
+        "kind": "CLIENT",
+        "start_ns": "1798707947177104818",
+        "end_ns": "1798707947802665477",
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-5.4-mini",
+          "lab.message_count": 4,
+          "lab.round": 2,
+          "lab.attempt": 1,
+          "gen_ai.response.model": "gpt-5.4-mini-2026-03-17",
+          "gen_ai.usage.input_tokens": 1528,
+          "gen_ai.usage.output_tokens": 19,
+          "gen_ai.usage.cache_read.input_tokens": 1280,
+          "gen_ai.response.finish_reasons": [
+            "tool_calls"
+          ]
+        },
+        "events": [
+          {
+            "name": "lab.input.ready",
+            "time_ns": "1798707947177121272",
+            "attributes": {
+              "lab.evidence.ids": [
+                "E01"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "b746a1739e56b84a",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "execute_tool read_file",
+        "parent_span_id": "01c39904df8ba573",
+        "kind": "INTERNAL",
+        "start_ns": "1798707947802793045",
+        "end_ns": "1798707947803177994",
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.agent.name": "test-failure-analyst",
+          "gen_ai.tool.name": "read_file",
+          "gen_ai.tool.type": "function",
+          "lab.round": 2,
+          "lab.attempt": 1,
+          "lab.execution_status": "success",
+          "lab.evidence.id": "E02"
+        },
+        "events": []
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "cf6c03fd4e45a603",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "chat gpt-5.4-mini",
+        "parent_span_id": "01c39904df8ba573",
+        "kind": "CLIENT",
+        "start_ns": "1798707947803405700",
+        "end_ns": "1798707949352429556",
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-5.4-mini",
+          "lab.message_count": 6,
+          "lab.round": 3,
+          "lab.attempt": 1,
+          "gen_ai.response.model": "gpt-5.4-mini-2026-03-17",
+          "gen_ai.usage.input_tokens": 1724,
+          "gen_ai.usage.output_tokens": 19,
+          "gen_ai.usage.cache_read.input_tokens": 1408,
+          "gen_ai.response.finish_reasons": [
+            "tool_calls"
+          ]
+        },
+        "events": [
+          {
+            "name": "lab.input.ready",
+            "time_ns": "1798707947803418519",
+            "attributes": {
+              "lab.evidence.ids": [
+                "E01",
+                "E02"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "36e22f4c7d50b036",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "execute_tool read_spec",
+        "parent_span_id": "01c39904df8ba573",
+        "kind": "INTERNAL",
+        "start_ns": "1798707949352544386",
+        "end_ns": "1798707949352660757",
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.agent.name": "test-failure-analyst",
+          "gen_ai.tool.name": "read_spec",
+          "gen_ai.tool.type": "function",
+          "lab.round": 3,
+          "lab.attempt": 1,
+          "lab.execution_status": "success",
+          "lab.evidence.id": "E03"
+        },
+        "events": []
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "2489c284d62482fc",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "chat gpt-5.4-mini",
+        "parent_span_id": "01c39904df8ba573",
+        "kind": "CLIENT",
+        "start_ns": "1798707949352868193",
+        "end_ns": "1798707950533681584",
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-5.4-mini",
+          "lab.message_count": 8,
+          "lab.round": 4,
+          "lab.attempt": 1,
+          "gen_ai.response.model": "gpt-5.4-mini-2026-03-17",
+          "gen_ai.usage.input_tokens": 1831,
+          "gen_ai.usage.output_tokens": 20,
+          "gen_ai.usage.cache_read.input_tokens": 1536,
+          "gen_ai.response.finish_reasons": [
+            "tool_calls"
+          ]
+        },
+        "events": [
+          {
+            "name": "lab.input.ready",
+            "time_ns": "1798707949352879650",
+            "attributes": {
+              "lab.evidence.ids": [
+                "E01",
+                "E02",
+                "E03"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "c56582a661534e21",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "execute_tool search_code",
+        "parent_span_id": "01c39904df8ba573",
+        "kind": "INTERNAL",
+        "start_ns": "1798707950533798947",
+        "end_ns": "1798707950534326926",
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.agent.name": "test-failure-analyst",
+          "gen_ai.tool.name": "search_code",
+          "gen_ai.tool.type": "function",
+          "lab.round": 4,
+          "lab.attempt": 1,
+          "lab.execution_status": "success",
+          "lab.evidence.id": "E04"
+        },
+        "events": []
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "0b85f9224ae9288a",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "chat gpt-5.4-mini",
+        "parent_span_id": "01c39904df8ba573",
+        "kind": "CLIENT",
+        "start_ns": "1798707950534571077",
+        "end_ns": "1798707952377071806",
+        "status_code": 0,
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-5.4-mini",
+          "lab.message_count": 10,
+          "lab.round": 5,
+          "lab.attempt": 1,
+          "gen_ai.response.model": "gpt-5.4-mini-2026-03-17",
+          "gen_ai.usage.input_tokens": 1974,
+          "gen_ai.usage.output_tokens": 155,
+          "gen_ai.usage.cache_read.input_tokens": 1664,
+          "gen_ai.response.finish_reasons": [
+            "stop"
+          ]
+        },
+        "events": [
+          {
+            "name": "lab.input.ready",
+            "time_ns": "1798707950534584186",
+            "attributes": {
+              "lab.evidence.ids": [
+                "E01",
+                "E02",
+                "E03",
+                "E04"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "01c39904df8ba573",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "invoke_agent test-failure-analyst",
+        "parent_span_id": null,
+        "kind": "INTERNAL",
+        "start_ns": "1798707945508067068",
+        "end_ns": "1798707952377650300",
+        "status_code": 0,
+        "attributes": {
+          "lab.run_id": "0e0f8f5aeaa3429a88bac90f21a52de3",
+          "lab.source.fixture": "review-wait-v1",
+          "lab.source.revision": "307cb24d513af7c0314c45bde4795064f2cfa7f1",
+          "gen_ai.operation.name": "invoke_agent",
+          "gen_ai.agent.name": "test-failure-analyst",
+          "lab.mode": "live",
+          "lab.synthetic": true,
+          "lab.pace": "continuous",
+          "lab.evaluation.enabled": true,
+          "lab.phase": "completed",
+          "lab.stop_reason": "stop",
+          "lab.model_attempts": 5,
+          "lab.tool_attempts": 4,
+          "lab.external_requests": 5,
+          "lab.retry_count": 0,
+          "lab.active_ms": 6869
+        },
+        "events": [
+          {
+            "name": "decision",
+            "time_ns": "1798707946913972460",
+            "attributes": {
+              "lab.round": 1,
+              "lab.attempt": 1,
+              "lab.action": "tool"
+            }
+          },
+          {
+            "name": "decision",
+            "time_ns": "1798707947802727599",
+            "attributes": {
+              "lab.round": 2,
+              "lab.attempt": 1,
+              "lab.action": "tool"
+            }
+          },
+          {
+            "name": "decision",
+            "time_ns": "1798707949352485138",
+            "attributes": {
+              "lab.round": 3,
+              "lab.attempt": 1,
+              "lab.action": "tool"
+            }
+          },
+          {
+            "name": "decision",
+            "time_ns": "1798707950533739469",
+            "attributes": {
+              "lab.round": 4,
+              "lab.attempt": 1,
+              "lab.action": "tool"
+            }
+          },
+          {
+            "name": "decision",
+            "time_ns": "1798707952377556501",
+            "attributes": {
+              "lab.round": 5,
+              "lab.attempt": 1,
+              "lab.action": "finish"
+            }
+          }
+        ]
+      },
+      {
+        "trace_id": "9528771ea17af9b0009697cb0afe360c",
+        "span_id": "3b76735bd5cc6907",
+        "scope_name": "agent-lab.evaluator",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "name": "lab.evaluate",
+        "parent_span_id": null,
+        "kind": "INTERNAL",
+        "start_ns": "1798707952380348903",
+        "end_ns": "1798707952380945223",
+        "status_code": 0,
+        "attributes": {},
+        "events": []
+      }
+    ],
+    "logs": [
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "eeb8d2ddb7153fd4",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "event_name": "lab.evidence",
+        "time_ns": "1798707947176758717",
+        "observed_ns": "1798707947176788281",
+        "severity_number": 9,
+        "severity_text": "INFO",
+        "attributes": {
+          "lab.run_id": "0e0f8f5aeaa3429a88bac90f21a52de3",
+          "lab.source.fixture": "review-wait-v1",
+          "lab.source.revision": "307cb24d513af7c0314c45bde4795064f2cfa7f1",
+          "lab.round": 1,
+          "lab.attempt": 1,
+          "gen_ai.tool.name": "run_test",
+          "lab.execution_status": "success",
+          "lab.evidence.id": "E01"
+        },
+        "body": {
+          "source_id": "test_review.py",
+          "lines": [
+            24,
+            24
+          ],
+          "facts": {
+            "expected_minutes": 30,
+            "actual_minutes": 3
+          }
+        }
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "b746a1739e56b84a",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "event_name": "lab.evidence",
+        "time_ns": "1798707947803117614",
+        "observed_ns": "1798707947803135100",
+        "severity_number": 9,
+        "severity_text": "INFO",
+        "attributes": {
+          "lab.run_id": "0e0f8f5aeaa3429a88bac90f21a52de3",
+          "lab.source.fixture": "review-wait-v1",
+          "lab.source.revision": "307cb24d513af7c0314c45bde4795064f2cfa7f1",
+          "lab.round": 2,
+          "lab.attempt": 1,
+          "gen_ai.tool.name": "read_file",
+          "lab.execution_status": "success",
+          "lab.evidence.id": "E02"
+        },
+        "body": {
+          "source_id": "test_review.py",
+          "lines": [
+            15,
+            24
+          ],
+          "facts": {
+            "created_at": "10:00",
+            "first_bot_at": "10:03",
+            "first_human_at": "10:30"
+          }
+        }
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "36e22f4c7d50b036",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "event_name": "lab.evidence",
+        "time_ns": "1798707949352619977",
+        "observed_ns": "1798707949352631875",
+        "severity_number": 9,
+        "severity_text": "INFO",
+        "attributes": {
+          "lab.run_id": "0e0f8f5aeaa3429a88bac90f21a52de3",
+          "lab.source.fixture": "review-wait-v1",
+          "lab.source.revision": "307cb24d513af7c0314c45bde4795064f2cfa7f1",
+          "lab.round": 3,
+          "lab.attempt": 1,
+          "gen_ai.tool.name": "read_spec",
+          "lab.execution_status": "success",
+          "lab.evidence.id": "E03"
+        },
+        "body": {
+          "source_id": "KPI-001",
+          "facts": {
+            "first_human_only": true,
+            "exclude_bot": true
+          }
+        }
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "c56582a661534e21",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "event_name": "lab.evidence",
+        "time_ns": "1798707950534285816",
+        "observed_ns": "1798707950534297853",
+        "severity_number": 9,
+        "severity_text": "INFO",
+        "attributes": {
+          "lab.run_id": "0e0f8f5aeaa3429a88bac90f21a52de3",
+          "lab.source.fixture": "review-wait-v1",
+          "lab.source.revision": "307cb24d513af7c0314c45bde4795064f2cfa7f1",
+          "lab.round": 4,
+          "lab.attempt": 1,
+          "gen_ai.tool.name": "search_code",
+          "lab.execution_status": "success",
+          "lab.evidence.id": "E04"
+        },
+        "body": {
+          "source_id": "review.py",
+          "lines": [
+            8,
+            13
+          ],
+          "facts": {
+            "aggregation": "min",
+            "reviewer_filter_before_min": false
+          }
+        }
+      },
+      {
+        "trace_id": "177f194c868dc0e4f71b2a0a146e2c97",
+        "span_id": "01c39904df8ba573",
+        "scope_name": "agent-lab.design",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "event_name": "lab.report",
+        "time_ns": "1798707952377606425",
+        "observed_ns": "1798707952377623110",
+        "severity_number": 9,
+        "severity_text": "INFO",
+        "attributes": {
+          "lab.run_id": "0e0f8f5aeaa3429a88bac90f21a52de3",
+          "lab.source.fixture": "review-wait-v1",
+          "lab.source.revision": "307cb24d513af7c0314c45bde4795064f2cfa7f1",
+          "lab.round": 5
+        },
+        "body": {
+          "model_span_id": "0b85f9224ae9288a",
+          "diagnosis_code": "bot_review_included",
+          "suggestion_code": "filter_humans_before_min",
+          "cited_sources": [
+            {
+              "evidence_id": "E01",
+              "lines": [
+                24,
+                24
+              ]
+            },
+            {
+              "evidence_id": "E02",
+              "lines": [
+                15,
+                24
+              ]
+            },
+            {
+              "evidence_id": "E03"
+            },
+            {
+              "evidence_id": "E04",
+              "lines": [
+                8,
+                13
+              ]
+            }
+          ],
+          "evaluation_status": "pending"
+        }
+      },
+      {
+        "trace_id": "9528771ea17af9b0009697cb0afe360c",
+        "span_id": "3b76735bd5cc6907",
+        "scope_name": "agent-lab.evaluator",
+        "scope_version": "1.1.0",
+        "resource": {
+          "service.name": "agent-lab",
+          "lab.schema.version": "1.1.0"
+        },
+        "event_name": "gen_ai.evaluation.result",
+        "time_ns": "1798707952380911774",
+        "observed_ns": "1798707952380920066",
+        "severity_number": 9,
+        "severity_text": "INFO",
+        "attributes": {
+          "lab.run_id": "0e0f8f5aeaa3429a88bac90f21a52de3",
+          "lab.source.fixture": "review-wait-v1",
+          "lab.source.revision": "307cb24d513af7c0314c45bde4795064f2cfa7f1",
+          "lab.eval.model_span_id": "0b85f9224ae9288a",
+          "gen_ai.evaluation.name": "diagnosis_correctness_v1",
+          "gen_ai.evaluation.score.label": "incorrect",
+          "gen_ai.evaluation.score.value": 0.0
+        },
+        "body": null
+      }
+    ]
+  },
+  "http_status": 200,
+  "error": null,
+  "mode": "live",
+  "request_id": "sample8"
+}

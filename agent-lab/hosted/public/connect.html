@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GitHub 연결 · Agent Lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/connect.js" defer></script>
+  <style>
+    main.wrap{max-width:600px;padding:2em 0}section{background:white;padding:clamp(18px,5vw,36px);border:1px solid var(--line);border-radius:20px;margin:16px 0}
+    h1{font-size:1.7rem;margin:.6em 0}ol{padding-left:20px;margin:22px 0}li{padding:5px 0}
+    label{font-weight:650}input{display:block;width:100%;padding:14px;border-radius:10px;border:1px solid #779694;margin:8px 0 12px;font-size:1rem}
+    #message{color:var(--green);font-weight:650;margin-top:16px}#message[data-error]{color:#ad3914}a{font-size:1rem}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <a href="/">← Agent Lab</a>
+  <section>
+    <small>실행 설정　/　rby011 · tablet-dev</small>
+    <h1>GitHub Actions 연결</h1>
+    <p>분석을 시작하고 결과를 읽는 데 사용합니다. GitHub 토큰은 본인 계정별로 암호화해 저장합니다. OpenAI 키는 GitHub에 그대로 둡니다.</p>
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new?name=Tablet+Agent+Lab&amp;description=Run+Agent+Lab+on+tablet-dev&amp;target_name=rby011&amp;expires_in=30&amp;actions=write" target="_blank" rel="noopener noreferrer">GitHub에서 제한 토큰 만들기 ↗</a></li>
+      <li>만료는 <b>30일</b>로 설정하고 <b>Only select repositories</b>에서 <b>rby011/tablet-dev</b> 하나만 선택하세요.</li>
+      <li><b>Actions · Read and write</b>와 기본 <b>Metadata · Read-only</b>만 확인한 뒤 발급해 아래에 붙여 넣으세요. 이 권한은 저장소의 다른 워크플로에도 적용됩니다.</li>
+    </ol>
+    <label for="token">GitHub fine-grained token</label>
+    <input type="password" id="token" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="252">
+    <button class="start" id="save" disabled>연결하고 돌아가기</button>
+    <p id="message" role="status" aria-live="polite">연결 상태 확인 중…</p>
+  </section>
+  <p>갱신할 때는 위 절차를 반복하세요. 기존 토큰을 폐기하려면 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">GitHub 설정 ↗</a>에서 삭제하세요.</p>
+</main>
+</body></html>
