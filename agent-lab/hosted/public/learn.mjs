@@ -24,7 +24,9 @@ function chooseAgent(v,round){
   const n=round ? rows.findIndex(r=>r.round===round) : rows.findIndex(r=>roundLabel(r)==="사양 조회");
   chooseRound(Math.max(0,n));
 }
+const playLabel=playing=>icon(playing?"pause":"play",17)+(playing?"일시 정지":"순서 재생");
 function draw(focus=null) {
+  const memoryOpen=el("screen").querySelector(".memory-card details")?.open;
   el("views").innerHTML=Object.entries(views).map(([key,name])=>button("view",key,key===view,icon(key)+name)).join("");
   el("picker").hidden=view==="system"||!records.length;
   el("notice").hidden=view==="system";
@@ -39,9 +41,10 @@ function draw(focus=null) {
     const warning=t.root.attributes["lab.phase"]==="failed"?
       `<p class="stopped">실행이 중단되어 남은 기록까지만 표시합니다. 중단 사유 · ${esc(t.root.attributes["lab.stop_reason"])}</p>`:"";
     const rounds=t.rounds.map((r,n)=>button("round",n,n===idx,`<span>${r.round}차${r.attempt>1?" 재시도":""}</span>${esc(roundLabel(r))}`)).join("");
-    const play=view==="flow"?`<button class="play" data-play="toggle">${icon(playing?"pause":"play",17)}${playing?"일시 정지":"순서 재생"}</button>`:"";
+    const play=view==="flow"?`<button class="play" data-play="toggle">${playLabel(playing)}</button>`:"";
     el("screen").innerHTML=warning+`<section class="round-line" aria-label="모델 호출 선택">${play}<div class="rounds">${rounds}</div></section>`+
       (view==="flow"?flowView(t,idx,step):dataView(t,idx,step));
+    if(view==="flow"&&memoryOpen)el("screen").querySelector(".memory-card details").open=true;
     const wrap=el("screen").querySelector(".rounds"), item=wrap.children[idx];
     wrap.scrollLeft=Math.max(0,item.offsetLeft-(wrap.clientWidth-item.offsetWidth)/2);
   }
@@ -66,6 +69,12 @@ document.addEventListener("visibilitychange",()=>{
   if(document.hidden&&timer!==null){pause();draw()}
 });
 document.addEventListener("click",e=>{
+  // Leave the disclosure in place for the browser's native toggle and focus.
+  if(timer!==null && e.target.closest("summary")){
+    pause();
+    el("screen").querySelector("[data-play]").innerHTML=playLabel(false);
+    return;
+  }
   const b=e.target.closest("button");
   if(!b||b.disabled)return;
   const {view:dest,lane:which,variant,round,step:k,origin,play:toggle,jump,part}=b.dataset;
