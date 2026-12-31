@@ -10,7 +10,7 @@ from time import monotonic
 from .facts import evidence_body
 from .memory import Memory, StopRun, _unique, compact
 from .mock import ServiceUnavailable
-from .tools import ToolError, _validate
+from .tools import REGISTRY, ToolError, _validate
 
 MODEL = "gpt-5.4-mini"
 MAX_COMPLETION_TOKENS = 1024
@@ -46,7 +46,10 @@ _GUIDE = """
 
 진단을 작성하는 기준
 
-출력은 제공된 스키마의 JSON 한 개로 제한한다. 진단 코드와 수정 방향은 모두 증거로
+도구를 사용하는 동안에는 최종 JSON을 작성하지 않는다. 매 도구 결과의 조사 상태(_lab)에서
+remaining_tools가 비어 있지 않으면 그 목록에서 다음 도구 하나를 호출하라. 목록이 비었을 때만
+제공된 스키마의 JSON 한 개를 제출한다. 인용할 때는 각 결과의 _lab.tool_call_id를 그대로 쓴다.
+code 각 행의 첫 숫자는 해당 파일의 원본 행 번호다. 진단 코드와 수정 방향은 모두 증거로
 뒷받침되는 선택지를 사용한다. 자료가 부족하면 그 사실과 추가 증거가 필요함을 나타내는
 선택지를 사용한다. 불확실한 경계 상황이 명세에 정의되어 있지 않다면 임의의 기본값을
 제안하지 말고 open_question에 해당 미해결 정책을 남긴다. 해당하는 질문이 없을 때만
@@ -95,6 +98,23 @@ def _payload(request, issued):
         history.add_result(result)
     if history.request() != request:
         raise ValueError
+    # Provider call IDs can be transport metadata only. Make each validated reference
+    # explicit in the content, without teaching the answer or prescribing tool order.
+    remaining = list(REGISTRY)
+    for index in range(2, len(messages), 2):
+        call = messages[index]["tool_calls"][0]
+        name = call["function"]["name"]
+        if name in remaining:
+            remaining.remove(name)
+        tool = messages[index + 1]
+        result = json.loads(tool["content"])
+        meta = {"tool_call_id": call["id"], "tool": name, "remaining_tools": remaining}
+        if "code" in result:
+            result["code"] = "\n".join(
+                f"{n} | {line}"
+                for n, line in enumerate(result["code"].splitlines(), result["start_line"])
+            )
+        tool["content"] = compact({**result, "_lab": meta})
     messages[0]["content"] += _GUIDE
     wire.update(prompt_cache_key=CACHE_KEY, max_completion_tokens=MAX_COMPLETION_TOKENS)
     return compact(wire).encode("utf-8")
@@ -103,14 +123,17 @@ def _payload(request, issued):
 class OpenAILive:
     """One run per instance. The controller alone decides whether to retry a 503."""
 
-    def __init__(self, key: str, *, authorize: Callable[[], bool]):
+    def __init__(self, key: str, *, authorize: Callable[[], bool], max_requests=10):
         if (
             not isinstance(key, str)
             or not re.fullmatch(r"[!-~]{1,1024}", key)
             or not callable(authorize)
+            or type(max_requests) is not int
+            or not 1 <= max_requests <= 10
         ):
             raise ValueError("invalid_configuration")
         self._key = key
+        self.max_requests = max_requests
         self._authorize = authorize
         self._issued = []
         self.external_requests = 0
@@ -138,7 +161,11 @@ class OpenAILive:
             self.last_error = "invalid_request"
         if not self.last_error:
             try:
-                if not 0 < timeout <= 30 or self.external_requests >= 10 or not self._key:
+                if (
+                    not 0 < timeout <= 30
+                    or self.external_requests >= self.max_requests
+                    or not self._key
+                ):
                     self.last_error = "blocked"
                 else:
                     return self._send(body, timeout)

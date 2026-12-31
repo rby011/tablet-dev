@@ -191,7 +191,7 @@ class Controller:
             )
 
     def _budget(self):
-        if self._models >= 10:
+        if self._models >= min(10, getattr(self._model, "max_requests", 10)):
             raise StopRun("request_limit")
 
     def _drive(self, single):

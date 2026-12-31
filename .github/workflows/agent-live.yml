@@ -10,7 +10,7 @@ jobs:
       github.repository == 'rby011/tablet-dev' &&
       github.actor == 'rby011' &&
       github.run_attempt == '1' &&
-      github.event.before == '569a1f07f44c074204b8af56954d29f04002e094'
+      github.event.before == '5735ef6d0b3b536b93482bbf78663e94daa1eaf4'
     runs-on: ubuntu-22.04
     timeout-minutes: 8
     steps:
@@ -40,7 +40,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           cd agent-lab
-          .venv/bin/python -B -m agent_lab.live_run --approve-one-review-wait-v1 --otlp > "$RUNNER_TEMP/agent-live.json"
+          .venv/bin/python -B -m agent_lab.live_run --approve-one-review-wait-v1 --max-requests 8 --otlp > "$RUNNER_TEMP/agent-live.json"
       - name: Show sanitized observations including OTLP for offline verification
         if: always()
         shell: bash

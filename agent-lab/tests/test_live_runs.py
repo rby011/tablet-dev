@@ -215,3 +215,15 @@ def test_connection_is_not_a_dispatch(wire, interruption):
     )
     assert MARKER not in str(ctl.inspect())
     tel.close()
+
+
+def test_lower_budget_stops_before_second_request(wire):
+    from agent_lab.mock import _call
+
+    wire.return_value.getresponse.return_value.read.return_value = json.dumps(
+        _call(1, "read_spec", name="review_wait_time")
+    ).encode()
+    record = live.measure(MARKER, max_requests=1)
+    assert record["state"]["stop_reason"] == "request_limit"
+    assert record["state"]["external_requests"] == 1
+    assert wire.return_value.request.call_count == 1
