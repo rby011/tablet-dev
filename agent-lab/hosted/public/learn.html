@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10343c">
+  <title>에이전트 실행 지도 · Agent Lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/learn.css">
+  <link rel="stylesheet" href="/learn-system.css">
+  <script type="module" src="/learn.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <rect width="23" height="6" x="1" y="4" rx="3" fill="#087769"/>
+        <rect width="23" height="6" x="5" y="13" rx="3" fill="#22AE8F"/>
+        <rect width="23" height="6" x="9" y="22" rx="3" fill="#E9AB41"/>
+      </svg>Agent Lab
+    </div>
+    <h1>실행 지도</h1>
+    <span class="spacer"></span>
+    <div id="picker" class="row" hidden>
+      <div id="variants" class="switch" role="group" aria-label="에이전트"></div>
+      <select id="records" aria-label="저장된 비교 기록"></select>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div role="status" id="notice"></div>
+  <div id="screen"><p>저장된 관측 기록을 읽고 있습니다.</p></div>
+  <footer>저장 기록만 재생합니다. 추가 과금은 없습니다.　·　review-wait-v1 합성 과제　·　대화 원문과 모델 내부 추론은 저장하지 않습니다.</footer>
+</main>
+</body>
+</html>
