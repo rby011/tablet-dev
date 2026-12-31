@@ -1,8 +1,29 @@
 // The browser supplies neither an API route nor a repository, ref, or workflow name.
+import { validateB } from "./public/comparison.mjs";
+
 const OWNER = "rby011";
 const REPO = OWNER + "/tablet-dev";
 const ACTIONS = "/repos/" + REPO + "/actions";
-const WORKFLOW = ACTIONS + "/workflows/agent-tablet.yml";
+const file = (variant = "A") => {
+  requireValue(variant === "A" || variant === "B", "invalid_input");
+  return variant === "A" ? "agent-tablet.yml" : "agent-autonomous.yml";
+};
+const workflowPath = variant => ACTIONS + "/workflows/" + file(variant);
+const sha = value => typeof value === "string" && /^[a-f0-9]{40}$/.test(value);
+
+// A read-only public preflight can prevent starting a stale comparison. The
+// token grants Actions only. Actual Actions head SHAs remain authoritative.
+export async function currentMain() {
+  try {
+    const response = await fetch("https://api.github.com/repos/" + REPO + "/commits/main", {
+      headers: { Accept: "application/vnd.github.sha", "User-Agent":"tablet-dev-agent-lab" },
+      signal: AbortSignal.timeout(3000), redirect:"manual", cache:"no-store"
+    });
+    if (!response.ok) return null;
+    const value = (await readBody(response, 100)).trim();
+    return sha(value) ? value : null;
+  } catch { return null; }
+}
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const integerId = (id) => Number.isSafeInteger(id) && id > 0;
 
@@ -87,7 +108,7 @@ export async function verify(token) {
     /^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) UTC$/, "$1T$2Z")) : null;
   requireValue(!expiration || Number.isFinite(expires));
   requireValue(expires === null || expires > Date.now(), "expired");
-  const workflow = await json(await api(token, WORKFLOW));
+  const workflow = await json(await api(token, workflowPath("A")));
   requireValue(workflow.state === "active" && workflow.path === ".github/workflows/agent-tablet.yml");
   // Public workflow metadata does not prove write permission. Never send a test dispatch.
   return { login, expires };
@@ -95,9 +116,9 @@ export async function verify(token) {
 
 // The server reserves an id before calling this once. A timeout or unreadable receipt
 // cannot tell us whether a job started. Reconcile by title, never by reposting.
-export async function dispatch(token, id, mode) {
+export async function dispatch(token, id, mode, variant) {
   checkInput(id, mode);
-  const response = await api(token, WORKFLOW + "/dispatches", {
+  const response = await api(token, workflowPath(variant) + "/dispatches", {
     ref: "main",
     inputs: { request_id: id, mode, consent: mode === "live" },
   }).catch(() => null);
@@ -108,20 +129,20 @@ export async function dispatch(token, id, mode) {
   return integerId(receipt?.workflow_run_id) ? receipt.workflow_run_id : null;
 }
 
-function matches(job, id) {
+function matches(job, id, variant) {
   return integerId(job?.id) && job.display_title === "tablet " + id &&
-    job.path === ".github/workflows/agent-tablet.yml" &&
+    job.path === ".github/workflows/" + file(variant) &&
     job.repository?.full_name === REPO && job.event === "workflow_dispatch" &&
     job.actor?.login === OWNER && job.head_branch === "main" && integerId(job.run_attempt);
 }
 
 // A later rerun is deliberately skipped. Never use its conclusion or logs for the original request.
-async function firstAttempt(token, job, id) {
+async function firstAttempt(token, job, id, variant) {
   if (!job || job.run_attempt === 1) return job;
   const result = await api(token, ACTIONS + "/runs/" + job.id + "/attempts/1");
   if (result.status === 404) return null;
   const first = await json(result);
-  requireValue(first.id === job.id && first.run_attempt === 1 && matches(first, id));
+  requireValue(first.id === job.id && first.run_attempt === 1 && matches(first, id, variant));
   return first;
 }
 
@@ -131,15 +152,15 @@ async function findRun(token, run) {
     const result = await api(token, ACTIONS + "/runs/" + run.ghid);
     if (result.status === 404) return null;
     const job = await json(result);
-    requireValue(job.id === run.ghid && matches(job, run.id));
-    return firstAttempt(token, job, run.id);
+    requireValue(job.id === run.ghid && matches(job, run.id, run.variant));
+    return firstAttempt(token, job, run.id, run.variant);
   }
-  const results = await json(await api(token, WORKFLOW +
+  const results = await json(await api(token, workflowPath(run.variant) +
     "/runs?event=workflow_dispatch&branch=main&actor=" + OWNER + "&per_page=30"));
   requireValue(Array.isArray(results.workflow_runs), "unavailable");
-  const hits = results.workflow_runs.filter((job) => matches(job, run.id));
+  const hits = results.workflow_runs.filter((job) => matches(job, run.id, run.variant));
   requireValue(hits.length <= 1);
-  return firstAttempt(token, hits[0] ?? null, run.id);
+  return firstAttempt(token, hits[0] ?? null, run.id, run.variant);
 }
 
 // A one-minute GitHub job log download URL is itself sensitive. Do not persist,
@@ -241,6 +262,10 @@ function extract(text, run) {
       "error,grade,http_status,mode,request_id,snapshot,state");
     requireValue(!/(?:github[_]pat[_]|gh[pousr]_|sk-[a-z0-9_-]{15,}|chatcmpl-|authorization|"(?:content|messages|prompt|api_key|token|__proto__)":)/i
       .test(JSON.stringify(record)));
+    if (run.variant === "B") {
+      requireValue(record.request_id === run.id && record.mode === run.mode && validateB(record));
+      return record;
+    }
     return checkRecord(record, run);
   } catch {
     throw new Error("configuration");
@@ -252,8 +277,11 @@ export async function follow(token, run) {
   const job = await findRun(token, run);
   if (!job) return { status: "unknown", ghid: run.ghid ?? null };
   const ghid = job.id;
+  // Only the paired path requires and retains a verified deployment revision.
+  if (run.variant) requireValue(sha(job.head_sha));
+  const receipt = run.variant ? {ghid, sha: job.head_sha} : {ghid};
   if (job.status !== "completed") {
-    return { ghid, status: job.status === "in_progress" ? "running" : "queued" };
+    return { ...receipt, status: job.status === "in_progress" ? "running" : "queued" };
   }
   const result = await json(await api(token, ACTIONS + "/runs/" + ghid + "/attempts/1/jobs"));
   requireValue(Array.isArray(result.jobs), "unavailable");
@@ -266,13 +294,13 @@ export async function follow(token, run) {
     const record = text && extract(text, run);
     if (record) {
       const ok = job.conclusion === "success" && record.state.phase === "completed";
-      return { ghid, record, status: ok ? "completed" : "failed" };
+      return { ...receipt, record, status: ok ? "completed" : "failed" };
     }
   }
   // The status can beat the finalized log. Wait briefly even for a failed agent
   // so any billable attempts in a terminal failure can still be shown.
   const updated = Date.parse(job.updated_at);
-  if (Date.now() - updated < 90000) return { ghid, status: "running" };
+  if (Date.now() - updated < 90000) return { ...receipt, status: "running" };
   // A temporary 404/202 or missing job listing must not erase a billable success.
-  return { ghid, status: job.conclusion === "success" ? "unknown" : "failed" };
+  return { ...receipt, status: job.conclusion === "success" ? "unknown" : "failed" };
 }

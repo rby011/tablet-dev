@@ -7,7 +7,19 @@ import style from "./public/style.css?raw";
 import connect from "./public/connect.html?raw";
 import setup from "./public/connect.js?raw";
 
+import compare from "./public/compare.html?raw";
+import pairUI from "./public/pair-ui.mjs?raw";
+import pairView from "./public/pair-view.mjs?raw";
+import compareCSS from "./public/pair.css?raw";
+import metrics from "./public/comparison.mjs?raw";
+import guided from "./samples/guided.json" with { type:"json" };
+import autonomous from "./samples/autonomous.json" with { type:"json" };
+
 const pages = new Map([
+  ["/compare",["text/html",compare]],["/pair.css",["text/css",compareCSS]],
+  ["/pair-ui.mjs",["text/javascript",pairUI]],["/pair-view.mjs",["text/javascript",pairView]],
+  ["/comparison.mjs",["text/javascript",metrics]],
+  ["/compare-example.json",["application/json",JSON.stringify([guided,autonomous])]],
   ["/",["text/html",home]],["/style.css",["text/css",style]],
   ["/correlate.js",["text/javascript",correlation]],["/flow.js",["text/javascript",flow]],
   ["/app.js",["text/javascript",app]],["/connect",["text/html",connect]],

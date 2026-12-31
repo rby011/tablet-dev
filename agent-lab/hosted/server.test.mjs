@@ -15,6 +15,17 @@ async function setup(t) {
   t.after(() => db.close());
   db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
   const DB = {
+    async batch(statements) {
+      db.exec("BEGIN");
+      try {
+        const results = statements.map(s => s.run());
+        db.exec("COMMIT");
+        return results;
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+    },
     prepare(sql) {
       const statement = db.prepare(sql);
       return {
@@ -22,7 +33,7 @@ async function setup(t) {
           return {
             async first() { return statement.get(...args) ?? null; },
             async all() { return { results: statement.all(...args) }; },
-            async run() { return { meta: statement.run(...args) }; },
+            run() { return { meta: statement.run(...args) }; },
           };
         },
       };
@@ -221,4 +232,186 @@ test("independent live and mock quotas reset at midnight KST, not UTC", async t 
   assert.equal((await call("session", undefined, { now: midnight })).remaining, 5);
   await call("runs", analysis(), { now: midnight, status: 202 });
   assert.equal((await call("session", undefined, { now: midnight })).remaining, 4);
+});
+
+const sha = "1".repeat(40);
+function step(pair) {
+  return { ...analysis(pair.mode), id:pair[pair.order[1].toLowerCase()].run.id };
+}
+
+async function comparison(t) {
+  const suite = await setup(t);
+  const {client,connect} = suite;
+  await connect();
+  client.currentMain=t.mock.fn(async()=>sha);
+  let ghid=100;
+  client.dispatch.mock.mockImplementation(async()=>++ghid);
+  client.follow.mock.mockImplementation(async(_key,run)=>{
+    const file=run.variant==="B" ? "autonomous" : "guided";
+    const data=JSON.parse(readFileSync(new URL("./samples/"+file+".json",import.meta.url)));
+    const record=run.mode==="mock" ? {...data,request_id:run.id} : undefined;
+    return {status:"completed",ghid:run.ghid,record,sha};
+  });
+  return suite;
+}
+
+test("per-user pairs alternate AB/BA independently by mode and keep single views isolated", async t => {
+  const {call,client}=await comparison(t);
+  for (const [mode,order] of [["mock","AB"],["mock","BA"],["live","AB"]]) {
+    const input=analysis(mode);
+    const path="pairs/"+input.id;
+    const {pair}=await call("pairs",input,{status:202});
+    assert.equal(pair.order,order);
+    const first=pair[order[0].toLowerCase()].run;
+    assert.equal(first.status,"queued");
+    const second=step(pair);
+    assert.deepEqual(client.dispatch.mock.calls.at(-1).arguments,[token,first.id,mode,order[0]]);
+    assert.notEqual(first.id,second.id);
+    assert.equal(pair.sameRevision,null);
+    await call("runs/"+first.id,undefined,{status:404});
+    await call("runs",second,{status:409});
+    await call(path+"/next",second,{status:409});
+    const ready=(await call(path)).pair;
+    await call("runs",second,{status:409});
+    assert.equal(ready[order[1].toLowerCase()].run.status,"waiting");
+    assert.equal(ready[order[0].toLowerCase()].sha,sha);
+    await call(path+"/next",second,{status:202});
+    assert.deepEqual(client.dispatch.mock.calls.at(-1).arguments,[token,second.id,mode,order[1]]);
+    const done=(await call(path)).pair;
+    assert.equal(done.sameRevision,true);
+    for (const slot of [done.a,done.b]) {
+      assert.equal(slot.run.status,"completed");
+      if(mode==="mock"){
+        assert.equal(slot.record.request_id,slot.run.id);
+        assert.equal(slot.evaluation.logs.length,1);
+        assert.notEqual(slot.evaluation.logs[0].trace_id,slot.record.snapshot.spans[0].trace_id);
+      }
+    }
+    assert.deepEqual((await call(path+"/next",second)).pair,done);
+    assert.deepEqual((await call("pairs",input)).pair,done);
+    assert.deepEqual((await call(path)).pair,done);
+    assert.deepEqual((await call("pairs?detail=1")).pairs[0],done);
+    const latest=(await call("pairs")).pairs[0];
+    assert.deepEqual(latest.a,done.a.run);
+    assert.deepEqual(latest.b,done.b.run);
+    assert.equal((await call("session")).runs.length,2);
+  }
+  assert.equal(client.dispatch.mock.callCount(),6);
+  assert.equal(client.follow.mock.callCount(),6);
+  assert.equal((await call("session")).remaining,3);
+});
+
+test("a paired Live admission needs two slots, continuing still checks day budget and consent", async t => {
+  const {call,client}=await comparison(t);
+  const single=async()=>{
+    const one=analysis();
+    await call("runs",one,{status:202});
+    await call("runs/"+one.id);
+  };
+  for(let i=0;i<3;i++)await single();
+  const {pair}=await call("pairs",analysis(),{status:202});
+  const path="pairs/"+pair.id;
+  const second=step(pair);
+  await call(path);
+  assert.equal((await call("session")).remaining,1);
+  assert.equal((await call("pairs",analysis(),{status:429})).error,"daily_limit");
+  assert.equal((await call("pairs")).pairs.length,1);
+  await single();
+  assert.equal((await call(path+"/next",second,{status:429})).error,"daily_limit");
+  assert.equal(client.dispatch.mock.callCount(),5);
+  await call(path+"/next",second,{now:midnight,status:202});
+  assert.equal((await call("session",undefined,{now:midnight})).remaining,4);
+});
+
+test("no new paid run from a wrong owner, stale commit or invalid slot consent", async t=>{
+  const {call,client}=await comparison(t);
+  const {pair}=await call("pairs",analysis(),{status:202});
+  const path="pairs/"+pair.id;
+  await call(path);
+  const second=step(pair);
+  const foreign=await call("session",undefined,{user:"other"});
+  const other={user:"other",headers:{"x-csrf-token":foreign.csrf}};
+  assert.deepEqual((await call("pairs?detail=1",undefined,other)).pairs,[]);
+  await call(path,undefined,{...other,status:404});
+  await call(path+"/next",second,{...other,status:404});
+  await call(path+"/next",second,{headers:{origin:"https://bad.example"},status:403});
+  for (const invalid of [{consent:false},{id:pair.a.run.id},{mode:"mock",consent:false},
+      {workflow:"arbitrary"},{id:pair.id},{consent:1}])
+    await call(path+"/next",{...second,...invalid},{status:400});
+  client.currentMain.mock.mockImplementationOnce(async()=>"2".repeat(40));
+  assert.equal((await call(path+"/next",second,{status:409})).error,"revision_changed");
+  assert.equal(client.dispatch.mock.callCount(),1);
+  client.currentMain.mock.mockImplementationOnce(async()=>null);
+  await call(path+"/next",second,{status:202});
+  client.follow.mock.mockImplementationOnce(async()=>({status:"completed",ghid:102,sha:"b".repeat(40)}));
+  assert.equal((await call(path)).pair.sameRevision,false);
+});
+
+test("paired dispatch is idempotent in both slots and ambiguous receipts are poll-only", async t=>{
+  const {call,client}=await comparison(t);
+  const input=analysis();
+  const path="pairs/"+input.id;
+  for(const route of ["pairs",path+"/next"]){
+    const request=route==="pairs" ? input : step((await call(path)).pair);
+    const gate=Promise.withResolvers(),dispatched=Promise.withResolvers();
+    client.dispatch.mock.mockImplementationOnce(async()=>{dispatched.resolve();return gate.promise});
+    const pending=call(route,request,{status:202});
+    await dispatched.promise;
+    const repeat=await call(route,request);
+    const variant=route==="pairs" ? "a" : "b";
+    assert.equal(repeat.pair[variant].run.status,"starting");
+    await call("pairs",analysis("mock"),{status:409});
+    await call("runs",analysis(),{status:409});
+    gate.resolve(null);
+    assert.equal((await pending).pair[variant].run.status,"unknown");
+    assert.equal((await call(route,request)).pair[variant].run.status,"unknown");
+    client.follow.mock.mockImplementationOnce(async()=>({status:"completed",ghid:211,sha}));
+    assert.equal((await call(path)).pair[variant].run.status,"completed");
+  }
+  assert.equal(client.dispatch.mock.callCount(),2);
+  assert.equal((await call("pairs")).pairs.length,1);
+});
+
+test("failure before first analysis remains assigned without claiming a matched deployment", async t=>{
+  const {call,client}=await comparison(t);
+  const input=analysis("mock");
+  client.dispatch.mock.mockImplementationOnce(async()=>{throw new Error("configuration")});
+  await call("pairs",input,{status:422});
+  const path="pairs/"+input.id;
+  const {pair}=await call(path);
+  assert.equal(pair.a.run.status,"failed");
+  assert.equal(pair.b.run.status,"waiting");
+  await call(path+"/next",step(pair),{status:202});
+  assert.equal((await call(path)).pair.sameRevision,null);
+  assert.equal(client.dispatch.mock.callCount(),2);
+});
+
+test("pair reservation and first run insert commit atomically or not at all", async t=>{
+  const {call,db,client}=await comparison(t);
+  db.exec("CREATE TRIGGER reject_run BEFORE INSERT ON runs BEGIN SELECT RAISE(ABORT,'rollback'); END");
+  const input=analysis("mock");
+  await call("pairs",input,{status:503});
+  assert.equal(client.dispatch.mock.callCount(),0);
+  assert.deepEqual((await call("pairs")).pairs,[]);
+  assert.equal(db.prepare("select count(*) as n from runs").get().n,0);
+  db.exec("DROP TRIGGER reject_run");
+  const {pair}=await call("pairs",input,{status:202});
+  assert.equal(pair.order,"AB");
+  assert.equal(pair.ordinal,1);
+});
+
+test("slow early poll cannot replace saved telemetry or a persisted comparison trace", async t=>{
+  const {call,client}=await comparison(t);
+  const {pair}=await call("pairs",analysis("mock"),{status:202});
+  const path="pairs/"+pair.id;
+  const gate=Promise.withResolvers(),polling=Promise.withResolvers();
+  client.follow.mock.mockImplementationOnce(async()=>{polling.resolve();return gate.promise});
+  const pending=call(path);
+  await polling.promise;
+  const saved=await call(path);
+  assert.equal(saved.pair.a.run.status,"completed");
+  assert.ok(saved.pair.a.evaluation);
+  gate.resolve({status:"running",ghid:pair.a.run.ghid,sha});
+  assert.deepEqual(await pending,saved);
+  assert.deepEqual(await call(path),saved);
 });

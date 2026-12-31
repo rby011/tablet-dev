@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { dispatch, follow, verify } from "./github.mjs";
+import { dispatch, follow, verify, currentMain } from "./github.mjs";
 
 const credential = "unit-test-only";
 const id = "5dd72728-55bb-404d-adbe-713effc27653";
@@ -174,4 +174,38 @@ test("after a manual rerun recover only attempt one with or without a dispatch r
   await assert.rejects(follow(credential,run),/configuration/);
   await assert.rejects(follow(credential,run),/configuration/);
   assert.ok(calls.every(c=>c.method==="GET"));
+});
+
+test("B uses its exact workflow and accepts only matching autonomous records", async t=>{
+  const sha="f".repeat(40);
+  const b={...job,path:".github/workflows/agent-autonomous.yml",head_sha:sha};
+  const source=sample("autonomous");
+  const target={...run,mode:"mock",variant:"B"};
+  const wrong=[{...source,request_id:crypto.randomUUID()},sample("guided"),
+    {...source,state:{...source.state,report:{...source.state.report,unsafe:"not a report"}}}];
+  const calls=server(t,{workflow_run_id:21},job,b,{...b,head_sha:null},
+    ...wrong.flatMap(r=>[b,jobs,new Response(frames(r))]),
+    {workflow_runs:[job,b]},jobs,new Response(frames(source)));
+  assert.equal(await dispatch(credential,id,"mock","B"),21);
+  assert.equal(calls[0].url,base+"/workflows/agent-autonomous.yml/dispatches");
+  await assert.rejects(dispatch(credential,id,"mock","../other"),/invalid_input/);
+  await assert.rejects(follow(credential,target),/configuration/);
+  await assert.rejects(follow(credential,run),/configuration/);
+  await assert.rejects(follow(credential,target),/configuration/);
+  for(const _ of wrong)await assert.rejects(follow(credential,target),/configuration/);
+  const result=await follow(credential,{...target,ghid:null});
+  assert.deepEqual(result,{status:"completed",ghid:21,sha,record:source});
+  assert.ok(calls.at(-3).url.startsWith(base+"/workflows/agent-autonomous.yml/runs?"));
+});
+
+test("public SHA preflight never sends credentials and cannot substitute a job receipt", async t=>{
+  const sha="1".repeat(40);
+  const calls=server(t,new Response(sha),status(403),new Response("bad"),new Error("offline"));
+  assert.equal(await currentMain(),sha);
+  for(let i=0;i<3;i++)assert.equal(await currentMain(),null);
+  for(const c of calls){
+    assert.equal(c.headers.Authorization,undefined);
+    assert.equal(c.url,"https://api.github.com/repos/rby011/tablet-dev/commits/main");
+    assert.equal(c.redirect,"manual");
+  }
 });

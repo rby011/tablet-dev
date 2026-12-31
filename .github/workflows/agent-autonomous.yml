@@ -1,0 +1,59 @@
+name: Agent Lab autonomous
+run-name: tablet ${{ inputs.request_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: "Public correlation ID (lowercase UUID v4). Do not enter secrets."
+        required: true
+        type: string
+      mode:
+        description: "Run the review-wait-v1 fixture. Sanitized telemetry is public."
+        type: choice
+        options: [mock, live]
+        default: mock
+        required: true
+      consent:
+        description: "Approve one paid gpt-5.4-mini analysis, up to 10 requests"
+        type: boolean
+        default: false
+        required: true
+permissions: {}
+jobs:
+  analyze:
+    if: >-
+      github.repository == 'rby011/tablet-dev' &&
+      github.actor == 'rby011' &&
+      github.run_attempt == '1' &&
+      github.ref == 'refs/heads/main' &&
+      (inputs.mode == 'mock' || (inputs.mode == 'live' && inputs.consent))
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - name: Prepare the exact public revision and isolated test runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --depth=1 https://github.com/rby011/tablet-dev.git "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if ! test -x /usr/bin/bwrap; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          cd agent-lab
+          runtimes=("$RUNNER_TOOL_CACHE"/Python/3.12.*/x64/bin/python3)
+          python="${runtimes[0]}"
+          "$python" -V
+          "$python" -m venv .venv
+          .venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt
+      - name: Check dispatch and run Mock without credentials
+        working-directory: agent-lab
+        run: .venv/bin/python -B -m agent_lab.autonomous_job preflight
+      - name: Run one approved Live analysis
+        if: inputs.mode == 'live' && inputs.consent
+        working-directory: agent-lab
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: .venv/bin/python -B -m agent_lab.autonomous_job live
