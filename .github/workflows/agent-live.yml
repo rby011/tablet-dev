@@ -1,0 +1,64 @@
+name: Agent Live measurement
+on:
+  workflow_dispatch:
+    inputs:
+      consent:
+        description: "One paid gpt-5.4-mini review-wait-v1 run, up to 10 calls, sanitized telemetry public"
+        required: true
+        type: boolean
+        default: false
+permissions: {}
+jobs:
+  measure:
+    if: >-
+      github.repository == 'rby011/tablet-dev' &&
+      github.actor == 'rby011' &&
+      github.run_attempt == '1' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.consent
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - name: Prepare the exact public revision and isolated test runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --depth=1 https://github.com/rby011/tablet-dev.git "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if ! test -x /usr/bin/bwrap; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          cd agent-lab
+          runtimes=("$RUNNER_TOOL_CACHE"/Python/3.12.*/x64/bin/python3)
+          python="${runtimes[0]}"
+          "$python" -V
+          "$python" -m venv .venv
+          .venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt -r experiments/mongodb-exporter/requirements.txt
+          .venv/bin/python -B -m agent_lab mock --otel > "$RUNNER_TEMP/agent-preflight.json"
+          .venv/bin/python -B -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/agent-preflight.json")); assert r["counts"]["correct"]==1; print("PREFLIGHT_OK")'
+      - name: Run one approved synthetic analysis
+        shell: bash
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          cd agent-lab
+          .venv/bin/python -B -m agent_lab.live_run --approve-one-review-wait-v1 --otlp > "$RUNNER_TEMP/agent-live.json"
+      - name: Show sanitized observations including OTLP for offline verification
+        if: always()
+        shell: bash
+        run: |
+          cd agent-lab
+          .venv/bin/python -B - "$RUNNER_TEMP/agent-live.json" <<'PY'
+          import json, pathlib, sys
+          raw = pathlib.Path(sys.argv[1]).read_text().strip()
+          report = json.loads(raw)
+          print("LIVE_STATUS", report["http_status"], report["error"], report["state"], report["grade"])
+          for span in report["snapshot"]["spans"]:
+              if span["kind"] == "CLIENT":
+                  print("LIVE_CALL", span["attributes"], (span["end_ns"]-span["start_ns"])//1000000)
+          for i in range(0, len(raw), 2500):
+              print("LIVE_PROBE", i, raw[i:i+2500])
+          PY

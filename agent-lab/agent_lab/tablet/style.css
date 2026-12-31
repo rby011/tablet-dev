@@ -98,6 +98,7 @@ header {
   color: #395463;
 }
 .offline .source,
+[data-mode="live"] .out,
 .warn {
   color: var(--gold);
   background: var(--cream);
@@ -233,6 +234,52 @@ figcaption code {
   justify-content: space-between;
   margin-top: 18px;
 }
+#live-info {
+  padding: 20px;
+  margin-top: 12px;
+  border-color: #e5c396;
+}
+#live-info h2 {
+  color: var(--gold);
+}
+#live-info label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  padding: 12px;
+  margin-top: 14px;
+  border-radius: 10px;
+  background: var(--cream);
+  cursor: pointer;
+}
+#live-consent {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--green);
+}
+#usage {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+#usage th,
+#usage td {
+  padding: 8px 3px;
+  border-bottom: 1px solid var(--edge);
+}
+#usage th:first-child {
+  text-align: left;
+}
+#usage tr[aria-current="true"] {
+  background: var(--mint);
+  color: var(--green);
+}
+
 select,
 button {
   font: inherit;

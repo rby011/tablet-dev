@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from opentelemetry.context import Context
 from opentelemetry.logs import SeverityNumber
-from opentelemetry.trace import StatusCode, format_span_id, set_span_in_context
+from opentelemetry.trace import SpanKind, StatusCode, format_span_id, set_span_in_context
 
 from .facts import FIXTURE, REVISION, evidence_body
 from .signals import VERSION, Signals
@@ -36,10 +36,35 @@ def _error(span, code):
     span.set_attribute("error.type", code)
 
 
+def _usage(span, result):
+    """Allow only provider-reported usage. Never infer missing cache hits from prefix length."""
+    model = result.get("model")
+    if isinstance(model, str) and re.fullmatch(
+        r"gpt-5[.]4-mini(?:-[0-9]{4}-[0-9]{2}-[0-9]{2})?", model
+    ):
+        span.set_attribute("gen_ai.response.model", model)
+    usage = result.get("usage")
+    if not isinstance(usage, dict):
+        return
+    for field, name in (("prompt_tokens", "input_tokens"), ("completion_tokens", "output_tokens")):
+        value = usage.get(field)
+        if type(value) is int and 0 <= value < 2**31:
+            span.set_attribute("gen_ai.usage." + name, value)
+    details = usage.get("prompt_tokens_details")
+    total = span.attributes.get("gen_ai.usage.input_tokens")
+    if total is not None and isinstance(details, dict):
+        cached = details.get("cached_tokens")
+        if type(cached) is int and 0 <= cached <= total:
+            span.set_attribute("gen_ai.usage.cache_read.input_tokens", cached)
+
+
 class Telemetry(Signals):
     """Explicit parent contexts survive user pauses and do not inherit ambient traces."""
 
-    def __init__(self, *, evaluation=True):
+    def __init__(self, *, evaluation=True, mode="mock"):
+        if mode not in ("mock", "live"):
+            raise ValueError("invalid mode")
+        self.mode = mode
         super().__init__()
         self._tracer = self.traces.get_tracer(DESIGN, VERSION)
         self._logger = self.logs.get_logger(DESIGN, VERSION)
@@ -67,7 +92,7 @@ class Telemetry(Signals):
                 **self._source,
                 "gen_ai.operation.name": "invoke_agent",
                 "gen_ai.agent.name": AGENT,
-                "lab.mode": "mock",
+                "lab.mode": self.mode,
                 "lab.synthetic": True,
                 "lab.pace": pace,
                 "lab.evaluation.enabled": self._enabled,
@@ -79,6 +104,7 @@ class Telemetry(Signals):
         name = wire["model"]
         span = self._tracer.start_span(
             f"chat {name}",
+            kind=SpanKind.CLIENT if self.mode == "live" else SpanKind.INTERNAL,
             context=set_span_in_context(self._root, Context()),
             attributes={
                 "gen_ai.operation.name": "chat",
@@ -104,7 +130,7 @@ class Telemetry(Signals):
             "lab.attempt": attempt,
         }
         # Only the lab's numeric mock identifiers can cross the collection boundary.
-        if re.fullmatch(r"call_[0-9]{3}", call_id):
+        if self.mode == "mock" and re.fullmatch(r"call_[0-9]{3}", call_id):
             attrs["gen_ai.tool.call.id"] = call_id
         return self._tracer.start_span(
             f"execute_tool {name}",
@@ -117,6 +143,8 @@ class Telemetry(Signals):
             return
         try:
             name = span.attributes.get("gen_ai.tool.name")
+            if not name and self.mode == "live" and isinstance(result, dict):
+                _usage(span, result)
             if error:
                 _error(span, error)
                 if name:
