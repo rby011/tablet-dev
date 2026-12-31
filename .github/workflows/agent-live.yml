@@ -10,8 +10,8 @@ jobs:
       github.repository == 'rby011/tablet-dev' &&
       github.actor == 'rby011' &&
       github.run_attempt == '1' &&
-      github.event.before == 'f8c6a041a4d7b524611bed8a1e03829dd3acd42f'
-    runs-on: ubuntu-24.04
+      github.event.before == 'f9859b50f56961f0fbfcbf44ab0029bed4f8218f'
+    runs-on: ubuntu-22.04
     timeout-minutes: 8
     steps:
       - name: Prepare the exact public revision and isolated test runtime
@@ -27,8 +27,9 @@ jobs:
             sudo apt-get install -y --no-install-recommends bubblewrap
           fi
           cd agent-lab
-          python3 -V
-          python3 -m venv .venv
+          python="$RUNNER_TOOL_CACHE/Python/3.12/x64/bin/python"
+          "$python" -V
+          "$python" -m venv .venv
           .venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt -r experiments/mongodb-exporter/requirements.txt
           .venv/bin/python -B -c 'from agent_lab import _sandbox,tools; f=tools._snapshot();print(_sandbox.run_assertion(f["test_review.py.in"],f["review.py"]))' || { .venv/bin/python -B - <<'PY'
           from agent_lab import _sandbox, tools
