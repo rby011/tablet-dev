@@ -10,7 +10,7 @@ jobs:
       github.repository == 'rby011/tablet-dev' &&
       github.actor == 'rby011' &&
       github.run_attempt == '1' &&
-      github.event.before == '5126aa29ccadb6e899a641d41b29aa7499a3090e'
+      github.event.before == 'f8c6a041a4d7b524611bed8a1e03829dd3acd42f'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -29,6 +29,14 @@ jobs:
           cd agent-lab
           python3 -V
           python3 -m venv .venv
-          .venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt
+          .venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt -r experiments/mongodb-exporter/requirements.txt
+          .venv/bin/python -B -c 'from agent_lab import _sandbox,tools; f=tools._snapshot();print(_sandbox.run_assertion(f["test_review.py.in"],f["review.py"]))' || { .venv/bin/python -B - <<'PY'
+          from agent_lab import _sandbox, tools
+          import subprocess
+          f=tools._snapshot()
+          try: _sandbox.run_assertion(f["test_review.py.in"],f["review.py"])
+          except subprocess.CalledProcessError as e: print(e.stderr[:600])
+          PY
+          exit 1; }
           .venv/bin/python -B -m agent_lab mock --otel > "$RUNNER_TEMP/agent-preflight.json"
           .venv/bin/python -B -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/agent-preflight.json")); assert r["counts"]["correct"]==1; print("PREFLIGHT_OK")'
