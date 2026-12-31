@@ -19,11 +19,17 @@ jobs:
         run: docker build -t tablet-dev -f .devcontainer/Dockerfile .
       - name: Boot twice and verify real A and B storage before completion
         run: |
-          docker run -d --name lab --init --user vscode -v "$PWD:/workspaces/tablet-dev:ro" \
+          docker run -d --name lab --init --network host --user vscode -v "$PWD:/workspaces/tablet-dev:ro" \
             -w /workspaces/tablet-dev tablet-dev sleep infinity
           docker exec lab bash .devcontainer/start.sh
           docker exec lab bash .devcontainer/start.sh
           docker exec lab /opt/tablet-dev/bin/python -B .devcontainer/smoke.py
+      - name: Verify the private UI at three touch viewport widths
+        run: |
+          python3 -m venv /tmp/tablet-browser
+          /tmp/tablet-browser/bin/python -m pip install --only-binary=:all: playwright==1.56.0
+          command -v google-chrome
+          /tmp/tablet-browser/bin/python .devcontainer/tablet_check.py
       - name: Diagnostic logs of the isolated Mock container
         if: failure()
         run: docker exec lab sh -c 'tail -n 15 ~/.local/share/tablet-dev/*.log' || true

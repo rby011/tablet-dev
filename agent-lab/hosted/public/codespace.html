@@ -16,6 +16,10 @@
     <rect x="9" y="22" width="22" height="6" rx="3" fill="#ffc567"/>
   </svg>실행 지도</h1>
   <select id="history" aria-label="저장된 실행 선택"><option value="">현재 실행</option></select>
+  <select id="mode" aria-label="다음 실행의 모델" aria-describedby="mode-note" disabled autocomplete="off">
+    <option value="mock" selected>Mock · 무료</option>
+    <option id="live" value="live" disabled>OpenAI Live · 유료</option>
+  </select>
   <div class="actions">
     <button data-agent="A" disabled>A 안내형 실행</button>
     <button data-agent="B" disabled>B 자율형 실행</button>
@@ -25,8 +29,9 @@
   <div class="bar status">
     <b role="status" id="phase">연결 중</b>
     <span id="source"></span>
-    <small>Mock 모델 · API 비용 없음 · 학습용 속도</small>
+    <small id="model"></small>
   </div>
+  <p id="mode-note"></p>
   <p role="alert" id="notice"></p>
   <section class="controls" id="controls" hidden aria-label="동작 탐색">
     <div class="actions">

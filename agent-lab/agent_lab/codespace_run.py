@@ -1,7 +1,9 @@
-"""One real, paced Mock run. UI observation never substitutes for a MongoDB receipt."""
+"""One paced Mock or explicitly approved OpenAI run. UI observation never substitutes for a MongoDB receipt."""
 
 import json
+import secrets
 import subprocess
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from copy import deepcopy
@@ -15,6 +17,7 @@ from . import autonomous, tools
 from .autonomous_telemetry import AutonomousTelemetry
 from .autonomous_tools import Workspace
 from .controller import Controller
+from .openai_live import OpenAILive
 from .signals import _log, _span
 from .tablet_runs import _public
 from .telemetry import Telemetry
@@ -37,10 +40,18 @@ def requires_fixture():
     raise RuntimeError("sandbox probe failed")
 
 
+RECEIPT = Path("/opt/tablet-dev/test-receipt.json")
+
+
 def _recorded_test():
     # Both adapters still verify every fixture digest on construction.
+    receipt = json.loads(RECEIPT.read_bytes())
+    if receipt != {"digests": tools.DIGESTS, "comparison": [3, 30, 24]}:
+        raise tools.ToolError("unverified_test")
+    actual, expected, line = receipt["comparison"]
     return {"execution_status": "success", "test_status": "failed",
-            "expected_minutes": 30, "actual_minutes": 3, "file": "test_review.py", "line": 24}
+            "expected_minutes": expected, "actual_minutes": actual, "file": "test_review.py",
+            "line": line}
 
 
 class _GuidedFixture(tools.ToolManager):
@@ -73,30 +84,47 @@ class _Step:
     logs: tuple
 
 
+class DailyLimit(Exception):
+    pass
+
+
 class Lab:
     """Publish one immutable-at-read view, including in-flight spans. One run at a time."""
 
-    def __init__(self, store, fixture, delay=0.85):
+    def __init__(self, store, fixture, delay=0.85, *, key=None):
+        self._key = key
+        self._nonce = secrets.token_hex(16) if key else None
         self.store = store
         self.delay = delay
         self.fixture = fixture
         self.lock = Lock()
         self.state = dict(revision=0, phase="idle", storage="idle", agent=None,
                           run_id=None, trace_id=None, root_id=None, steps=[], error=None,
-                          fixture=fixture)
+                          fixture=fixture, mode="mock")
 
     def snapshot(self):
         with self.lock:
             return deepcopy(self.state)
 
-    def start(self, agent):
-        if agent not in ("A", "B"):
+    def view(self):
+        with self.lock:
+            return dict(deepcopy(self.state), live_available=bool(self._key), nonce=self._nonce)
+
+    def start(self, agent, *, mode="mock", nonce=None, consent=False):
+        if agent not in ("A", "B") or mode not in ("mock", "live"):
             raise ValueError
         with self.lock:
             if self.state["phase"] == "running":
                 return None
-            tel = Telemetry() if agent == "A" else AutonomousTelemetry("mock")
-            self.state.update(phase="running", agent=agent, storage="pending", run_id=tel.run_id,
+            if mode == "live":
+                if (not self._key or consent is not True or not isinstance(nonce, str)
+                        or nonce != self._nonce):
+                    raise PermissionError
+                self._nonce = secrets.token_hex(16)
+                if not self.store.reserve_live():
+                    raise DailyLimit
+            tel = Telemetry(mode=mode) if agent == "A" else AutonomousTelemetry(mode)
+            self.state.update(phase="running", agent=agent, mode=mode, storage="pending", run_id=tel.run_id,
                               revision=self.state["revision"] + 1, trace_id=None,
                               root_id=None, steps=[], error=None)
             try:
@@ -128,20 +156,40 @@ class Lab:
                         item["status"] = status
             self.state["revision"] += 1
 
+    def _execute(self, agent, observer):
+        # Gate credentials on a fresh preflight. A denied namespace never
+        # causes host execution, even for an approved Live request.
+        live = observer.mode == "live"
+        client = None
+        try:
+            if agent == "A":
+                manager = _GuidedFixture() if self.fixture else tools.ToolManager()
+                if live:
+                    proof = manager.execute_once("run_test", dict([tools.REGISTRY["run_test"]]))
+                    if (proof["actual_minutes"], proof["expected_minutes"]) != (3, 30):
+                        raise ValueError("preflight")
+                    client = OpenAILive(self._key, authorize=lambda: ctl.permits_dispatch())
+                ctl = Controller(model=client, telemetry=observer, tools=manager)
+                ctl.command("one", "continue", 0)
+                result = ctl.status()
+                observer.evaluate()
+                return result
+            workspace = _SearchFixture() if self.fixture else Workspace()
+            if live:
+                workspace.test(5)
+                client = autonomous._Provider(self._key, authorize=lambda: run.remaining() > 0)
+            run = autonomous._Run(workspace, observer, client)
+            return run.run()["state"]
+        finally:
+            if client:
+                client.close()
+
     def _run(self, tel, agent):
         phase, error = "failed", "agent_failed"
         try:
             with closing(tel), ThreadPoolExecutor(max_workers=1) as pool:
                 observer = _Watch(tel, self, pool)
-                if agent == "A":
-                    ctl = Controller(telemetry=observer,
-                                     tools=_GuidedFixture() if self.fixture else tools.ToolManager())
-                    ctl.command("one", "continue", 0)
-                    result = ctl.status()
-                    observer.evaluate()
-                else:
-                    workspace = _SearchFixture() if self.fixture else Workspace()
-                    result = autonomous._Run(workspace, observer, None).run()["state"]
+                result = self._execute(agent, observer)
                 phase = result["phase"]
                 error = None if phase == "completed" else result["stop_reason"]
         except Exception:
@@ -165,9 +213,9 @@ class Lab:
 class _Watch:
     """Observe the existing controllers. Avoid network I/O under the controller lock."""
 
-    mode = "mock"
-
     def __init__(self, tel, lab, pool):
+        self.mode = tel.mode
+        self.delay = lab.delay if tel.mode == "mock" else 0
         self.tel, self.lab, self.pool = tel, lab, pool
         self.messages, self.evidence = 2, []
         self.round = 0
@@ -200,13 +248,13 @@ class _Watch:
 
     def model(self, number, attempt, request, included):
         if self.round:
-            sleep(self.lab.delay)  # Let learners inspect the preceding tool result.
+            sleep(self.delay)  # Let learners inspect the preceding tool result.
         self.round = number
         span = self.tel.model(number, attempt, request, included)
         self.messages = span.attributes["lab.message_count"]
         self.evidence = [v["evidence_id"] for v in included.values()]
         self.active = self._new("model", span.attributes["gen_ai.request.model"], attempt, _ids(span))
-        sleep(self.lab.delay)  # Intentional Mock response latency, included in its span.
+        sleep(self.delay)  # Intentional Mock response latency, included in its span.
         return span
 
     def decision(self, number, attempt, action):
@@ -216,11 +264,11 @@ class _Watch:
                   event=dict(name=event.name, time_ns=event.timestamp, attributes=dict(event.attributes)))
 
     def tool(self, number, attempt, name, call_id):
-        sleep(self.lab.delay)  # Between spans, outside both the tool and its I/O timeout.
+        sleep(self.delay)  # Between spans, outside both the tool and its I/O timeout.
         span = self.tel.tool(number, attempt, name, call_id)
         if name in ("run_test", "run_tests"):
             span.set_attribute("lab.test.source",
-                               "pinned_fixture" if self.lab.fixture else "isolated_pytest")
+                               "build_pytest" if self.lab.fixture else "isolated_pytest")
         self.active = self._new("tool", name, attempt, _ids(span))
         return span
 

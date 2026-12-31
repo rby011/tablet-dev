@@ -7,9 +7,24 @@ const store={idle:"저장 대기",pending:"저장 확인 중",verified:"저장 �
 const history=el("history"), detail=el("detail");
 const buttons=document.querySelectorAll("[data-agent]");
 let current, index=0, part=0, following=true, replay=null, poll=null;
-let revision=0, query=0, saved=false, submitting=false;
+let revision=0, query=0, saved=false, submitting=false, refusal="";
 const last=()=>current.steps.length-1;
-const controls=disabled=>buttons.forEach(b=>{b.disabled=disabled});
+const mode=el("mode");
+mode.value="mock";
+const modelName=m=>m==="live"?"OpenAI Live":"Mock";
+const liveEnabled=()=>current?.live_available===true&&typeof current.nonce==="string"&&!!current.nonce;
+function controls(disabled){
+  buttons.forEach(b=>{b.disabled=disabled});
+  mode.disabled=disabled;
+  el("live").disabled=!liveEnabled()||saved;
+  if(disabled||!liveEnabled())mode.value="mock";
+  const paid=mode.value==="live";
+  el("mode-note").className=paid?"fixture":"";
+  el("mode-note").textContent=disabled?"":paid?
+    "다음 실행은 OpenAI API 사용료가 발생합니다. 실행할 때마다 동의를 받습니다.":
+    !liveEnabled()?"Live 사용 시 개인 Codespaces 비밀값 OPENAI_API_KEY를 tablet-dev에만 허용하고 Codespace를 다시 시작하세요.":"";
+}
+mode.addEventListener("change",()=>controls(mode.disabled));
 
 async function get(path,options) {
   const response=await fetch(path,{cache:"no-store", signal:AbortSignal.timeout(9000),...options});
@@ -27,7 +42,7 @@ async function readDocument(){
   }
   el("mongo").textContent="조회 중…";
   try {
-    const params=new URLSearchParams({trace_id:row.trace_id,span_id:row.span_id});
+    const params=new URLSearchParams({run_id:current.run_id,trace_id:row.trace_id,span_id:row.span_id});
     const doc=await get("/api/document?"+params);
     if(token===query)el("mongo").textContent=JSON.stringify(doc,null,2);
   }catch{
@@ -41,11 +56,13 @@ function stop(){
 }
 function render(){
   const state=current, running=state.phase==="running";
-  controls(submitting||running);
+  controls(saved||submitting||running);
   el("phase").textContent=[saved?"기록":null,agent[state.agent],phase[state.phase],store[state.storage]].filter(Boolean).join(" · ");
   el("phase").className=running?"active":"";
-  el("source").textContent=state.fixture?"고정 테스트 결과 사용 · pytest 미실행":"격리된 pytest 환경";
+  el("source").textContent=state.fixture?"빌드 시 격리 실행한 pytest 결과 재사용":"격리된 pytest 환경";
   el("source").className=state.fixture?"fixture":"";
+  el("model").textContent=state.phase==="idle"?"Mock은 A·B 모두 고정 응답을 사용합니다.":state.mode==="live"?"OpenAI Live · gpt-5.4-mini · 유료":
+    "A·B 모두 고정 응답을 쓰는 Mock 모델 · API 비용 없음 · 학습용 속도";
   const row=state.steps[index];
   el("controls").hidden=detail.hidden=!row;
   el("back").disabled=index===0;
@@ -91,7 +108,7 @@ function play(){
   }
   render();
 }
-function update(next){
+function update(next,force){
   if(current?.run_id!==next.run_id){
     stop(); following=true;
     detail.open=false;
@@ -99,28 +116,40 @@ function update(next){
   const redraw=current?.run_id!==next.run_id||current?.revision!==next.revision||current?.phase!==next.phase||current?.storage!==next.storage;
   current=next;
   if(following||index>last())newest();
-  el("notice").textContent=next.error?"문제가 발생했습니다 · "+next.error:"";
-  if(redraw)render();else controls(submitting||next.phase==="running");
+  el("notice").textContent=refusal?refusal:next.error?"문제가 발생했습니다 · "+next.error:saved?"저장된 기록입니다. 새 실행은 목록에서 ‘현재 실행’을 선택하세요.":"";
+  if(force||redraw)render();else controls(saved||submitting||next.phase==="running");
 }
 async function listHistory(ticket){
   try {
     const data=await get("/api/history");
     if(ticket!==revision||saved)return;
     history.replaceChildren(new Option("현재 실행",""),...data.map(r=>
-      new Option(`${agent[r.agent]} · ${phase[r.phase]} · ${r.run_id.slice(-7)}`,r.run_id)));
+      new Option(`${agent[r.agent]} · ${modelName(r.mode)} · ${phase[r.phase]} · ${r.run_id.slice(-7)}`,r.run_id)));
   }catch{
     if(ticket===revision)el("notice").textContent+=" 저장 기록 목록을 불러오지 못했습니다.";
   }
 }
 async function load(id="",start=null){
+  if(start&&(saved||submitting||current?.phase==="running"||history.value))return;
+  const payload={agent:start};
+  if(start&&mode.value==="live"){
+    if(!liveEnabled())return;
+    const warning=current.fixture?"\n빌드 시 격리 실행한 pytest 결과를 재사용합니다.":"";
+    const question=`${agent[start]} 에이전트 1회를 실행할까요?\n합성 과제 review-wait-v1의 입력과 도구 결과를 OpenAI에 보냅니다. gpt-5.4-mini를 최대 10회 호출하며 사용량에 따라 API 비용이 발생합니다. 이 Codespace에서 한국 시간 하루 최대 5회 실행할 수 있습니다.${warning}`;
+    if(!window.confirm(question))return;
+    Object.assign(payload,{mode:"live",consent:true,nonce:current.nonce});
+    mode.value="mock";
+  }
   clearTimeout(poll);
   const ticket=++revision;
   let wait=2000;
-  if(start||id||saved){
+  const switchView=Boolean(start||id||saved);
+  if(switchView){
+    refusal="";
     stop();detail.open=false;
     controls(true);
   }
-  submitting=!!start;
+  submitting=switchView;
   history.disabled=submitting;
   if(start){
     history.value="";
@@ -130,20 +159,22 @@ async function load(id="",start=null){
   try {
     const state=start?await get("/api/run",{
       method:"POST",headers:{"Content-Type":"application/json","X-Lab-Request":"run"},
-      body:JSON.stringify({agent:start})
+      redirect:"error",body:JSON.stringify(payload)
     }):await get(id?"/api/history/"+encodeURIComponent(id):"/api/state");
     if(ticket!==revision)return;
     const refreshList=!current||start||current.phase!==state.phase||current.run_id!==state.run_id;
-    if(id||start||current?.run_id===state.run_id&&current?.phase!=="running"&&!current?.steps.length)following=true;
+    if(switchView)following=true;
     submitting=false;
-    update(state);
+    update(state,switchView);
     wait=state.phase==="running"?400:2500;
-    if(!id&&refreshList)listHistory(ticket);
+    if(!id&&(refreshList||switchView))listHistory(ticket);
   }catch(error){
     if(ticket!==revision)return;
     controls(true);
-    const message=id?"이 기록을 불러오지 못했습니다. 현재 실행을 선택하세요.":
-      start?(error.message==="409"?"이미 실행 중입니다. 상태를 확인합니다.":"접수 여부를 확인 중입니다. 자동으로 재실행하지 않습니다."):
+    if(start&&error.message==="429")refusal="이 Codespace의 Live 실행 한도에 도달했습니다. 한국 시간 기준 하루 5회까지 가능합니다.";
+    if(start&&error.message==="403")refusal="실행 요청이 승인되지 않았습니다. 현재 상태를 확인하고 다시 동의해 주세요.";
+    const message=refusal?refusal:id?"이 기록을 불러오지 못했습니다. 현재 실행을 선택하세요.":
+      start?(error.message==="409"?"접수 상태가 변경되었습니다. 현재 실행을 확인합니다.":"접수 여부를 확인 중입니다. 자동으로 재실행하지 않습니다."):
         "연결이 끊겼습니다. 마지막 화면을 유지하고 다시 연결합니다.";
     el("notice").textContent=message;
     if(start)wait=400;

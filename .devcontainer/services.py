@@ -101,9 +101,9 @@ def boot(data):
     start("mongo", 27417, ["mongod", "--bind_ip", HOST, "--port", "27417", "--dbpath", str(data),
                            "--nounixsocket", "--wiredTigerCacheSizeGB", "0.5"], mongo_ready, BASE_ENV)
     start("collector", 4317, ["otelcol-mongo", "--config=file:" + str(config)], collector_ready, BASE_ENV)
-    # Neither the GitHub token nor model credentials are needed for the live mock map.
+    # Only the agent gets the optional Codespaces model secret. No GitHub token.
     forwarded = {k: os.environ[k] for k in ("CODESPACE_NAME", "GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN",
-                                           "CODESPACES") if k in os.environ}
+                                           "CODESPACES", "OPENAI_API_KEY") if os.environ.get(k)}
     start("agent", 8765, [*python, "agent_lab.codespace"], agent_ready, {**BASE_ENV, **forwarded})
     print("Ports → 에이전트 실행 지도 (8765) · Private", flush=True)
 

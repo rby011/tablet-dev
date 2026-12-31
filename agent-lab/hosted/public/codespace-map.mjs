@@ -49,7 +49,10 @@ function field(k,v) {
 function signalPanel(row,signal) {
   const attrs=signal.value?.attributes??{};
   const keys=Object.keys(attrs).filter(k=>!["lab.source.revision","lab.run_id","lab.source.fixture"].includes(k));
-  const fields=keys.slice(0,5).map(k=>field(k,JSON.stringify(attrs[k]))).join("");
+  // Usage belongs to this provider response. Missing values are not zero.
+  const usage=keys.filter(k=>k.startsWith("gen_ai.usage."));
+  const fields=[...usage,...keys.filter(k=>!usage.includes(k)).slice(0,5)]
+    .map(k=>field(k,JSON.stringify(attrs[k]))).join("");
   return `<section class="telemetry">
     <h2>OTel 신호 <small class="${signal.type}">${signal.type}</small></h2>
     <strong>${esc(signal.name)}</strong>
@@ -62,7 +65,7 @@ function signalPanel(row,signal) {
 function tree(state,row,index,part) {
   const evaluation=row.kind==="evaluation";
   const root=state.steps.findIndex(x=>x.kind==="root" && x.trace_id===row.trace_id);
-  const leaf=(x,i,child=false)=>stages(x).map((s,j)=>
+  const leaf=(x,i)=>stages(x).map((s,j)=>
     `<button data-pick="${i}" data-part="${j}" class="leaf${j?" nested":""}" aria-pressed="${index===i&&part===j}">
        <small class="${s.type}">${s.type}</small><code>${esc(s.name)}</code>
      </button>`).join("");
@@ -116,7 +119,7 @@ export function drawMap(state,index,part) {
     `<button class="stage" data-pick="${i}" aria-pressed="${index===i}">
       <small>${esc(roles[r.kind])} · ${esc(status(r))}</small>
       <strong>${esc(action(r))}${r.attempt>1?" · 시도 "+esc(r.attempt):""}</strong></button>`).join("");
-  return `<section class="board"><h2>${row.kind==="evaluation"?"독립 평가":row.round+"차 동작"}
+  return `<section class="board"><h2>${row.kind==="evaluation"?"독립 평가":esc(row.round)+"차 동작"}
       <small>${index+1} / ${state.steps.length}　·　Trace ${esc(tail(row.trace_id))}</small></h2>
     <div class="tracks">${list}</div></section>
     ${pipeline(row,signal)}

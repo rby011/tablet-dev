@@ -121,7 +121,7 @@ def test_persist_and_list(store):
     store.db.runs.find_one.return_value = saved
     assert store.history(state["run_id"]) == state
     store.db.runs.find.return_value.sort.return_value.limit.return_value = [saved]
-    assert store.history() == [{"agent": "B", "run_id": state["run_id"], "phase": "completed"}]
+    assert store.history() == [{"agent": "B", "run_id": state["run_id"], "phase": "completed", "mode": "mock"}]
     store.db.runs.find.return_value.sort.return_value.limit.assert_called_once_with(20)
     store.db.runs.find_one.return_value = None
     assert store.history("b" * 32) is None

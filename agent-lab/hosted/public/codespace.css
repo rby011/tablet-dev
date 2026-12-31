@@ -4,6 +4,9 @@
 body{margin:0;background:#f3f7f8;color:var(--ink);font:16px/1.5 system-ui,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
 .wrap{width:min(1340px,95%);margin:auto}
 .bar,.controls,.actions,h1,h2,.tracks,.pipeline,ol{display:flex;align-items:center;gap:10px}
+header .wrap{flex-wrap:wrap}
+#mode-note:not(:empty){margin-bottom:12px;font-size:.9rem}
+#mode:has([value="live"]:checked){color:#ffe0a9;border-color:#e8af54}
 header{background:#102e3d;color:white;padding:12px 0}
 h1,h2,h3,p{margin:0}
 h1{font-size:1.28rem;margin-right:auto}

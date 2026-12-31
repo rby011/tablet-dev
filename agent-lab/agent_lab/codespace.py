@@ -2,13 +2,14 @@
 
 import json
 import os
+from .memory import _unique
 import re
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from .codespace_run import Lab, requires_fixture
+from .codespace_run import DailyLimit, Lab, requires_fixture
 from .codespace_store import Store
 
 PUBLIC = Path(__file__).resolve().parents[1] / "hosted/public"
@@ -81,7 +82,7 @@ class _Handler(BaseHTTPRequestHandler):
                 lab.store.ping()
                 return self.reply(200, {"ready": True})
             if self.path == "/api/state":
-                return self.reply(200, lab.snapshot())
+                return self.reply(200, lab.view())
             if self.path == "/api/history":
                 return self.reply(200, lab.store.history())
             if match := re.fullmatch("/api/history/([0-9a-f]{32})", self.path):
@@ -89,14 +90,26 @@ class _Handler(BaseHTTPRequestHandler):
                 return self.reply(200 if record else 404, record)
             if self.path.startswith("/api/document?"):
                 params = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
-                if set(params) != {"trace_id", "span_id"} or any(len(v) != 1 for v in params.values()):
+                if set(params) != {"run_id", "trace_id", "span_id"} or any(len(v) != 1 for v in params.values()):
                     return self.reply(400)
                 trace, span = params["trace_id"][0], params["span_id"][0]
                 if not re.fullmatch("[0-9a-f]{32}", trace) or not re.fullmatch("[0-9a-f]{16}", span):
                     return self.reply(400)
+                run_id = params["run_id"][0]
+                if not re.fullmatch("[0-9a-f]{32}", run_id):
+                    return self.reply(400)
+                current = lab.snapshot()
+                if current["run_id"] != run_id:
+                    current = lab.store.history(run_id)
+                if not current or not any(
+                    step["trace_id"] == trace and step["span_id"] == span
+                    and step["status"] == "verified" and step["span"] is not None
+                    for step in current["steps"]
+                ):
+                    return self.reply(404)
                 return self.reply(200, lab.store.read(trace, span))
             return self.reply(404)
-        except (ConnectionError, TimeoutError):
+        except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
         except Exception:
             return self.reply(503, {"ready": False})
@@ -112,18 +125,25 @@ class _Handler(BaseHTTPRequestHandler):
                 or self.headers.get_content_type() != "application/json"):
             return self.reply(400)
         try:
-            body = json.loads(self.rfile.read(int(lengths[0])))
+            body = json.loads(self.rfile.read(int(lengths[0])), object_pairs_hook=_unique)
         except (ValueError, TimeoutError):
             return self.reply(400)
-        if body not in ({"agent": "A"}, {"agent": "B"}):
+        if not isinstance(body, dict) or body.get("agent") not in ("A", "B"):
+            return self.reply(400)
+        live = body.get("mode") == "live"
+        if set(body) != ({"agent", "mode", "consent", "nonce"} if live else {"agent"}):
             return self.reply(400)
         lab = self.server.lab
         try:
             lab.store.ping()
-            state = lab.start(body["agent"])
+            state = lab.start(**body)
+        except PermissionError:
+            return self.reply(403)
+        except DailyLimit:
+            return self.reply(429)
         except Exception:
             return self.reply(503)
-        return self.reply(202 if state else 409, state)
+        return self.reply(202 if state else 409, lab.view() if state else None)
 
 
 def server(lab, port=8765):
@@ -134,9 +154,14 @@ def server(lab, port=8765):
 
 
 def main():
+    key = os.environ.pop("OPENAI_API_KEY", "").strip()
     with closing(Store()) as store:
         store.ping()
-        with server(Lab(store, requires_fixture())) as httpd:
+        fixture = requires_fixture()
+        if fixture:
+            from .codespace_run import _recorded_test
+            _recorded_test()
+        with server(Lab(store, fixture, key=key)) as httpd:
             httpd.serve_forever()
 
 

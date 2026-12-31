@@ -12,7 +12,7 @@ RUN curl -fsSL --retry 3 https://go.dev/dl/go1.27.5.linux-amd64.tar.gz -o go.tgz
 COPY agent-lab/experiments/mongodb-exporter/build.sh agent-lab/experiments/mongodb-exporter/builder.yaml agent-lab/experiments/mongodb-exporter/collector.yaml ./
 RUN bash build.sh /build/output
 
-FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04 AS runtime
 USER root
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -29,6 +29,43 @@ RUN python3.12 -m venv /opt/tablet-dev \
     && /opt/tablet-dev/bin/python -m pip install --no-cache-dir --only-binary=:all: \
         -r /tmp/agent.txt -r /tmp/mongo.txt \
     && /opt/tablet-dev/bin/python -m pip check
+
+# If the running container denies nested namespaces, the agent can show this
+# measured assertion. No workspace mount or secret is present during this build.
+FROM runtime AS observation
+WORKDIR /observation
+COPY agent-lab/agent_lab/__init__.py agent-lab/agent_lab/tools.py agent-lab/agent_lab/_sandbox.py agent-lab/agent_lab/_worker.py ./agent_lab/
+COPY agent-lab/fixtures/review_wait/review.py agent-lab/fixtures/review_wait/test_review.py.in agent-lab/fixtures/review_wait/review_wait_time.json ./fixtures/review_wait/
+USER vscode
+RUN --network=none /usr/bin/env -i /opt/tablet-dev/bin/python -I -B - <<'PY'
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, "/observation")
+from agent_lab import tools
+
+files = tools._snapshot()
+with tempfile.TemporaryDirectory() as tmp:
+    (Path(tmp) / "test_review.py").write_bytes(files["test_review.py.in"])
+    (Path(tmp) / "review.py").write_bytes(files["review.py"])
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "/observation/agent_lab/_worker.py"],
+        env={"PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"}, cwd=tmp,
+        check=True, stdout=subprocess.PIPE, timeout=10,
+    )
+comparison = json.loads(result.stdout)
+if comparison != [3, 30, 24] or any(type(n) is not int for n in comparison):
+    raise SystemExit("unexpected review-wait-v1 observation")
+Path("/tmp/test-receipt.json").write_text(json.dumps({
+    "digests": tools.DIGESTS, "comparison": comparison
+}))
+PY
+
+FROM runtime
+COPY --from=observation /tmp/test-receipt.json /opt/tablet-dev/test-receipt.json
 COPY --from=builder /build/output/dist/otelcol-mongo /usr/local/bin/otelcol-mongo
 ENV PATH=/opt/tablet-dev/bin:$PATH
 USER vscode

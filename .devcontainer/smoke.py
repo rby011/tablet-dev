@@ -37,9 +37,11 @@ def check(agent, expected):
           "unverified", [s["kind"] for s in state["steps"] if s["status"] != "verified"])
     assert state["phase"] == "completed" and state["storage"] == "verified" and early
     assert len(seen) == expected
+    assert not state.pop("live_available") and state.pop("nonce") is None
     assert call("/api/history/" + started["run_id"]) == state
     for row in state["steps"]:
-        query = urlencode({k: row[k] for k in ("trace_id", "span_id")})
+        query = urlencode(dict(run_id=state["run_id"], trace_id=row["trace_id"],
+                               span_id=row["span_id"]))
         stored = call("/api/document?" + query)
         assert stored["span"]["span_id"] == row["span_id"]
         if row["kind"] == "decision":

@@ -10,3 +10,16 @@ agent-lab/experiments/mongodb-exporter/**
 !agent-lab/experiments/mongodb-exporter/builder.yaml
 !agent-lab/experiments/mongodb-exporter/collector.yaml
 !agent-lab/experiments/mongodb-exporter/requirements.txt
+!agent-lab/agent_lab/
+agent-lab/agent_lab/**
+!agent-lab/agent_lab/__init__.py
+!agent-lab/agent_lab/tools.py
+!agent-lab/agent_lab/_sandbox.py
+!agent-lab/agent_lab/_worker.py
+!agent-lab/fixtures/
+agent-lab/fixtures/**
+!agent-lab/fixtures/review_wait/
+agent-lab/fixtures/review_wait/**
+!agent-lab/fixtures/review_wait/review.py
+!agent-lab/fixtures/review_wait/test_review.py.in
+!agent-lab/fixtures/review_wait/review_wait_time.json

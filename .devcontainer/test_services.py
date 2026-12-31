@@ -41,8 +41,16 @@ class BootTest(unittest.TestCase):
                                                  ("agent", 8765)])
         self.assertIn("127.0.0.1", rows[0][2])
         self.assertEqual(rows[-1][4]["CODESPACE_NAME"], "example")
-        for env in [configure.call_args.kwargs["env"], *(r[4] for r in rows)]:
+        self.assertEqual(rows[-1][4]["OPENAI_API_KEY"], "unused")
+        self.assertNotIn("GITHUB_TOKEN", rows[-1][4])
+        for env in [configure.call_args.kwargs["env"], *(r[4] for r in rows[:-1])]:
             self.assertFalse({"OPENAI_API_KEY", "GITHUB_TOKEN"} & env.keys())
+
+    def test_mock_boot_needs_no_secret(self):
+        with patch.dict(os.environ, {}, clear=True), patch.object(services, "start") as start, \
+                patch.object(subprocess, "run"):
+            services.boot(self.base / "data")
+        self.assertNotIn("OPENAI_API_KEY", start.call_args.args[4])
 
     def test_stale_pid_recovery_and_same_process_reuse(self):
         # Exercise real session detachment without launching any cloud processes.

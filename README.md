@@ -4,6 +4,8 @@
 
 ## Agent Observability Lab
 
+[Codespaces에서 실시간 실행 지도 열기](./agent-lab/docs/codespaces.md) · Agent와 OTel Collector, MongoDB를 자동으로 시작합니다. 비공개 포트 8765에서 실행 중인 동작과 DB 저장을 대조합니다.
+
 [F · 실제 OpenAI 호출과 Prompt Caching](./agent-lab/docs/stage-f.md)에서 태블릿과 GitHub Actions의 실행 조건, 호출별 사용량과 캐시 효과를 확인합니다.
 
 [E · 태블릿 실습 화면](./agent-lab/docs/stage-e.md)에서 한 차수씩 실행하고 모델 입력, 도구 결과, 저장 여부와 평가를 대조합니다.

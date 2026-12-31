@@ -3,7 +3,7 @@
 import argparse
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .signals import _log, _span
@@ -196,12 +196,26 @@ class Store:
         return _public({"span": _project(spans[0], False),
                         "logs": [_project(log, True) for log in logs]})
 
+    def reserve_live(self):
+        """Five admissions per Korean calendar day in this Codespace, including failed starts."""
+        from pymongo.errors import DuplicateKeyError
+
+        day = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+        try:
+            result = self.db.live_days.update_one(
+                {"_id": day, "count": {"$lt": 5}}, {"$inc": {"count": 1}}, upsert=True
+            )
+        except DuplicateKeyError:
+            return False
+        return result.modified_count == 1 or result.upserted_id == day
+
     def persist(self, state):
         # Only a sanitized UI snapshot, not a second writer of Collector documents.
         run_id = _id(state["run_id"])
         self.db.runs.replace_one(
             {"_id": run_id},
             {"_id": run_id, "agent": state["agent"], "phase": state["phase"],
+             "mode": state.get("mode", "mock"),
              "saved": datetime.now(timezone.utc), "snapshot": _canonical(state)},
             upsert=True,
         )
@@ -210,8 +224,9 @@ class Store:
         if run_id is not None:
             row = self.db.runs.find_one({"_id": _id(run_id)})
             return json.loads(row["snapshot"]) if row else None
-        rows = self.db.runs.find({}, {"agent": 1, "phase": 1}).sort("saved", -1).limit(20)
-        return [{"run_id": r["_id"], "agent": r["agent"], "phase": r["phase"]} for r in rows]
+        rows = self.db.runs.find({}, {"agent": 1, "phase": 1, "mode": 1}).sort("saved", -1).limit(20)
+        return [{"run_id": r["_id"], "agent": r["agent"], "phase": r["phase"],
+                 "mode": r.get("mode", "mock")} for r in rows]
 
 
 if __name__ == "__main__":
