@@ -13,7 +13,7 @@ jobs:
       github.repository == 'rby011/tablet-dev' &&
       github.actor == 'rby011' &&
       github.run_attempt == '1' &&
-      github.event.before == '3967353ddca16dca86babeb4716fabd8711881f7'
+      github.event.before == '731377adf3100f6b152583603ebe4d5f41aa05af'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -31,10 +31,9 @@ jobs:
           if not key:
               raise SystemExit("Missing repository secret")
           payload = {
-              "model": "gpt-5-mini",
+              "model": "gpt-5.4-mini",
               "messages": [{"role": "user", "content": "Reply with exactly OK and nothing else."}],
-              "reasoning_effort": "minimal",
-              "max_completion_tokens": 128,
+              "max_completion_tokens": 32,
               "store": False,
           }
           conn = http.client.HTTPSConnection("api.openai.com", timeout=45)
@@ -46,6 +45,14 @@ jobs:
               status = response.status
               print(f"HTTP {status}")
               if status != 200:
+                  try:
+                      code = json.loads(response.read())["error"]["code"]
+                  except (KeyError, TypeError, ValueError):
+                      code = None
+                  if code in ("invalid_api_key", "insufficient_quota", "rate_limit_exceeded",
+                              "model_not_found", "unsupported_parameter", "unsupported_value",
+                              "insufficient_permissions", "api_key_spend_limit_exceeded"):
+                      print("APIcode=" + code)
                   raise SystemExit("OpenAI request failed (body withheld)")
               result = json.loads(response.read())
               text = result["choices"][0]["message"]["content"]
@@ -58,6 +65,6 @@ jobs:
 
           if not isinstance(text, str) or text.strip() != "OK":
               raise SystemExit("Unexpected reply (content withheld)")
-          print("OPENAI_API_OK model=gpt-5-mini reply=OK")
+          print("OPENAI_API_OK model=gpt-5.4-mini reply=OK")
           print(f"Tokens input={counts[0]} output={counts[1]} total={counts[2]}")
           print(f"Elapsed_ms={round((time.monotonic() - start) * 1000)}")
