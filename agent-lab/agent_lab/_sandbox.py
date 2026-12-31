@@ -48,6 +48,10 @@ def _isolate(project, policy_fd):
         "--seccomp",
         str(policy_fd),
         "--clearenv",
+        # The hosted CPython runtime has libpython outside the system linker paths.
+        "--setenv",
+        "LD_LIBRARY_PATH",
+        "/runtime/lib",
         "--setenv",
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD",
         "1",

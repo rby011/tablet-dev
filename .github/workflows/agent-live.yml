@@ -1,4 +1,4 @@
-name: Agent Live check
+name: Agent Live runtime check
 on:
   push:
     branches: [codex/agent-f-measure]
@@ -10,7 +10,7 @@ jobs:
       github.repository == 'rby011/tablet-dev' &&
       github.actor == 'rby011' &&
       github.run_attempt == '1' &&
-      github.event.before == '85160e2abd5140e1fbe545d4e7129af3f5869074'
+      github.event.before == 'e6940432b1155788ee363778214870718d54705f'
     runs-on: ubuntu-22.04
     timeout-minutes: 8
     steps:
