@@ -1,0 +1,34 @@
+name: Agent Live check
+on:
+  push:
+    branches: [codex/agent-f-measure]
+    paths: [.github/workflows/agent-live.yml]
+permissions: {}
+jobs:
+  measure:
+    if: >-
+      github.repository == 'rby011/tablet-dev' &&
+      github.actor == 'rby011' &&
+      github.run_attempt == '1' &&
+      github.event.before == '5126aa29ccadb6e899a641d41b29aa7499a3090e'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Prepare the exact public revision and isolated test runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --depth=1 https://github.com/rby011/tablet-dev.git "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if ! test -x /usr/bin/bwrap; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          cd agent-lab
+          python3 -V
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt
+          .venv/bin/python -B -m agent_lab mock --otel > "$RUNNER_TEMP/agent-preflight.json"
+          .venv/bin/python -B -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/agent-preflight.json")); assert r["counts"]["correct"]==1; print("PREFLIGHT_OK")'
