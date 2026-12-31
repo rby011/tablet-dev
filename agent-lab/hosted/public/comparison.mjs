@@ -148,7 +148,7 @@ function inspectReport(report, evidence, b) {
 
 // Strict framing and graph checks apply to every persisted B field. A's
 // original evaluator is outside the analysis trace and kept independently.
-function replay(record,b) {
+export function replay(record,b) {
   envelope(record,b);
   const {snapshot,state:s,mode}=record;
   const scope=b?"agent-lab.autonomous":"agent-lab.design";
