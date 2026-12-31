@@ -6,6 +6,8 @@
 
 **[1단계 구현 기준과 검토 기록](docs/implementation-handoff.md)** · [진단과 평가](https://github.com/rby011/tablet-dev/blob/8b11ad2f585e006a0c07233ae74558d80f142ed1/agent-lab/docs/evaluation-contract.md) · [태블릿 실행](https://github.com/rby011/tablet-dev/blob/2444f4643a9cdd39a3fe3f28bc6968466057fc29/agent-lab/docs/runtime-ui.md) · [인수 시험 14개](https://github.com/rby011/tablet-dev/blob/2444f4643a9cdd39a3fe3f28bc6968466057fc29/agent-lab/docs/runtime-acceptance.md)
 
+**비교 실험 설계안**　[기존 에이전트와 자율형 에이전트가 같은 실패를 조사하는 과정](docs/autonomous-comparison.md) · [OTel로 동작과 진단 성과를 비교하는 기준](docs/comparison-telemetry.md)
+
 ## 실습 실행하기
 
 [F · 실제 OpenAI API와 Prompt Caching](docs/stage-f.md)에서 호출별 입력·출력·캐시 토큰과 평가를 확인한다. 기본 모드는 계속 Mock이다. [실측 기록 HTML](examples/review-wait/agent-live-run.html)로 5차 호출과 캐시 읽기 비율 69.33%를 확인할 수 있다.
