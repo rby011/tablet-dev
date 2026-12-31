@@ -10,7 +10,7 @@ jobs:
       github.repository == 'rby011/tablet-dev' &&
       github.actor == 'rby011' &&
       github.run_attempt == '1' &&
-      github.event.before == 'f9859b50f56961f0fbfcbf44ab0029bed4f8218f'
+      github.event.before == '85160e2abd5140e1fbe545d4e7129af3f5869074'
     runs-on: ubuntu-22.04
     timeout-minutes: 8
     steps:
@@ -27,7 +27,8 @@ jobs:
             sudo apt-get install -y --no-install-recommends bubblewrap
           fi
           cd agent-lab
-          python="$RUNNER_TOOL_CACHE/Python/3.12/x64/bin/python"
+          runtimes=("$RUNNER_TOOL_CACHE"/Python/3.12.*/x64/bin/python3)
+          python="${runtimes[0]}"
           "$python" -V
           "$python" -m venv .venv
           .venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt -r experiments/mongodb-exporter/requirements.txt
