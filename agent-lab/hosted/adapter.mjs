@@ -1,5 +1,7 @@
 import {handle} from "./server.mjs";
 import home from "./public/index.html?raw";
+import correlation from "./public/correlate.js?raw";
+import flow from "./public/flow.js?raw";
 import app from "./public/app.js?raw";
 import style from "./public/style.css?raw";
 import connect from "./public/connect.html?raw";
@@ -7,6 +9,7 @@ import setup from "./public/connect.js?raw";
 
 const pages = new Map([
   ["/",["text/html",home]],["/style.css",["text/css",style]],
+  ["/correlate.js",["text/javascript",correlation]],["/flow.js",["text/javascript",flow]],
   ["/app.js",["text/javascript",app]],["/connect",["text/html",connect]],
   ["/connect.js",["text/javascript",setup]]
 ]);

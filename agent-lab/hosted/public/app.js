@@ -21,7 +21,6 @@
   };
   const statuses = {starting:"접수 중",queued:"실행 대기",running:"분석 중",completed:"분석 완료",failed:"실행 실패",unknown:"상태 미확인"};
   const grades = {correct:"정답",incorrect:"오답",pending:"평가 대기",ineligible:"평가 제외",error:"평가 오류"};
-  const labels = {run_test:"실패 재현",read_file:"테스트 확인",read_spec:"사양 조회",search_code:"구현 검색"};
   const checks = {reproduction:"테스트 실패 재현",specification:"사양 인용",cause:"원인 코드 인용",suggestion:"수정 방향",question:"남은 질문"};
   const known = (dict,key) => Object.hasOwn(dict,key) ? dict[key] : "미확인";
   const isActive = (run) => ["starting","queued","running","unknown"].includes(run.status) && Date.now()-run.started<900000;
@@ -32,8 +31,6 @@
   const op = (s) => attr(s,"gen_ai.operation.name");
   const round = (s) => attr(s,"lab.round");
   const attempt = (s) => attr(s,"lab.attempt");
-  const toolName = (s) => attr(s,"gen_ai.tool.name");
-  const inputs = (s) => attr(s?.events?.find((e) => e.name==="lab.input.ready"),"lab.evidence.ids") ?? [];
   const duration = (s) => Math.round((Number(s.end_ns)-Number(s.start_ns))/1e6);
   const pill = (name,warn=false) => `<span class="pill${warn?" warn":""}">${escape(name)}</span>`;
   const stat = (key,val) => `<div class="rowdata"><span>${escape(key)}</span><b>${escape(val)}</b></div>`;
@@ -84,58 +81,6 @@
       stat("수정 방향",known({filter_humans_before_min:"사람의 리뷰만 남긴 뒤 최초 시각 선택",request_more_evidence:"추가 근거 요청",other:"기타"},r.suggestion_code)) +
       stat("남은 질문",r.open_question==="no_human_review" ? "사람 리뷰가 하나도 없다면?" : r.open_question ? "기타" : "없음") +
       stat("인용 근거",sources||"없음");
-  }
-  function meaning(log) {
-    const f = log.body.facts;
-    switch (toolName(log)) {
-      case "run_test": return `기대값 ${f.expected_minutes}분, 실제 ${f.actual_minutes}분. 도구 실행은 성공했지만 테스트 단언이 실패했습니다.`;
-      case "read_file": return `PR 생성 ${f.created_at} · 첫 봇 리뷰 ${f.first_bot_at} · 첫 사람 리뷰 ${f.first_human_at}`;
-      case "read_spec": return "PR 생성부터 최초 사람 리뷰까지의 경과 시간을 측정합니다. 자동화 도구와 봇은 제외합니다.";
-      case "search_code": return "검토자 유형을 구분하기 전에 가장 이른 리뷰 시각을 선택합니다.";
-      default: return "근거 미확인";
-    }
-  }
-  function step(model) {
-    const {state, snapshot} = record;
-    const n = round(model);
-    const tool = model.status_code===2 ? null : snapshot.spans.filter((s)=>op(s)==="execute_tool" && round(s)===n).at(-1);
-    const log = tool && snapshot.logs.find((l)=>l.event_name==="lab.evidence" && l.span_id===tool.span_id);
-    const name = tool ? known(labels,toolName(tool)) : model.status_code===2 ? "호출 실패" : n===state.round && state.report ? "최종 진단" : "응답 미채택";
-    return {tool,log,name};
-  }
-  function trace(models) {
-    if(!models.length) return hint("기록된 모델 호출이 없습니다.");
-    const buttons = models.map((m,i)=>`<button data-step="${i}" aria-pressed="${index===i}"><b>${escape(round(m))}차</b><span>${step(m).name}<small>입력 ${fmt(attr(m,"lab.message_count"))}개${attempt(m)>1?" · 재시도":""}</small></span></button>`).join("");
-    const m = models[index];
-    const {state,snapshot} = record;
-    const {tool,log,name} = step(m);
-    const count = attr(m,"lab.message_count");
-    const ids = inputs(m);
-    const calls = snapshot.logs.filter((l)=>l.event_name==="lab.evidence" && ids.includes(attr(l,"lab.evidence.id")));
-    const messageId = (i) => "M"+String(i).padStart(2,"0");
-    const before = stat("메시지",fmt(count)+"개") + stat("M01 · M02","분석 지침과 질문") +
-      (calls.length ? calls.map((l,i)=>{
-        const pair=count===2+2*calls.length?messageId(3+2*i)+" · "+messageId(4+2*i):"근거";
-        return stat(pair,known(labels,toolName(l))+" · "+attr(l,"lab.evidence.id"));
-      }).join("") :
-        "<p>이 요청에 전달된 근거가 없습니다.</p>");
-    let after = "", tail="";
-    if (tool) {
-      after = stat("선택한 도구",toolName(tool))+stat("도구 시도",attempt(tool));
-      if (log) {
-        const id=attr(log,"lab.evidence.id");
-        const first = models.find((model)=>inputs(model).includes(id));
-        after += stat(id,log.body.source_id+(log.body.lines?" · "+lines(log.body.lines):""))+
-          stat("첫 입력",first ? round(first)+"차" : "없음")+
-          stat("최종 인용",!state.report?"보고서 없음": state.report.cited_sources.some((c)=>c.evidence_id===id)?"인용함":"미인용");
-        tail=`<div class="meta"><b>${escape(id)} · 도구 결과</b><p>${escape(meaning(log))}</p></div>`;
-      } else after+=hint("도구 결과를 확인할 수 없습니다.");
-    } else if (m.status_code===2) after = hint("모델 호출 실패 · "+(attr(m,"error.type")??"오류"));
-    else after = report(state);
-    return `<div class="split"><div class="timeline" aria-label="모델 호출 순서">${buttons}</div>
-      <section class="pane"><div class="row"><h3>${escape(round(m))}차 · ${name}</h3>${pill(fmt(duration(m))+" ms")}</div>
-      <div class="group">${panel("입력 Memory",before)}${panel("모델 응답",after)}</div>${tail}
-      ${fold("모델 Span · 입력 Event",m)}${tool?fold("도구 Span",tool):""}${log?fold("근거 Log",log):""}</section></div>`;
   }
   const tokens = (s,k)=>attr(s,"gen_ai.usage."+k);
   const available = (v)=>Number.isSafeInteger(v)&&v>=0;
@@ -201,7 +146,7 @@
     $("#summary").innerHTML=`<div class="heading row"><b>${state.phase==="completed"?"분석 완료":"분석 중단"}</b>${gradePill(grade)}
       <small>${run.mode==="live"?"gpt-5.4-mini":"Mock"} · ${escape(date(run.started))} KST</small></div><div class="grid">${summary}</div>`;
     document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)));
-    $("#detail").innerHTML=tab==="trace"?trace(models):tab==="otel"?otel(models,root,usage):scoring();
+    $("#detail").innerHTML=tab==="trace"?renderFlow(record,index):tab==="otel"?otel(models,root,usage):scoring();
     const selected=$(".timeline [aria-pressed=true]");
     if (selected) {
       const rail=selected.parentNode;
@@ -350,7 +295,11 @@ async function api(path,body) {
     if(button) {
       index=Number(button.dataset.step);
       render();
-      if(event.detail===0) $(".timeline [aria-pressed=true]")?.focus();
+      const selected=$(".timeline [aria-pressed=true]");
+      if(event.detail===0) selected?.focus({preventScroll:true});
+      // Return to the matched row after following evidence from a different turn.
+      const top=$("#detail").getBoundingClientRect().top;
+      if(top<0 || top>window.innerHeight*0.25) $("#detail").scrollIntoView({block:"start"});
     }
   };
   document.querySelectorAll("[data-tab]").forEach((b)=>b.onclick=()=>{
