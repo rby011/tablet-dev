@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>한 번의 진단, 두 가지 기록 · Agent Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><style>:root{--navy:#132f38;--quiet:#506673;--teal:#02665d;--line:#dae5e8;--indigo:#554391;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f6;color:var(--navy);font:16px/1.6 -apple-system,BlinkMacSystemFont,'Malgun Gothic','Noto Sans CJK KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(1120px,100%);margin:auto;padding:22px 30px 35px}
+h1,h2,h3,p,dl,dd,pre{margin:0}h1,h2{letter-spacing:-.05em;line-height:1.35}
+.head,.head strong,.cap,.summary,.tab,.nav,.refs,.row,.join,.kicker,summary{display:flex;align-items:center}
+.head,.cap,.nav,.row{justify-content:space-between;gap:10px}
+.head{font-size:13px;color:var(--quiet);border-bottom:1px solid #d1dedf;padding:0 0 15px}
+.head strong{gap:10px;color:var(--navy)}
+.head i{width:23px;height:23px;background:linear-gradient(135deg,#086d64 0 45%,transparent 45% 54%,#172e3a 54%);border-radius:6px}
+h1{font-size:clamp(27px,4vw,39px);margin:24px 0 6px}
+p{font-size:15px;color:var(--quiet);letter-spacing:-.014em;line-height:1.7}
+code,pre,dt,dd,.eyebrow,.count b,.summary b,.refs b,summary small{font-family:var(--mono)}
+.summary{background:#15373c;color:#e6f3f4;gap:26px;border-radius:13px;margin:17px 0 20px;padding:13px 20px;font-size:14px;flex-wrap:wrap}
+.summary b{font-size:20px;line-height:1.25;color:#a4eedb;margin-right:4px}
+.summary code{color:#cde3e5;margin-left:auto;font-size:13px}
+.pick{position:absolute;opacity:0;width:1px;height:1px}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tab{cursor:pointer;border-radius:10px;background:white;justify-content:center;gap:9px;padding:12px 4px;border:1px solid var(--line);font-size:15px;font-weight:650}
+.tab small{font:700 12px var(--mono);color:var(--teal)}
+.tab:hover{border-color:var(--teal)}
+#q1:checked~nav .t1,#q2:checked~nav .t2,#q3:checked~nav .t3,#q4:checked~nav .t4,#q5:checked~nav .t5{color:white;background:var(--teal);border-color:var(--teal)}
+#q1:checked~nav .t1 small,#q2:checked~nav .t2 small,#q3:checked~nav .t3 small,#q4:checked~nav .t4 small,#q5:checked~nav .t5 small{color:#b6f8e5}
+.pick:focus-visible~nav{outline:2px solid #5e66c4;outline-offset:3px}
+article,.help{border-radius:17px;border:1px solid var(--line);background:white;padding:24px 26px 12px}
+article{display:none}
+#q1:checked~#a1,#q2:checked~#a2,#q3:checked~#a3,#q4:checked~#a4,#q5:checked~#a5{display:block}
+.eyebrow,.count{font-size:13px;color:var(--teal);font-weight:700}
+.eyebrow{letter-spacing:.08em;margin-bottom:6px}
+h2{font-size:clamp(20px,3vw,27px)}
+.count{flex:none}.count b{font-size:23px}
+.lead{margin:10px 0 18px;color:#334f61}
+.ev,.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.ev{background:#f2f5f8;padding:14px 18px;border-radius:12px}
+.capname{font-size:12px;font-weight:700;color:#506377;margin-bottom:7px;letter-spacing:.025em}
+.refs{gap:6px;flex-wrap:wrap;font-size:13px}
+.refs b{padding:2px 6px;border-radius:5px;color:#11564f;background:#d9eee8}
+.refs em{color:var(--quiet);font-style:normal}
+.pair{margin-top:14px}
+.pair section{border-radius:12px;padding:16px 18px 12px;background:#f2faf8;border:1px solid #c5e5dc}
+.pair section.log{background:#f8f7fe;border-color:#dfddf4}
+.kicker{gap:9px;color:var(--teal);font-size:13px;font-weight:630}
+.kicker strong{background:#d5efe8;font:700 12px/1.4 var(--mono);letter-spacing:.045em;padding:3px 7px;border-radius:5px}
+.log .kicker{color:var(--indigo)}.log .kicker strong,.log mark{color:var(--indigo);background:#ebe7ff}
+h3{font-size:17px;line-height:1.5;letter-spacing:-.022em}
+.pair h3{margin:12px 0 5px}
+.edge{padding:0 9px;color:var(--teal)}
+mark{font:700 14px var(--mono);border-radius:4px;padding:2px 5px}
+.pair p{font-size:14px}
+dl{margin:10px 0 0}
+.row{padding:4px 0;gap:6px;align-items:baseline;font-size:13px}
+dt{color:#4d6875}dd{font-weight:650;color:#184841;text-align:right}
+.log dd{color:#54428d}
+.result{padding-top:12px;margin-top:12px;border-top:1px solid #dfddf4;color:#41385e}
+.join{gap:4px 12px;flex-wrap:wrap;font-size:13px;margin:14px 0 18px;color:var(--quiet)}
+.join span:first-child{font-weight:bold;color:#243845}
+.join>code{color:var(--teal);font-weight:700}
+details{border-top:1px solid var(--line)}
+summary{font-weight:650;font-size:15px;cursor:pointer;gap:10px;list-style:none;min-height:49px}
+summary::-webkit-details-marker{display:none}
+summary small{font-size:12px;color:var(--quiet);margin-left:auto}
+summary:before{content:"+";color:var(--teal);font:20px var(--mono)}
+details[open] summary:before{content:"−"}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122f3a;color:#cceee5;font:13px/1.65 var(--mono);border-radius:10px;padding:15px;margin:0 0 16px}
+.nav{border-top:1px solid var(--line);padding:14px 0 3px;color:var(--quiet);font-size:13px}
+.nav label{background:var(--teal);color:white;padding:9px 15px;font-weight:700;border-radius:9px;cursor:pointer;flex:none}
+.help{margin-top:16px}.help p{margin:9px 0 15px}
+footer{font-size:12px;color:var(--quiet);margin:16px 2px}
+@media(max-width:910px){main{padding:18px}article,.help{padding:19px 18px 12px}.tab{font-size:14px}.pair section{padding:14px}.summary{gap:18px}.row{font-size:12px}}
+@media(max-width:720px){main{padding:14px 11px 24px}article,.help{padding:16px 13px 10px;border-radius:14px}.head{font-size:11px}.head strong{gap:6px}.head i{width:16px;height:16px}h1{margin-top:18px}.intro,p,summary{font-size:14px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:10px 6px;margin:12px 0;font-size:11px;text-align:center}.summary b{display:block;font-size:17px;margin:0}.summary code,.count{display:none}nav{gap:4px}.tab{font-size:12px;flex-direction:column;gap:4px;text-align:center;padding:9px 0}.ev,.pair{grid-template-columns:1fr;gap:11px}.pair section,.ev{padding:12px}.nav{font-size:12px}.nav label{padding:9px 12px}.pair h3{font-size:16px}.row{flex-wrap:wrap}.join>code{flex-basis:100%}pre{font-size:12px}.lead{margin-bottom:13px}}
+@media(max-width:359px){.tab{font-size:11px}.summary{font-size:10px}h1{font-size:24px}.head{font-size:10px}.nav label{padding:8px}.row{font-size:11px}}
+@media print{.pick,nav,.nav,footer{display:none!important}article{display:block;break-after:page}body{background:white}}
+
+.pair .sub{border-top:1px solid #cde3dd;padding-top:8px;margin-top:8px}.pair dl{margin-top:4px}.row{padding:3px 0}
+
+.points ol{margin:0;padding:0;counter-reset:pt;list-style:none}
+.points li{counter-increment:pt;position:relative;padding:0 0 16px 41px}
+.points li::before{content:counter(pt);display:grid;place-items:center;position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;font:700 13px var(--mono);color:#07584e;background:#d8f2ec}
+.points li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:#d7ebe7}
+.points li div{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-size:14px;line-height:28px}
+.points li span{color:var(--teal);font-weight:650;font-size:13px}
+.points code{color:#143f48;background:#f1f5f6;padding:1px 4px;border-radius:4px;font-size:.92em}
+.points p{font-size:14px}
+.points .auto{border-radius:12px;background:#f3f1fa;padding:13px 16px;margin:0 0 15px}
+.auto strong{color:#514087;font-size:14px}
+.auto p{margin:3px 0 0}
+.auto code{color:#503888;background:#eae6f7}
+@media(max-width:720px){.points li{padding-left:35px}.points li div{gap:3px 8px;line-height:25px}.points li span{font-size:12px}.points .auto{padding:12px}}
+</style></head>
+<body><main>
+<header class="head"><strong><i></i> AGENT LAB &nbsp; / &nbsp; 설계 노트 02</strong><span>OTel 통합 &nbsp; · &nbsp; Mock</span></header>
+<h1>한 번의 진단, 두 가지 기록</h1>
+<p class="intro">30분이 3분이 된 원인을 따라가며 실행 과정은 트레이스에서, 진단 근거는 로그에서 확인합니다.</p>
+<div class="summary"><span><b>1</b> Trace</span><span><b>10</b> Spans</span><span><b>10</b> Span Events</span><span><b>5</b> Logs</span><code>demo-001</code></div>
+<div class="book">
+<input class="pick" type="radio" name="turn" id="q1" aria-label="1차 실패 재현" checked><input class="pick" type="radio" name="turn" id="q2" aria-label="2차 테스트 조회" ><input class="pick" type="radio" name="turn" id="q3" aria-label="3차 기준 조회" ><input class="pick" type="radio" name="turn" id="q4" aria-label="4차 구현 검색" ><input class="pick" type="radio" name="turn" id="q5" aria-label="5차 진단 보고" >
+<nav><label class="tab t1" for="q1"><small>01</small> 실패 재현</label><label class="tab t2" for="q2"><small>02</small> 테스트 조회</label><label class="tab t3" for="q3"><small>03</small> 기준 조회</label><label class="tab t4" for="q4"><small>04</small> 구현 검색</label><label class="tab t5" for="q5"><small>05</small> 진단 보고</label></nav>
+<article id="a1">
+    <header class="cap"><div><div class="eyebrow">ROUND &nbsp; 01 / 05</div><h2>도구는 성공했고 테스트는 실패했다</h2></div><div class="count"><b>2</b>개 메시지</div></header>
+    <p class="lead">30분을 기대한 테스트가 3분을 반환합니다. 단언 실패는 분석의 단서입니다. 도구가 이 결과를 정상적으로 수집했으므로 span은 Unset입니다.</p>
+    <div class="ev"><div><div class="capname">SPAN EVENT · 모델 입력 준비</div><div class="refs"><code>lab.input.ready</code> <em>없음</em></div></div><div><div class="capname">SPAN EVENT · 루트 행동 결정</div><div class="refs"><code>decision</code> <b>tool</b></div></div></div>
+    <div class="pair">
+        <section><div class="kicker"><strong>TRACE</strong> Span과 Attribute</div><h3><code>model</code><span class="edge">→</span><code>run_test</code></h3><p>모델 span · <code>model</code></p><dl><div class="row"><dt>lab.round</dt><dd>1</dd></div><div class="row"><dt>lab.attempt</dt><dd>1</dd></div><div class="row"><dt>lab.message_count</dt><dd>2</dd></div><div class="row"><dt>lab.finish_reason</dt><dd>tool_calls</dd></div></dl><p class="sub">도구 span · <code>run_test</code></p><dl><div class="row"><dt>lab.execution_status</dt><dd>success</dd></div><div class="row"><dt>lab.evidence.id</dt><dd>E01</dd></div><div class="row"><dt>lab.test.status</dt><dd>failed</dd></div></dl></section>
+        <section class="log"><div class="kicker"><strong>LOG</strong> lab.evidence</div><h3><mark>E01</mark> 기대 30분 · 실제 3분</h3><p>test_review.py · 24행</p><dl><div class="row"><dt>expected_minutes</dt><dd>30</dd></div><div class="row"><dt>actual_minutes</dt><dd>3</dd></div></dl>
+        <p class="result">E01을 2차 요청에 포함합니다.</p>
+        </section>
+    </div>
+    <div class="join"><span>두 기록의 연결</span><span>같은 traceId 안에서 로그의 <code>spanId</code>와 도구 span의 ID가 일치합니다.</span><code>bc00000000000001</code></div>
+    <details class="points"><summary>1차 SDK 호출 순서<small>직접 계측</small></summary>
+    <ol><li><div><strong>Agent Controller</strong><span>분석 시작</span></div><p><code>analysis</code>를 열고 모드와 실행 ID를 기록합니다. 5차 보고서가 나올 때까지 이 span을 유지합니다.</p></li><li><div><strong>LLM Client</strong><span>호출 직전</span></div><p><code>model</code>을 열고 1차 첫 시도와 메시지 2개를 기록합니다. <code>lab.input.ready</code>에 <code>[]</code>를 넣습니다.</p></li><li><div><strong>LLM Client</strong><span>응답 수신</span></div><p>M03 도구 요청을 받으면 <code>lab.finish_reason=tool_calls</code>을 기록하고 <code>model</code>을 닫습니다.</p></li><li><div><strong>Agent Controller</strong><span>도구 선택</span></div><p>M03의 호출 ID와 요청 형식을 확인합니다. 루트에 <code>decision</code> 이벤트로 <code>tool</code>을 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>도구 시작</span></div><p><code>run_test</code>을 열고 인자를 검증한 뒤 실행합니다. 도구 실행 상태를 기록합니다. 단언 실패는 <code>lab.test.status=failed</code>로 따로 남깁니다.</p></li><li><div><strong>Tool Manager</strong><span>종료 직전</span></div><p>Controller가 배정한 <code>E01</code>를 속성에 넣고 <code>lab.evidence</code> 로그를 남깁니다. 도구 span을 닫고 M04와 근거 ID를 반환합니다.</p></li></ol><div class="auto"><strong>SDK가 자동으로 연결하는 값</strong><p>도구 안에서 발행한 로그의 span ID는 <code>bc00000000000001</code>입니다. 도구가 반환된 뒤 발행하면 <code>analysis</code>에 연결됩니다.</p></div>
+    </details>
+    <div class="folds"><details class="span"><summary>모델·도구 span과 입력 이벤트<small>JSON</small></summary><pre>[
+  {
+    "traceId": "9a727653e6fa409eb590f02d58fde31a",
+    "spanId": "bb00000000000001",
+    "parentSpanId": "ba00000000000001",
+    "name": "model",
+    "kind": 1,
+    "startTimeUnixNano": "1798675200005000000",
+    "endTimeUnixNano": "1798675200055000000",
+    "attributes": {
+      "lab.round": 1,
+      "lab.attempt": 1,
+      "lab.message_count": 2,
+      "lab.finish_reason": "tool_calls"
+    },
+    "events": [
+      {
+        "attributes": {
+          "lab.evidence.ids": []
+        },
+        "name": "lab.input.ready",
+        "timeUnixNano": "1798675200006000000"
+      }
+    ],
+    "status": {},
+    "flags": 257
+  },
+  {
+    "traceId": "9a727653e6fa409eb590f02d58fde31a",
+    "spanId": "bc00000000000001",
+    "parentSpanId": "ba00000000000001",
+    "name": "run_test",
+    "kind": 1,
+    "startTimeUnixNano": "1798675200065000000",
+    "endTimeUnixNano": "1798675200090000000",
+    "attributes": {
+      "lab.round": 1,
+      "lab.attempt": 1,
+      "lab.execution_status": "success",
+      "lab.test.status": "failed",
+      "lab.evidence.id": "E01"
+    },
+    "status": {},
+    "flags": 257
+  }
+]</pre></details><details class="event"><summary>루트의 행동 결정 이벤트<small>JSON</small></summary><pre>{
+  "attributes": {
+    "lab.round": 1,
+    "lab.action": "tool"
+  },
+  "name": "decision",
+  "timeUnixNano": "1798675200060000000"
+}</pre></details><details class="record"><summary>근거 로그<small>JSON</small></summary><pre>{
+  "timeUnixNano": "1798675200085000000",
+  "observedTimeUnixNano": "1798675200085000000",
+  "severityNumber": 9,
+  "severityText": "INFO",
+  "body": {
+    "source_id": "test_review.py",
+    "lines": [
+      24,
+      24
+    ],
+    "facts": {
+      "expected_minutes": 30,
+      "actual_minutes": 3
+    }
+  },
+  "eventName": "lab.evidence",
+  "attributes": {
+    "lab.run_id": "demo-001",
+    "lab.source.fixture": "llm-memory-requests.json",
+    "lab.source.revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+    "lab.round": 1,
+    "lab.attempt": 1,
+    "lab.tool.name": "run_test",
+    "lab.evidence.id": "E01",
+    "lab.execution_status": "success"
+  },
+  "flags": 1,
+  "traceId": "9a727653e6fa409eb590f02d58fde31a",
+  "spanId": "bc00000000000001"
+}</pre></details></div>
+    <div class="nav"><span>모의 데이터 · 시각은 합성 · 사용량 미측정</span><label for="q2">2차로 이동 →</label></div>
+    </article><article id="a2">
+    <header class="cap"><div><div class="eyebrow">ROUND &nbsp; 02 / 05</div><h2>3분과 30분의 차이를 찾았다</h2></div><div class="count"><b>4</b>개 메시지</div></header>
+    <p class="lead">Bot 리뷰는 PR 생성 3분 뒤, 첫 사람 리뷰는 30분 뒤에 있었습니다. 두 시각만으로 어떤 값이 옳은지는 판단할 수 없습니다.</p>
+    <div class="ev"><div><div class="capname">SPAN EVENT · 모델 입력 준비</div><div class="refs"><code>lab.input.ready</code> <b>E01</b></div></div><div><div class="capname">SPAN EVENT · 루트 행동 결정</div><div class="refs"><code>decision</code> <b>tool</b></div></div></div>
+    <div class="pair">
+        <section><div class="kicker"><strong>TRACE</strong> Span과 Attribute</div><h3><code>model</code><span class="edge">→</span><code>read_file</code></h3><p>모델 span · <code>model</code></p><dl><div class="row"><dt>lab.round</dt><dd>2</dd></div><div class="row"><dt>lab.attempt</dt><dd>1</dd></div><div class="row"><dt>lab.message_count</dt><dd>4</dd></div><div class="row"><dt>lab.finish_reason</dt><dd>tool_calls</dd></div></dl><p class="sub">도구 span · <code>read_file</code></p><dl><div class="row"><dt>lab.execution_status</dt><dd>success</dd></div><div class="row"><dt>lab.evidence.id</dt><dd>E02</dd></div></dl></section>
+        <section class="log"><div class="kicker"><strong>LOG</strong> lab.evidence</div><h3><mark>E02</mark> 생성 10:00 · Bot 10:03 · 사람 10:30</h3><p>test_review.py · 15~24행</p><dl><div class="row"><dt>created_at</dt><dd>10:00</dd></div><div class="row"><dt>first_bot_at</dt><dd>10:03</dd></div><div class="row"><dt>first_human_at</dt><dd>10:30</dd></div></dl>
+        <p class="result">E02에서 발견한 함수명은 4차 검색에도 쓰입니다.</p>
+        </section>
+    </div>
+    <div class="join"><span>두 기록의 연결</span><span>같은 traceId 안에서 로그의 <code>spanId</code>와 도구 span의 ID가 일치합니다.</span><code>bc00000000000002</code></div>
+    <details class="points"><summary>2차 SDK 호출 순서<small>직접 계측</small></summary>
+    <ol><li><div><strong>Agent Controller</strong><span>입력 확정</span></div><p><code>analysis</code> 안에서 한도를 확인하고 M01~M04를 복사합니다. 이력과 근거의 연결도 함께 확정합니다.</p></li><li><div><strong>LLM Client</strong><span>호출 직전</span></div><p><code>model</code>을 열고 2차 첫 시도와 메시지 4개를 기록합니다. <code>lab.input.ready</code>에 <code>[E01]</code>를 넣습니다.</p></li><li><div><strong>LLM Client</strong><span>응답 수신</span></div><p>M05 도구 요청을 받으면 <code>lab.finish_reason=tool_calls</code>을 기록하고 <code>model</code>을 닫습니다.</p></li><li><div><strong>Agent Controller</strong><span>도구 선택</span></div><p>M05의 호출 ID와 요청 형식을 확인합니다. 루트에 <code>decision</code> 이벤트로 <code>tool</code>을 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>도구 시작</span></div><p><code>read_file</code>을 열고 인자를 검증한 뒤 실행합니다. 도구 실행 상태를 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>종료 직전</span></div><p>Controller가 배정한 <code>E02</code>를 속성에 넣고 <code>lab.evidence</code> 로그를 남깁니다. 도구 span을 닫고 M06와 근거 ID를 반환합니다.</p></li></ol><div class="auto"><strong>SDK가 자동으로 연결하는 값</strong><p>도구 안에서 발행한 로그의 span ID는 <code>bc00000000000002</code>입니다. 도구가 반환된 뒤 발행하면 <code>analysis</code>에 연결됩니다.</p></div>
+    </details>
+    <div class="folds"><details class="span"><summary>모델·도구 span과 입력 이벤트<small>JSON</small></summary><pre>[
+  {
+    "traceId": "9a727653e6fa409eb590f02d58fde31a",
+    "spanId": "bb00000000000002",
+    "parentSpanId": "ba00000000000001",
+    "name": "model",
+    "kind": 1,
+    "startTimeUnixNano": "1798675200105000000",
+    "endTimeUnixNano": "1798675200155000000",
+    "attributes": {
+      "lab.round": 2,
+      "lab.attempt": 1,
+      "lab.message_count": 4,
+      "lab.finish_reason": "tool_calls"
+    },
+    "events": [
+      {
+        "attributes": {
+          "lab.evidence.ids": [
+            "E01"
+          ]
+        },
+        "name": "lab.input.ready",
+        "timeUnixNano": "1798675200106000000"
+      }
+    ],
+    "status": {},
+    "flags": 257
+  },
+  {
+    "traceId": "9a727653e6fa409eb590f02d58fde31a",
+    "spanId": "bc00000000000002",
+    "parentSpanId": "ba00000000000001",
+    "name": "read_file",
+    "kind": 1,
+    "startTimeUnixNano": "1798675200165000000",
+    "endTimeUnixNano": "1798675200190000000",
+    "attributes": {
+      "lab.round": 2,
+      "lab.attempt": 1,
+      "lab.execution_status": "success",
+      "lab.evidence.id": "E02"
+    },
+    "status": {},
+    "flags": 257
+  }
+]</pre></details><details class="event"><summary>루트의 행동 결정 이벤트<small>JSON</small></summary><pre>{
+  "attributes": {
+    "lab.round": 2,
+    "lab.action": "tool"
+  },
+  "name": "decision",
+  "timeUnixNano": "1798675200160000000"
+}</pre></details><details class="record"><summary>근거 로그<small>JSON</small></summary><pre>{
+  "timeUnixNano": "1798675200185000000",
+  "observedTimeUnixNano": "1798675200185000000",
+  "severityNumber": 9,
+  "severityText": "INFO",
+  "body": {
+    "source_id": "test_review.py",
+    "lines": [
+      15,
+      24
+    ],
+    "facts": {
+      "created_at": "10:00",
+      "first_bot_at": "10:03",
+      "first_human_at": "10:30"
+    }
+  },
+  "eventName": "lab.evidence",
+  "attributes": {
+    "lab.run_id": "demo-001",
+    "lab.source.fixture": "llm-memory-requests.json",
+    "lab.source.revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+    "lab.round": 2,
+    "lab.attempt": 1,
+    "lab.tool.name": "read_file",
+    "lab.evidence.id": "E02",
+    "lab.execution_status": "success"
+  },
+  "flags": 1,
+  "traceId": "9a727653e6fa409eb590f02d58fde31a",
+  "spanId": "bc00000000000002"
+}</pre></details></div>
+    <div class="nav"><span>모의 데이터 · 시각은 합성 · 사용량 미측정</span><label for="q3">3차로 이동 →</label></div>
+    </article><article id="a3">
+    <header class="cap"><div><div class="eyebrow">ROUND &nbsp; 03 / 05</div><h2>어떤 리뷰를 기준으로 삼을까?</h2></div><div class="count"><b>6</b>개 메시지</div></header>
+    <p class="lead">이번 입력에는 E01과 E02만 있습니다. read_spec이 반환한 KPI-001은 E03으로 기록하고 다음 요청부터 전달합니다.</p>
+    <div class="ev"><div><div class="capname">SPAN EVENT · 모델 입력 준비</div><div class="refs"><code>lab.input.ready</code> <b>E01</b> <b>E02</b></div></div><div><div class="capname">SPAN EVENT · 루트 행동 결정</div><div class="refs"><code>decision</code> <b>tool</b></div></div></div>
+    <div class="pair">
+        <section><div class="kicker"><strong>TRACE</strong> Span과 Attribute</div><h3><code>model</code><span class="edge">→</span><code>read_spec</code></h3><p>모델 span · <code>model</code></p><dl><div class="row"><dt>lab.round</dt><dd>3</dd></div><div class="row"><dt>lab.attempt</dt><dd>1</dd></div><div class="row"><dt>lab.message_count</dt><dd>6</dd></div><div class="row"><dt>lab.finish_reason</dt><dd>tool_calls</dd></div></dl><p class="sub">도구 span · <code>read_spec</code></p><dl><div class="row"><dt>lab.execution_status</dt><dd>success</dd></div><div class="row"><dt>lab.evidence.id</dt><dd>E03</dd></div></dl></section>
+        <section class="log"><div class="kicker"><strong>LOG</strong> lab.evidence</div><h3><mark>E03</mark> 첫 사람 리뷰만 인정 · Bot 제외</h3><p>KPI-001 · 리뷰 대기시간</p><dl><div class="row"><dt>first_human_only</dt><dd>true</dd></div><div class="row"><dt>exclude_bot</dt><dd>true</dd></div></dl>
+        <p class="result">E03을 4차와 5차에 넣고 최종 답변에서 인용합니다.</p>
+        </section>
+    </div>
+    <div class="join"><span>두 기록의 연결</span><span>같은 traceId 안에서 로그의 <code>spanId</code>와 도구 span의 ID가 일치합니다.</span><code>bc00000000000003</code></div>
+    <details class="points"><summary>3차 SDK 호출 순서<small>직접 계측</small></summary>
+    <ol><li><div><strong>Agent Controller</strong><span>입력 확정</span></div><p><code>analysis</code> 안에서 한도를 확인하고 M01~M06를 복사합니다. 이력과 근거의 연결도 함께 확정합니다.</p></li><li><div><strong>LLM Client</strong><span>호출 직전</span></div><p><code>model</code>을 열고 3차 첫 시도와 메시지 6개를 기록합니다. <code>lab.input.ready</code>에 <code>[E01, E02]</code>를 넣습니다.</p></li><li><div><strong>LLM Client</strong><span>응답 수신</span></div><p>M07 도구 요청을 받으면 <code>lab.finish_reason=tool_calls</code>을 기록하고 <code>model</code>을 닫습니다.</p></li><li><div><strong>Agent Controller</strong><span>도구 선택</span></div><p>M07의 호출 ID와 요청 형식을 확인합니다. 루트에 <code>decision</code> 이벤트로 <code>tool</code>을 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>도구 시작</span></div><p><code>read_spec</code>을 열고 인자를 검증한 뒤 실행합니다. 도구 실행 상태를 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>종료 직전</span></div><p>Controller가 배정한 <code>E03</code>를 속성에 넣고 <code>lab.evidence</code> 로그를 남깁니다. 도구 span을 닫고 M08와 근거 ID를 반환합니다.</p></li></ol><div class="auto"><strong>SDK가 자동으로 연결하는 값</strong><p>도구 안에서 발행한 로그의 span ID는 <code>bc00000000000003</code>입니다. 도구가 반환된 뒤 발행하면 <code>analysis</code>에 연결됩니다.</p></div>
+    </details>
+    <div class="folds"><details class="span"><summary>모델·도구 span과 입력 이벤트<small>JSON</small></summary><pre>[
+  {
+    "traceId": "9a727653e6fa409eb590f02d58fde31a",
+    "spanId": "bb00000000000003",
+    "parentSpanId": "ba00000000000001",
+    "name": "model",
+    "kind": 1,
+    "startTimeUnixNano": "1798675200205000000",
+    "endTimeUnixNano": "1798675200255000000",
+    "attributes": {
+      "lab.round": 3,
+      "lab.attempt": 1,
+      "lab.message_count": 6,
+      "lab.finish_reason": "tool_calls"
+    },
+    "events": [
+      {
+        "attributes": {
+          "lab.evidence.ids": [
+            "E01",
+            "E02"
+          ]
+        },
+        "name": "lab.input.ready",
+        "timeUnixNano": "1798675200206000000"
+      }
+    ],
+    "status": {},
+    "flags": 257
+  },
+  {
+    "traceId": "9a727653e6fa409eb590f02d58fde31a",
+    "spanId": "bc00000000000003",
+    "parentSpanId": "ba00000000000001",
+    "name": "read_spec",
+    "kind": 1,
+    "startTimeUnixNano": "1798675200265000000",
+    "endTimeUnixNano": "1798675200290000000",
+    "attributes": {
+      "lab.round": 3,
+      "lab.attempt": 1,
+      "lab.execution_status": "success",
+      "lab.evidence.id": "E03"
+    },
+    "status": {},
+    "flags": 257
+  }
+]</pre></details><details class="event"><summary>루트의 행동 결정 이벤트<small>JSON</small></summary><pre>{
+  "attributes": {
+    "lab.round": 3,
+    "lab.action": "tool"
+  },
+  "name": "decision",
+  "timeUnixNano": "1798675200260000000"
+}</pre></details><details class="record"><summary>근거 로그<small>JSON</small></summary><pre>{
+  "timeUnixNano": "1798675200285000000",
+  "observedTimeUnixNano": "1798675200285000000",
+  "severityNumber": 9,
+  "severityText": "INFO",
+  "body": {
+    "source_id": "KPI-001",
+    "facts": {
+      "first_human_only": true,
+      "exclude_bot": true
+    }
+  },
+  "eventName": "lab.evidence",
+  "attributes": {
+    "lab.run_id": "demo-001",
+    "lab.source.fixture": "llm-memory-requests.json",
+    "lab.source.revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+    "lab.round": 3,
+    "lab.attempt": 1,
+    "lab.tool.name": "read_spec",
+    "lab.evidence.id": "E03",
+    "lab.execution_status": "success"
+  },
+  "flags": 1,
+  "traceId": "9a727653e6fa409eb590f02d58fde31a",
+  "spanId": "bc00000000000003"
+}</pre></details></div>
+    <div class="nav"><span>모의 데이터 · 시각은 합성 · 사용량 미측정</span><label for="q4">4차로 이동 →</label></div>
+    </article><article id="a4">
+    <header class="cap"><div><div class="eyebrow">ROUND &nbsp; 04 / 05</div><h2>기준과 구현은 어디서 어긋났을까?</h2></div><div class="count"><b>8</b>개 메시지</div></header>
+    <p class="lead">4차 입력에 E03이 처음 포함됩니다. 구현은 사람과 Bot을 구분하기 전에 최솟값을 골랐습니다. 그 위치를 E04로 기록합니다.</p>
+    <div class="ev"><div><div class="capname">SPAN EVENT · 모델 입력 준비</div><div class="refs"><code>lab.input.ready</code> <b>E01</b> <b>E02</b> <b>E03</b></div></div><div><div class="capname">SPAN EVENT · 루트 행동 결정</div><div class="refs"><code>decision</code> <b>tool</b></div></div></div>
+    <div class="pair">
+        <section><div class="kicker"><strong>TRACE</strong> Span과 Attribute</div><h3><code>model</code><span class="edge">→</span><code>search_code</code></h3><p>모델 span · <code>model</code></p><dl><div class="row"><dt>lab.round</dt><dd>4</dd></div><div class="row"><dt>lab.attempt</dt><dd>1</dd></div><div class="row"><dt>lab.message_count</dt><dd>8</dd></div><div class="row"><dt>lab.finish_reason</dt><dd>tool_calls</dd></div></dl><p class="sub">도구 span · <code>search_code</code></p><dl><div class="row"><dt>lab.execution_status</dt><dd>success</dd></div><div class="row"><dt>lab.evidence.id</dt><dd>E04</dd></div></dl></section>
+        <section class="log"><div class="kicker"><strong>LOG</strong> lab.evidence</div><h3><mark>E04</mark> 유형을 걸러내기 전에 최솟값 선택</h3><p>review.py · 8~13행</p><dl><div class="row"><dt>aggregation</dt><dd>min</dd></div><div class="row"><dt>reviewer_filter_before_min</dt><dd>false</dd></div></dl>
+        <p class="result">검색 범위 8~13행 중 원인 위치는 9~12행입니다.</p>
+        </section>
+    </div>
+    <div class="join"><span>두 기록의 연결</span><span>같은 traceId 안에서 로그의 <code>spanId</code>와 도구 span의 ID가 일치합니다.</span><code>bc00000000000004</code></div>
+    <details class="points"><summary>4차 SDK 호출 순서<small>직접 계측</small></summary>
+    <ol><li><div><strong>Agent Controller</strong><span>입력 확정</span></div><p><code>analysis</code> 안에서 한도를 확인하고 M01~M08를 복사합니다. 이력과 근거의 연결도 함께 확정합니다.</p></li><li><div><strong>LLM Client</strong><span>호출 직전</span></div><p><code>model</code>을 열고 4차 첫 시도와 메시지 8개를 기록합니다. <code>lab.input.ready</code>에 <code>[E01, E02, E03]</code>를 넣습니다.</p></li><li><div><strong>LLM Client</strong><span>응답 수신</span></div><p>M09 도구 요청을 받으면 <code>lab.finish_reason=tool_calls</code>을 기록하고 <code>model</code>을 닫습니다.</p></li><li><div><strong>Agent Controller</strong><span>도구 선택</span></div><p>M09의 호출 ID와 요청 형식을 확인합니다. 루트에 <code>decision</code> 이벤트로 <code>tool</code>을 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>도구 시작</span></div><p><code>search_code</code>을 열고 인자를 검증한 뒤 실행합니다. 도구 실행 상태를 기록합니다.</p></li><li><div><strong>Tool Manager</strong><span>종료 직전</span></div><p>Controller가 배정한 <code>E04</code>를 속성에 넣고 <code>lab.evidence</code> 로그를 남깁니다. 도구 span을 닫고 M10와 근거 ID를 반환합니다.</p></li></ol><div class="auto"><strong>SDK가 자동으로 연결하는 값</strong><p>도구 안에서 발행한 로그의 span ID는 <code>bc00000000000004</code>입니다. 도구가 반환된 뒤 발행하면 <code>analysis</code>에 연결됩니다.</p></div>
+    </details>
+    <div class="folds"><details class="span"><summary>모델·도구 span과 입력 이벤트<small>JSON</small></summary><pre>[
+  {
+    "traceId": "9a727653e6fa409eb590f02d58fde31a",
+    "spanId": "bb00000000000004",
+    "parentSpanId": "ba00000000000001",
+    "name": "model",
+    "kind": 1,
+    "startTimeUnixNano": "1798675200305000000",
+    "endTimeUnixNano": "1798675200355000000",
+    "attributes": {
+      "lab.round": 4,
+      "lab.attempt": 1,
+      "lab.message_count": 8,
+      "lab.finish_reason": "tool_calls"
+    },
+    "events": [
+      {
+        "attributes": {
+          "lab.evidence.ids": [
+            "E01",
+            "E02",
+            "E03"
+          ]
+        },
+        "name": "lab.input.ready",
+        "timeUnixNano": "1798675200306000000"
+      }
+    ],
+    "status": {},
+    "flags": 257
+  },
+  {
+    "traceId": "9a727653e6fa409eb590f02d58fde31a",
+    "spanId": "bc00000000000004",
+    "parentSpanId": "ba00000000000001",
+    "name": "search_code",
+    "kind": 1,
+    "startTimeUnixNano": "1798675200365000000",
+    "endTimeUnixNano": "1798675200390000000",
+    "attributes": {
+      "lab.round": 4,
+      "lab.attempt": 1,
+      "lab.execution_status": "success",
+      "lab.evidence.id": "E04"
+    },
+    "status": {},
+    "flags": 257
+  }
+]</pre></details><details class="event"><summary>루트의 행동 결정 이벤트<small>JSON</small></summary><pre>{
+  "attributes": {
+    "lab.round": 4,
+    "lab.action": "tool"
+  },
+  "name": "decision",
+  "timeUnixNano": "1798675200360000000"
+}</pre></details><details class="record"><summary>근거 로그<small>JSON</small></summary><pre>{
+  "timeUnixNano": "1798675200385000000",
+  "observedTimeUnixNano": "1798675200385000000",
+  "severityNumber": 9,
+  "severityText": "INFO",
+  "body": {
+    "source_id": "review.py",
+    "lines": [
+      8,
+      13
+    ],
+    "facts": {
+      "aggregation": "min",
+      "reviewer_filter_before_min": false
+    }
+  },
+  "eventName": "lab.evidence",
+  "attributes": {
+    "lab.run_id": "demo-001",
+    "lab.source.fixture": "llm-memory-requests.json",
+    "lab.source.revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+    "lab.round": 4,
+    "lab.attempt": 1,
+    "lab.tool.name": "search_code",
+    "lab.evidence.id": "E04",
+    "lab.execution_status": "success"
+  },
+  "flags": 1,
+  "traceId": "9a727653e6fa409eb590f02d58fde31a",
+  "spanId": "bc00000000000004"
+}</pre></details></div>
+    <div class="nav"><span>모의 데이터 · 시각은 합성 · 사용량 미측정</span><label for="q5">5차로 이동 →</label></div>
+    </article><article id="a5">
+    <header class="cap"><div><div class="eyebrow">ROUND &nbsp; 05 / 05</div><h2>모델에 전달한 근거와 인용한 근거</h2></div><div class="count"><b>10</b>개 메시지</div></header>
+    <p class="lead">최종 요청에는 E01부터 E04까지 모두 담겼습니다. 답변에서 직접 언급한 출처는 E03과 E04입니다. 결론의 정확성은 별도 평가가 필요합니다.</p>
+    <div class="ev"><div><div class="capname">SPAN EVENT · 모델 입력 준비</div><div class="refs"><code>lab.input.ready</code> <b>E01</b> <b>E02</b> <b>E03</b> <b>E04</b></div></div><div><div class="capname">SPAN EVENT · 루트 행동 결정</div><div class="refs"><code>decision</code> <b>finish</b></div></div></div>
+    <div class="pair">
+        <section><div class="kicker"><strong>TRACE</strong> Span과 Attribute</div><h3><code>model</code><span class="edge">→</span><strong>종료</strong></h3><p>모델 span · <code>model</code></p><dl><div class="row"><dt>lab.round</dt><dd>5</dd></div><div class="row"><dt>lab.attempt</dt><dd>1</dd></div><div class="row"><dt>lab.message_count</dt><dd>10</dd></div><div class="row"><dt>lab.finish_reason</dt><dd>stop</dd></div></dl><p class="sub">루트 span · <code>analysis</code></p><dl><div class="row"><dt>lab.phase</dt><dd>completed</dd></div><div class="row"><dt>lab.stop_reason</dt><dd>stop</dd></div></dl></section>
+        <section class="log"><div class="kicker"><strong>LOG</strong> lab.report</div><h3><mark>최종 진단</mark> 사람 리뷰를 먼저 선별한 뒤 최솟값 계산</h3><p>E03 · KPI-001과 E04 · 9~12행</p><dl><div class="row"><dt>diagnosis_code</dt><dd>bot_review_included</dd></div><div class="row"><dt>evaluation_status</dt><dd>pending</dd></div></dl>
+        <p class="result">사람 리뷰가 없을 때의 반환 정책은 아직 미정입니다.</p>
+        </section>
+    </div>
+    <div class="join"><span>두 기록의 연결</span><span>같은 traceId 안에서 로그의 <code>spanId</code>와 루트 span의 ID가 일치합니다.</span><code>ba00000000000001</code></div>
+    <details class="points"><summary>5차 SDK 호출 순서<small>직접 계측</small></summary>
+    <ol><li><div><strong>Agent Controller</strong><span>입력 확정</span></div><p><code>analysis</code> 안에서 한도를 확인하고 M01~M10를 복사합니다. 이력과 근거의 연결도 함께 확정합니다.</p></li><li><div><strong>LLM Client</strong><span>호출 직전</span></div><p><code>model</code>을 열고 5차 첫 시도와 메시지 10개를 기록합니다. <code>lab.input.ready</code>에 <code>[E01, E02, E03, E04]</code>를 넣습니다.</p></li><li><div><strong>LLM Client</strong><span>응답 수신</span></div><p>M11 최종 응답을 받으면 <code>lab.finish_reason=stop</code>을 기록하고 <code>model</code>을 닫습니다.</p></li><li><div><strong>Agent Controller</strong><span>종료 선택</span></div><p>M11이 유효하고 대기 중인 도구가 없는지 확인한 뒤 루트에 <code>decision</code> 이벤트로 <code>finish</code>를 기록합니다.</p></li><li><div><strong>Agent Controller</strong><span>보고서 기록</span></div><p>루트에서 <code>lab.report</code> 로그를 발행합니다. 인용한 E03과 E04, 5차 모델 ID <code>bb00000000000005</code>를 본문에 넣습니다.</p></li><li><div><strong>Agent Controller</strong><span>분석 종료</span></div><p><code>completed</code>와 <code>stop</code>, 모델 5회·도구 4회·재시도 0회·외부 전송 0회를 기록하고 <code>analysis</code>를 닫습니다.</p></li></ol><div class="auto"><strong>SDK가 자동으로 연결하는 값</strong><p>보고서 로그의 span ID는 루트의 ID입니다. 본문에 넣는 5차 모델 ID는 LLM Client가 전달합니다.</p></div>
+    </details>
+    <div class="folds"><details class="span"><summary>마지막 모델 span과 입력 이벤트<small>JSON</small></summary><pre>[
+  {
+    "traceId": "9a727653e6fa409eb590f02d58fde31a",
+    "spanId": "bb00000000000005",
+    "parentSpanId": "ba00000000000001",
+    "name": "model",
+    "kind": 1,
+    "startTimeUnixNano": "1798675200405000000",
+    "endTimeUnixNano": "1798675200455000000",
+    "attributes": {
+      "lab.round": 5,
+      "lab.attempt": 1,
+      "lab.message_count": 10,
+      "lab.finish_reason": "stop"
+    },
+    "events": [
+      {
+        "attributes": {
+          "lab.evidence.ids": [
+            "E01",
+            "E02",
+            "E03",
+            "E04"
+          ]
+        },
+        "name": "lab.input.ready",
+        "timeUnixNano": "1798675200406000000"
+      }
+    ],
+    "status": {},
+    "flags": 257
+  }
+]</pre></details><details class="event"><summary>루트의 행동 결정 이벤트<small>JSON</small></summary><pre>{
+  "attributes": {
+    "lab.round": 5,
+    "lab.action": "finish"
+  },
+  "name": "decision",
+  "timeUnixNano": "1798675200460000000"
+}</pre></details><details class="record"><summary>최종 진단 로그<small>JSON</small></summary><pre>{
+  "timeUnixNano": "1798675200465000000",
+  "observedTimeUnixNano": "1798675200465000000",
+  "severityNumber": 9,
+  "severityText": "INFO",
+  "body": {
+    "model_span_id": "bb00000000000005",
+    "diagnosis_code": "bot_review_included",
+    "suggestion_code": "filter_humans_before_min",
+    "cited_sources": [
+      {
+        "evidence_id": "E03"
+      },
+      {
+        "evidence_id": "E04",
+        "lines": [
+          9,
+          12
+        ]
+      }
+    ],
+    "open_question": "no_human_review",
+    "evaluation_status": "pending"
+  },
+  "eventName": "lab.report",
+  "attributes": {
+    "lab.run_id": "demo-001",
+    "lab.source.fixture": "llm-memory-requests.json",
+    "lab.source.revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+    "lab.round": 5
+  },
+  "flags": 1,
+  "traceId": "9a727653e6fa409eb590f02d58fde31a",
+  "spanId": "ba00000000000001"
+}</pre></details></div>
+    <div class="nav"><span>모의 데이터 · 시각은 합성 · 사용량 미측정</span><label for="q1">1차로 돌아가기 ↺</label></div>
+    </article>
+</div>
+<section class="help">
+<h3>이 기록을 읽는 방법</h3>
+<p>각 차수의 입력은 도구를 호출하기 전에 결정됩니다. 모델 요청과 도구 실행은 분석 루트를 부모로 둔 별개의 span입니다. 새로 얻은 근거는 다음 차수의 입력부터 확인하세요. 조회와 입력 포함, 최종 답변에서의 인용은 서로 다른 사실입니다.</p>
+<p>이 화면은 합성 자료를 사용한 OpenTelemetry SDK 출력에서 속성과 본문의 자료형 표기를 풀어 표시합니다. 모든 span과 로그는 같은 traceId를 공유합니다. 각 탭에서 SDK 호출 순서를 펼치면 연결을 만드는 위치를 확인할 수 있습니다. 외부 모델을 호출하거나 별도 DB에 쓰지 않았습니다.</p>
+<details class="root"><summary>분석 전체의 루트 span<small>JSON</small></summary><pre>{
+  "traceId": "9a727653e6fa409eb590f02d58fde31a",
+  "spanId": "ba00000000000001",
+  "name": "analysis",
+  "kind": 1,
+  "startTimeUnixNano": "1798675200000000000",
+  "endTimeUnixNano": "1798675200470000000",
+  "attributes": {
+    "lab.run_id": "demo-001",
+    "lab.mode": "mock",
+    "lab.phase": "completed",
+    "lab.stop_reason": "stop",
+    "lab.model_attempts": 5,
+    "lab.external_requests": 0,
+    "lab.tool_attempts": 4,
+    "lab.retry_count": 0,
+    "lab.source.fixture": "llm-memory-requests.json",
+    "lab.source.revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10"
+  },
+  "events": [
+    {
+      "attributes": {
+        "lab.round": 1,
+        "lab.action": "tool"
+      },
+      "name": "decision",
+      "timeUnixNano": "1798675200060000000"
+    },
+    {
+      "attributes": {
+        "lab.round": 2,
+        "lab.action": "tool"
+      },
+      "name": "decision",
+      "timeUnixNano": "1798675200160000000"
+    },
+    {
+      "attributes": {
+        "lab.round": 3,
+        "lab.action": "tool"
+      },
+      "name": "decision",
+      "timeUnixNano": "1798675200260000000"
+    },
+    {
+      "attributes": {
+        "lab.round": 4,
+        "lab.action": "tool"
+      },
+      "name": "decision",
+      "timeUnixNano": "1798675200360000000"
+    },
+    {
+      "attributes": {
+        "lab.round": 5,
+        "lab.action": "finish"
+      },
+      "name": "decision",
+      "timeUnixNano": "1798675200460000000"
+    }
+  ],
+  "status": {},
+  "flags": 257
+}</pre></details>
+</section>
+<footer>테스트 실패 분석 실습 &nbsp; / &nbsp; 원본 프롬프트·코드·도구 응답은 계측에서 제외</footer></main></body></html>

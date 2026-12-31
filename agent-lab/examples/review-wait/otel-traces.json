@@ -1,0 +1,649 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "agent-lab"
+            }
+          },
+          {
+            "key": "lab.synthetic",
+            "value": {
+              "boolValue": true
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "agent-lab.design",
+            "version": "1.0.0"
+          },
+          "spans": [
+            {
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "ba00000000000001",
+              "name": "analysis",
+              "kind": 1,
+              "startTimeUnixNano": "1798675200000000000",
+              "endTimeUnixNano": "1798675200470000000",
+              "attributes": [
+                {
+                  "key": "lab.run_id",
+                  "value": {
+                    "stringValue": "demo-001"
+                  }
+                },
+                {
+                  "key": "lab.mode",
+                  "value": {
+                    "stringValue": "mock"
+                  }
+                },
+                {
+                  "key": "lab.phase",
+                  "value": {
+                    "stringValue": "completed"
+                  }
+                },
+                {
+                  "key": "lab.stop_reason",
+                  "value": {
+                    "stringValue": "stop"
+                  }
+                },
+                {
+                  "key": "lab.model_attempts",
+                  "value": {
+                    "intValue": 5
+                  }
+                },
+                {
+                  "key": "lab.external_requests",
+                  "value": {
+                    "intValue": 0
+                  }
+                },
+                {
+                  "key": "lab.tool_attempts",
+                  "value": {
+                    "intValue": 4
+                  }
+                },
+                {
+                  "key": "lab.retry_count",
+                  "value": {
+                    "intValue": 0
+                  }
+                },
+                {
+                  "key": "lab.source.fixture",
+                  "value": {
+                    "stringValue": "llm-memory-requests.json"
+                  }
+                },
+                {
+                  "key": "lab.source.revision",
+                  "value": {
+                    "stringValue": "0cbc006944b5fb4e2df83a893addbbd56930fd10"
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "lab.round",
+                      "value": {
+                        "intValue": 1
+                      }
+                    },
+                    {
+                      "key": "lab.action",
+                      "value": {
+                        "stringValue": "tool"
+                      }
+                    }
+                  ],
+                  "name": "decision",
+                  "timeUnixNano": "1798675200060000000"
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "lab.round",
+                      "value": {
+                        "intValue": 2
+                      }
+                    },
+                    {
+                      "key": "lab.action",
+                      "value": {
+                        "stringValue": "tool"
+                      }
+                    }
+                  ],
+                  "name": "decision",
+                  "timeUnixNano": "1798675200160000000"
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "lab.round",
+                      "value": {
+                        "intValue": 3
+                      }
+                    },
+                    {
+                      "key": "lab.action",
+                      "value": {
+                        "stringValue": "tool"
+                      }
+                    }
+                  ],
+                  "name": "decision",
+                  "timeUnixNano": "1798675200260000000"
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "lab.round",
+                      "value": {
+                        "intValue": 4
+                      }
+                    },
+                    {
+                      "key": "lab.action",
+                      "value": {
+                        "stringValue": "tool"
+                      }
+                    }
+                  ],
+                  "name": "decision",
+                  "timeUnixNano": "1798675200360000000"
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "lab.round",
+                      "value": {
+                        "intValue": 5
+                      }
+                    },
+                    {
+                      "key": "lab.action",
+                      "value": {
+                        "stringValue": "finish"
+                      }
+                    }
+                  ],
+                  "name": "decision",
+                  "timeUnixNano": "1798675200460000000"
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bb00000000000001",
+              "parentSpanId": "ba00000000000001",
+              "name": "model",
+              "kind": 1,
+              "startTimeUnixNano": "1798675200005000000",
+              "endTimeUnixNano": "1798675200055000000",
+              "attributes": [
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "lab.message_count",
+                  "value": {
+                    "intValue": 2
+                  }
+                },
+                {
+                  "key": "lab.finish_reason",
+                  "value": {
+                    "stringValue": "tool_calls"
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "lab.evidence.ids",
+                      "value": {
+                        "arrayValue": {
+                          "values": []
+                        }
+                      }
+                    }
+                  ],
+                  "name": "lab.input.ready",
+                  "timeUnixNano": "1798675200006000000"
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bc00000000000001",
+              "parentSpanId": "ba00000000000001",
+              "name": "run_test",
+              "kind": 1,
+              "startTimeUnixNano": "1798675200065000000",
+              "endTimeUnixNano": "1798675200090000000",
+              "attributes": [
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "lab.execution_status",
+                  "value": {
+                    "stringValue": "success"
+                  }
+                },
+                {
+                  "key": "lab.test.status",
+                  "value": {
+                    "stringValue": "failed"
+                  }
+                },
+                {
+                  "key": "lab.evidence.id",
+                  "value": {
+                    "stringValue": "E01"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bb00000000000002",
+              "parentSpanId": "ba00000000000001",
+              "name": "model",
+              "kind": 1,
+              "startTimeUnixNano": "1798675200105000000",
+              "endTimeUnixNano": "1798675200155000000",
+              "attributes": [
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": 2
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "lab.message_count",
+                  "value": {
+                    "intValue": 4
+                  }
+                },
+                {
+                  "key": "lab.finish_reason",
+                  "value": {
+                    "stringValue": "tool_calls"
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "lab.evidence.ids",
+                      "value": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "E01"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "name": "lab.input.ready",
+                  "timeUnixNano": "1798675200106000000"
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bc00000000000002",
+              "parentSpanId": "ba00000000000001",
+              "name": "read_file",
+              "kind": 1,
+              "startTimeUnixNano": "1798675200165000000",
+              "endTimeUnixNano": "1798675200190000000",
+              "attributes": [
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": 2
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "lab.execution_status",
+                  "value": {
+                    "stringValue": "success"
+                  }
+                },
+                {
+                  "key": "lab.evidence.id",
+                  "value": {
+                    "stringValue": "E02"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bb00000000000003",
+              "parentSpanId": "ba00000000000001",
+              "name": "model",
+              "kind": 1,
+              "startTimeUnixNano": "1798675200205000000",
+              "endTimeUnixNano": "1798675200255000000",
+              "attributes": [
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": 3
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "lab.message_count",
+                  "value": {
+                    "intValue": 6
+                  }
+                },
+                {
+                  "key": "lab.finish_reason",
+                  "value": {
+                    "stringValue": "tool_calls"
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "lab.evidence.ids",
+                      "value": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "E01"
+                            },
+                            {
+                              "stringValue": "E02"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "name": "lab.input.ready",
+                  "timeUnixNano": "1798675200206000000"
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bc00000000000003",
+              "parentSpanId": "ba00000000000001",
+              "name": "read_spec",
+              "kind": 1,
+              "startTimeUnixNano": "1798675200265000000",
+              "endTimeUnixNano": "1798675200290000000",
+              "attributes": [
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": 3
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "lab.execution_status",
+                  "value": {
+                    "stringValue": "success"
+                  }
+                },
+                {
+                  "key": "lab.evidence.id",
+                  "value": {
+                    "stringValue": "E03"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bb00000000000004",
+              "parentSpanId": "ba00000000000001",
+              "name": "model",
+              "kind": 1,
+              "startTimeUnixNano": "1798675200305000000",
+              "endTimeUnixNano": "1798675200355000000",
+              "attributes": [
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": 4
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "lab.message_count",
+                  "value": {
+                    "intValue": 8
+                  }
+                },
+                {
+                  "key": "lab.finish_reason",
+                  "value": {
+                    "stringValue": "tool_calls"
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "lab.evidence.ids",
+                      "value": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "E01"
+                            },
+                            {
+                              "stringValue": "E02"
+                            },
+                            {
+                              "stringValue": "E03"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "name": "lab.input.ready",
+                  "timeUnixNano": "1798675200306000000"
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bc00000000000004",
+              "parentSpanId": "ba00000000000001",
+              "name": "search_code",
+              "kind": 1,
+              "startTimeUnixNano": "1798675200365000000",
+              "endTimeUnixNano": "1798675200390000000",
+              "attributes": [
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": 4
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "lab.execution_status",
+                  "value": {
+                    "stringValue": "success"
+                  }
+                },
+                {
+                  "key": "lab.evidence.id",
+                  "value": {
+                    "stringValue": "E04"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "9a727653e6fa409eb590f02d58fde31a",
+              "spanId": "bb00000000000005",
+              "parentSpanId": "ba00000000000001",
+              "name": "model",
+              "kind": 1,
+              "startTimeUnixNano": "1798675200405000000",
+              "endTimeUnixNano": "1798675200455000000",
+              "attributes": [
+                {
+                  "key": "lab.round",
+                  "value": {
+                    "intValue": 5
+                  }
+                },
+                {
+                  "key": "lab.attempt",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "lab.message_count",
+                  "value": {
+                    "intValue": 10
+                  }
+                },
+                {
+                  "key": "lab.finish_reason",
+                  "value": {
+                    "stringValue": "stop"
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "lab.evidence.ids",
+                      "value": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "stringValue": "E01"
+                            },
+                            {
+                              "stringValue": "E02"
+                            },
+                            {
+                              "stringValue": "E03"
+                            },
+                            {
+                              "stringValue": "E04"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "name": "lab.input.ready",
+                  "timeUnixNano": "1798675200406000000"
+                }
+              ],
+              "status": {},
+              "flags": 257
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

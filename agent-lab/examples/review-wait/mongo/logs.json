@@ -1,0 +1,213 @@
+[
+  {
+    "_id": "9a727653e6fa409eb590f02d58fde31a:bc00000000000001:lab.evidence",
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "span_id": "bc00000000000001",
+    "resource": {
+      "service": "agent-lab",
+      "schema_version": "1.0.0"
+    },
+    "scope_name": "agent-lab.design",
+    "scope_version": "1.0.0",
+    "flags": 1,
+    "a": {
+      "run_id": "demo-001",
+      "source_fixture": "llm-memory-requests.json",
+      "source_revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+      "round": 1,
+      "attempt": 1,
+      "evidence_id": "E01",
+      "execution_status": "success",
+      "tool_name": "run_test"
+    },
+    "event_name": "lab.evidence",
+    "time_ns": {
+      "$numberLong": "1798675200085000000"
+    },
+    "observed_ns": {
+      "$numberLong": "1798675200085000000"
+    },
+    "severity_number": 9,
+    "severity_text": "INFO",
+    "body": {
+      "source_id": "test_review.py",
+      "lines": [
+        24,
+        24
+      ],
+      "facts": {
+        "expected_minutes": 30,
+        "actual_minutes": 3
+      }
+    }
+  },
+  {
+    "_id": "9a727653e6fa409eb590f02d58fde31a:bc00000000000002:lab.evidence",
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "span_id": "bc00000000000002",
+    "resource": {
+      "service": "agent-lab",
+      "schema_version": "1.0.0"
+    },
+    "scope_name": "agent-lab.design",
+    "scope_version": "1.0.0",
+    "flags": 1,
+    "a": {
+      "run_id": "demo-001",
+      "source_fixture": "llm-memory-requests.json",
+      "source_revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+      "round": 2,
+      "attempt": 1,
+      "evidence_id": "E02",
+      "execution_status": "success",
+      "tool_name": "read_file"
+    },
+    "event_name": "lab.evidence",
+    "time_ns": {
+      "$numberLong": "1798675200185000000"
+    },
+    "observed_ns": {
+      "$numberLong": "1798675200185000000"
+    },
+    "severity_number": 9,
+    "severity_text": "INFO",
+    "body": {
+      "source_id": "test_review.py",
+      "lines": [
+        15,
+        24
+      ],
+      "facts": {
+        "created_at": "10:00",
+        "first_bot_at": "10:03",
+        "first_human_at": "10:30"
+      }
+    }
+  },
+  {
+    "_id": "9a727653e6fa409eb590f02d58fde31a:bc00000000000003:lab.evidence",
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "span_id": "bc00000000000003",
+    "resource": {
+      "service": "agent-lab",
+      "schema_version": "1.0.0"
+    },
+    "scope_name": "agent-lab.design",
+    "scope_version": "1.0.0",
+    "flags": 1,
+    "a": {
+      "run_id": "demo-001",
+      "source_fixture": "llm-memory-requests.json",
+      "source_revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+      "round": 3,
+      "attempt": 1,
+      "evidence_id": "E03",
+      "execution_status": "success",
+      "tool_name": "read_spec"
+    },
+    "event_name": "lab.evidence",
+    "time_ns": {
+      "$numberLong": "1798675200285000000"
+    },
+    "observed_ns": {
+      "$numberLong": "1798675200285000000"
+    },
+    "severity_number": 9,
+    "severity_text": "INFO",
+    "body": {
+      "source_id": "KPI-001",
+      "facts": {
+        "first_human_only": true,
+        "exclude_bot": true
+      }
+    }
+  },
+  {
+    "_id": "9a727653e6fa409eb590f02d58fde31a:bc00000000000004:lab.evidence",
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "span_id": "bc00000000000004",
+    "resource": {
+      "service": "agent-lab",
+      "schema_version": "1.0.0"
+    },
+    "scope_name": "agent-lab.design",
+    "scope_version": "1.0.0",
+    "flags": 1,
+    "a": {
+      "run_id": "demo-001",
+      "source_fixture": "llm-memory-requests.json",
+      "source_revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+      "round": 4,
+      "attempt": 1,
+      "evidence_id": "E04",
+      "execution_status": "success",
+      "tool_name": "search_code"
+    },
+    "event_name": "lab.evidence",
+    "time_ns": {
+      "$numberLong": "1798675200385000000"
+    },
+    "observed_ns": {
+      "$numberLong": "1798675200385000000"
+    },
+    "severity_number": 9,
+    "severity_text": "INFO",
+    "body": {
+      "source_id": "review.py",
+      "lines": [
+        8,
+        13
+      ],
+      "facts": {
+        "aggregation": "min",
+        "reviewer_filter_before_min": false
+      }
+    }
+  },
+  {
+    "_id": "9a727653e6fa409eb590f02d58fde31a:ba00000000000001:lab.report",
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "span_id": "ba00000000000001",
+    "resource": {
+      "service": "agent-lab",
+      "schema_version": "1.0.0"
+    },
+    "scope_name": "agent-lab.design",
+    "scope_version": "1.0.0",
+    "flags": 1,
+    "a": {
+      "run_id": "demo-001",
+      "source_fixture": "llm-memory-requests.json",
+      "source_revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+      "round": 5
+    },
+    "event_name": "lab.report",
+    "time_ns": {
+      "$numberLong": "1798675200465000000"
+    },
+    "observed_ns": {
+      "$numberLong": "1798675200465000000"
+    },
+    "severity_number": 9,
+    "severity_text": "INFO",
+    "body": {
+      "model_span_id": "bb00000000000005",
+      "diagnosis_code": "bot_review_included",
+      "suggestion_code": "filter_humans_before_min",
+      "cited_sources": [
+        {
+          "evidence_id": "E03"
+        },
+        {
+          "evidence_id": "E04",
+          "lines": [
+            9,
+            12
+          ]
+        }
+      ],
+      "open_question": "no_human_review",
+      "evaluation_status": "pending"
+    }
+  }
+]

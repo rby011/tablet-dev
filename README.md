@@ -2,6 +2,16 @@
 
 태블릿에서 요청한 코드를 여러 개발 환경에서 실행하고 결과를 확인하는 저장소입니다.
 
+## Agent Observability Lab
+
+테스트 실패를 분석하는 에이전트를 예로 들어 LLM 호출, 도구 실행, 메모리와 OpenTelemetry 계측을 공부합니다. 현재는 설계 단계입니다.
+
+[실습 안내](./agent-lab/README.md) · [설계 결정 기록](./agent-lab/docs/decisions.md) · [5회 호출 예시](./agent-lab/docs/agent-loop.md) · [A안 · OTel 통합](./agent-lab/docs/otel-evidence.md) · [실험 결과](./agent-lab/experiments/2026-12-31.md)
+
+[OTel 공통 필드 사전](./agent-lab/docs/common-schema.md) · [KPI 산식과 모의 실행 결과](./agent-lab/docs/agent-kpis.md)
+
+저장소 전체의 작업 방식과 독립 리뷰 요청 기준은 [AGENTS.md](./AGENTS.md)에 있습니다.
+
 ## 한글 처리 테스트
 
 [smoke_test.py](./smoke_test.py)는 `태블릿 개발 확인`이라는 문장을 JSON으로 직렬화한 뒤 UTF-8 바이트로 변환합니다. 다시 문자열로 복원했을 때 원문과 정확히 일치하는지 검사합니다.

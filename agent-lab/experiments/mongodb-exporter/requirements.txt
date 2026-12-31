@@ -1,0 +1,5 @@
+grpcio==1.86.1
+opentelemetry-proto==1.46.2
+protobuf==7.37.1
+pymongo==4.20.3
+PyYAML==6.0.3

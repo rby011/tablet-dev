@@ -1,0 +1,287 @@
+{
+  "collector": {
+    "command": "otelcol-mongo",
+    "description": "Agent Lab Collector",
+    "version": "0.167.0"
+  },
+  "exporter": {
+    "name": "mongodb",
+    "module": "github.com/infosys-otel/otel-collector-mongodbexporter v0.0.0-20260324122054-cd49e94cdffd",
+    "stability": {
+      "logs": "Alpha",
+      "metrics": "Alpha",
+      "traces": "Alpha"
+    }
+  },
+  "binary_sha256": "471e1dc48ac1c278749e381c45aee0af8bc259db21c4564724487bbe76cb1dba",
+  "aggregations_sha256": "4c730ee8854e71492f4131cf676989dc11508aaec1d99c75639d294bab6445ba",
+  "mongodb": "7.0.50",
+  "control": {
+    "first": [
+      10,
+      10,
+      5
+    ],
+    "no_log_event_name": 5,
+    "raw_p08_rows": 0,
+    "replay": [
+      20,
+      20,
+      10
+    ]
+  },
+  "kpis": {
+    "K01": {
+      "p08": 1,
+      "direct": 1
+    },
+    "K02": {
+      "p08": 100.0,
+      "direct": 100.0
+    },
+    "K03": {
+      "p08": 470.0,
+      "direct": 470.0
+    },
+    "K04": {
+      "p08": [
+        5,
+        5
+      ],
+      "direct": [
+        5,
+        5
+      ]
+    },
+    "K05": {
+      "p08": 0,
+      "direct": {
+        "$numberLong": "0"
+      }
+    },
+    "K06": {
+      "p08": 4,
+      "direct": 4
+    },
+    "K07": {
+      "p08": 0.0,
+      "direct": 0.0
+    },
+    "K08": {
+      "p08": 0.0,
+      "direct": 0.0
+    },
+    "K09": {
+      "p08": 100.0,
+      "direct": 100.0
+    },
+    "K10": {
+      "p08": 100.0,
+      "direct": 100.0
+    },
+    "K11": {
+      "p08": [
+        30,
+        6.0,
+        5.0
+      ],
+      "direct": [
+        {
+          "$numberLong": "30"
+        },
+        6.0,
+        5.0
+      ]
+    },
+    "K12": {
+      "p08": 80.0,
+      "direct": 80.0
+    },
+    "K13": {
+      "p08": [
+        250.0,
+        100.0,
+        120.0
+      ],
+      "direct": [
+        250.0,
+        100.0,
+        120.0
+      ]
+    },
+    "K14": {
+      "p08": null,
+      "direct": null
+    },
+    "K15": {
+      "p08": null,
+      "direct": null
+    },
+    "K16": {
+      "p08": null,
+      "direct": null
+    },
+    "K17": {
+      "p08": 100.0,
+      "direct": 100.0
+    },
+    "K18": {
+      "p08": 50.0,
+      "direct": 50.0
+    },
+    "K19": {
+      "p08": 100.0,
+      "direct": 100.0
+    },
+    "K20": {
+      "p08": [
+        "bot_review_included",
+        "filter_humans_before_min",
+        "no_human_review"
+      ],
+      "direct": [
+        "bot_review_included",
+        "filter_humans_before_min",
+        "no_human_review"
+      ]
+    },
+    "K21": {
+      "p08": 0.0,
+      "direct": 0.0
+    },
+    "K22": {
+      "p08": null,
+      "direct": null
+    },
+    "K23": {
+      "p08": 100.0,
+      "direct": 100.0
+    },
+    "K24": {
+      "p08": 27,
+      "direct": {
+        "$numberLong": "27"
+      }
+    },
+    "K25": {
+      "p08": null,
+      "direct": null
+    },
+    "K26": {
+      "p08": 1,
+      "direct": 1
+    }
+  },
+  "unavailable": [
+    "K14",
+    "K15",
+    "K16",
+    "K22",
+    "K25"
+  ],
+  "direct": {
+    "first": [
+      10,
+      10,
+      5
+    ],
+    "replay": [
+      10,
+      10,
+      5
+    ],
+    "empty_metrics": {
+      "otel_metrics_exp_histogram": 0,
+      "otel_metrics_gauge": 0,
+      "otel_metrics_histogram": 0,
+      "otel_metrics_sum": 0,
+      "otel_metrics_summary": 0
+    },
+    "measure_fields_equal": 43,
+    "p08_sections_equal": [
+      "rounds",
+      "inputs",
+      "citations",
+      "kpis",
+      "protobuf_bytes",
+      "summary"
+    ],
+    "same_key_different_content": "acknowledged, original retained"
+  },
+  "late": {
+    "before": {
+      "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+      "ready": false,
+      "_id": "9a727653e6fa409eb590f02d58fde31a:ba00000000000001",
+      "root_id": "ba00000000000001",
+      "run_id": "demo-001",
+      "mode": "mock",
+      "synthetic": true,
+      "phase": "completed",
+      "stop_reason": "stop",
+      "schema_version": "1.0.0",
+      "service": "agent-lab",
+      "ended_ns": {
+        "$numberLong": "1798675200470000000"
+      },
+      "linked_logs": 4,
+      "expected_logs": 5,
+      "missing_input_links": 2,
+      "log_link_pct": 80.0,
+      "observed_models": 5,
+      "observed_tools": 4,
+      "external_requests": {
+        "$numberLong": "0"
+      },
+      "measures": null
+    },
+    "after_ready": true,
+    "after_pct": 100.0
+  },
+  "omit": {
+    "ready": true,
+    "phase": "completed",
+    "next_pct": 75.0,
+    "citation_pct": 50.0
+  },
+  "invalid": {
+    "ready": true,
+    "phase": "completed",
+    "reference_pct": 50.0,
+    "citation_pct": 50.0
+  },
+  "retry": {
+    "ready": true,
+    "phase": "completed",
+    "models": 6,
+    "rounds": 5,
+    "messages": {
+      "$numberLong": "36"
+    },
+    "retry_pct": 10.0,
+    "model_error_pct": 16.67
+  },
+  "truncated": {
+    "ready": true,
+    "phase": "failed",
+    "decisions": 4,
+    "citation_pct": null
+  },
+  "nano": {
+    "bson_dates_ms": 470.0,
+    "K03_ms": 470.000123
+  },
+  "usage_probe": {
+    "ready": true,
+    "phase": "completed",
+    "usage_coverage_pct": 60.0,
+    "input_tokens": {
+      "$numberLong": "600"
+    },
+    "output_tokens": {
+      "$numberLong": "15"
+    },
+    "cache_sample_count": 2,
+    "cache_read_pct": 50.0
+  }
+}

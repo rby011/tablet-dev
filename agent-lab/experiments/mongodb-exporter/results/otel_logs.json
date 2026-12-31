@@ -1,0 +1,341 @@
+[
+  {
+    "_id": {
+      "$oid": "6b35ecc9883670d20cc974df"
+    },
+    "timestamp": {
+      "$date": "2026-12-31T00:00:00.085Z"
+    },
+    "observed_timestamp": {
+      "$date": "2026-12-31T00:00:00.085Z"
+    },
+    "severity_number": 9,
+    "severity_text": "INFO",
+    "body": {
+      "source_id": "test_review.py",
+      "lines": [
+        {
+          "$numberLong": "24"
+        },
+        {
+          "$numberLong": "24"
+        }
+      ],
+      "facts": {
+        "expected_minutes": {
+          "$numberLong": "30"
+        },
+        "actual_minutes": {
+          "$numberLong": "3"
+        }
+      }
+    },
+    "attributes": {
+      "lab.run_id": "demo-001",
+      "lab.source.fixture": "llm-memory-requests.json",
+      "lab.source.revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+      "lab.round": {
+        "$numberLong": "1"
+      },
+      "lab.attempt": {
+        "$numberLong": "1"
+      },
+      "lab.evidence.id": "E01",
+      "lab.execution_status": "success",
+      "gen_ai.tool.name": "run_test",
+      "lab_event_name": "lab.evidence",
+      "lab_time_unix_nano": {
+        "$numberLong": "1798675200085000000"
+      },
+      "lab_observed_time_unix_nano": {
+        "$numberLong": "1798675200085000000"
+      }
+    },
+    "dropped_attributes_count": 0,
+    "flags": 1,
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "span_id": "bc00000000000001",
+    "resource": {
+      "schema_url": "",
+      "attributes": {
+        "service.name": "agent-lab",
+        "lab.schema.version": "1.0.0"
+      },
+      "dropped_attributes_count": 0
+    },
+    "scope": {
+      "name": "agent-lab.design",
+      "version": "1.0.0",
+      "schema_url": "",
+      "attributes": {},
+      "dropped_attributes_count": 0
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b35ecc9883670d20cc974e0"
+    },
+    "timestamp": {
+      "$date": "2026-12-31T00:00:00.185Z"
+    },
+    "observed_timestamp": {
+      "$date": "2026-12-31T00:00:00.185Z"
+    },
+    "severity_number": 9,
+    "severity_text": "INFO",
+    "body": {
+      "source_id": "test_review.py",
+      "lines": [
+        {
+          "$numberLong": "15"
+        },
+        {
+          "$numberLong": "24"
+        }
+      ],
+      "facts": {
+        "created_at": "10:00",
+        "first_bot_at": "10:03",
+        "first_human_at": "10:30"
+      }
+    },
+    "attributes": {
+      "lab.run_id": "demo-001",
+      "lab.source.fixture": "llm-memory-requests.json",
+      "lab.source.revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+      "lab.round": {
+        "$numberLong": "2"
+      },
+      "lab.attempt": {
+        "$numberLong": "1"
+      },
+      "lab.evidence.id": "E02",
+      "lab.execution_status": "success",
+      "gen_ai.tool.name": "read_file",
+      "lab_event_name": "lab.evidence",
+      "lab_time_unix_nano": {
+        "$numberLong": "1798675200185000000"
+      },
+      "lab_observed_time_unix_nano": {
+        "$numberLong": "1798675200185000000"
+      }
+    },
+    "dropped_attributes_count": 0,
+    "flags": 1,
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "span_id": "bc00000000000002",
+    "resource": {
+      "schema_url": "",
+      "attributes": {
+        "service.name": "agent-lab",
+        "lab.schema.version": "1.0.0"
+      },
+      "dropped_attributes_count": 0
+    },
+    "scope": {
+      "name": "agent-lab.design",
+      "version": "1.0.0",
+      "schema_url": "",
+      "attributes": {},
+      "dropped_attributes_count": 0
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b35ecc9883670d20cc974e1"
+    },
+    "timestamp": {
+      "$date": "2026-12-31T00:00:00.285Z"
+    },
+    "observed_timestamp": {
+      "$date": "2026-12-31T00:00:00.285Z"
+    },
+    "severity_number": 9,
+    "severity_text": "INFO",
+    "body": {
+      "source_id": "KPI-001",
+      "facts": {
+        "first_human_only": true,
+        "exclude_bot": true
+      }
+    },
+    "attributes": {
+      "lab.run_id": "demo-001",
+      "lab.source.fixture": "llm-memory-requests.json",
+      "lab.source.revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+      "lab.round": {
+        "$numberLong": "3"
+      },
+      "lab.attempt": {
+        "$numberLong": "1"
+      },
+      "lab.evidence.id": "E03",
+      "lab.execution_status": "success",
+      "gen_ai.tool.name": "read_spec",
+      "lab_event_name": "lab.evidence",
+      "lab_time_unix_nano": {
+        "$numberLong": "1798675200285000000"
+      },
+      "lab_observed_time_unix_nano": {
+        "$numberLong": "1798675200285000000"
+      }
+    },
+    "dropped_attributes_count": 0,
+    "flags": 1,
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "span_id": "bc00000000000003",
+    "resource": {
+      "schema_url": "",
+      "attributes": {
+        "service.name": "agent-lab",
+        "lab.schema.version": "1.0.0"
+      },
+      "dropped_attributes_count": 0
+    },
+    "scope": {
+      "name": "agent-lab.design",
+      "version": "1.0.0",
+      "schema_url": "",
+      "attributes": {},
+      "dropped_attributes_count": 0
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b35ecc9883670d20cc974e2"
+    },
+    "timestamp": {
+      "$date": "2026-12-31T00:00:00.385Z"
+    },
+    "observed_timestamp": {
+      "$date": "2026-12-31T00:00:00.385Z"
+    },
+    "severity_number": 9,
+    "severity_text": "INFO",
+    "body": {
+      "source_id": "review.py",
+      "lines": [
+        {
+          "$numberLong": "8"
+        },
+        {
+          "$numberLong": "13"
+        }
+      ],
+      "facts": {
+        "aggregation": "min",
+        "reviewer_filter_before_min": false
+      }
+    },
+    "attributes": {
+      "lab.run_id": "demo-001",
+      "lab.source.fixture": "llm-memory-requests.json",
+      "lab.source.revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+      "lab.round": {
+        "$numberLong": "4"
+      },
+      "lab.attempt": {
+        "$numberLong": "1"
+      },
+      "lab.evidence.id": "E04",
+      "lab.execution_status": "success",
+      "gen_ai.tool.name": "search_code",
+      "lab_event_name": "lab.evidence",
+      "lab_time_unix_nano": {
+        "$numberLong": "1798675200385000000"
+      },
+      "lab_observed_time_unix_nano": {
+        "$numberLong": "1798675200385000000"
+      }
+    },
+    "dropped_attributes_count": 0,
+    "flags": 1,
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "span_id": "bc00000000000004",
+    "resource": {
+      "schema_url": "",
+      "attributes": {
+        "service.name": "agent-lab",
+        "lab.schema.version": "1.0.0"
+      },
+      "dropped_attributes_count": 0
+    },
+    "scope": {
+      "name": "agent-lab.design",
+      "version": "1.0.0",
+      "schema_url": "",
+      "attributes": {},
+      "dropped_attributes_count": 0
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b35ecc9883670d20cc974e3"
+    },
+    "timestamp": {
+      "$date": "2026-12-31T00:00:00.465Z"
+    },
+    "observed_timestamp": {
+      "$date": "2026-12-31T00:00:00.465Z"
+    },
+    "severity_number": 9,
+    "severity_text": "INFO",
+    "body": {
+      "model_span_id": "bb00000000000005",
+      "diagnosis_code": "bot_review_included",
+      "suggestion_code": "filter_humans_before_min",
+      "cited_sources": [
+        {
+          "evidence_id": "E03"
+        },
+        {
+          "evidence_id": "E04",
+          "lines": [
+            {
+              "$numberLong": "9"
+            },
+            {
+              "$numberLong": "12"
+            }
+          ]
+        }
+      ],
+      "open_question": "no_human_review",
+      "evaluation_status": "pending"
+    },
+    "attributes": {
+      "lab.run_id": "demo-001",
+      "lab.source.fixture": "llm-memory-requests.json",
+      "lab.source.revision": "0cbc006944b5fb4e2df83a893addbbd56930fd10",
+      "lab.round": {
+        "$numberLong": "5"
+      },
+      "lab_event_name": "lab.report",
+      "lab_time_unix_nano": {
+        "$numberLong": "1798675200465000000"
+      },
+      "lab_observed_time_unix_nano": {
+        "$numberLong": "1798675200465000000"
+      }
+    },
+    "dropped_attributes_count": 0,
+    "flags": 1,
+    "trace_id": "9a727653e6fa409eb590f02d58fde31a",
+    "span_id": "ba00000000000001",
+    "resource": {
+      "schema_url": "",
+      "attributes": {
+        "service.name": "agent-lab",
+        "lab.schema.version": "1.0.0"
+      },
+      "dropped_attributes_count": 0
+    },
+    "scope": {
+      "name": "agent-lab.design",
+      "version": "1.0.0",
+      "schema_url": "",
+      "attributes": {},
+      "dropped_attributes_count": 0
+    }
+  }
+]
