@@ -1,0 +1,63 @@
+name: OpenAI API smoke test
+
+on:
+  push:
+    branches: [codex/openai-key-smoke]
+    paths: [.github/workflows/openai-smoke.yml]
+
+permissions: {}
+
+jobs:
+  check:
+    if: >-
+      github.repository == 'rby011/tablet-dev' &&
+      github.actor == 'rby011' &&
+      github.run_attempt == '1' &&
+      github.event.before == '3967353ddca16dca86babeb4716fabd8711881f7'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check one Chat Completions reply
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        shell: python -I {0}
+        run: |
+          import http.client
+          import json
+          import os
+          import time
+
+          key = os.environ.pop("OPENAI_API_KEY", "").strip()
+          if not key:
+              raise SystemExit("Missing repository secret")
+          payload = {
+              "model": "gpt-5-mini",
+              "messages": [{"role": "user", "content": "Reply with exactly OK and nothing else."}],
+              "reasoning_effort": "minimal",
+              "max_completion_tokens": 128,
+              "store": False,
+          }
+          conn = http.client.HTTPSConnection("api.openai.com", timeout=45)
+          start = time.monotonic()
+          try:
+              conn.request("POST", "/v1/chat/completions", json.dumps(payload),
+                           {"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+              response = conn.getresponse()
+              status = response.status
+              print(f"HTTP {status}")
+              if status != 200:
+                  raise SystemExit("OpenAI request failed (body withheld)")
+              result = json.loads(response.read())
+              text = result["choices"][0]["message"]["content"]
+              usage = result["usage"]
+              counts = [int(usage[k]) for k in ("prompt_tokens", "completion_tokens", "total_tokens")]
+          except Exception:
+              raise SystemExit("Transport or response format error (details withheld)") from None
+          finally:
+              conn.close()
+
+          if not isinstance(text, str) or text.strip() != "OK":
+              raise SystemExit("Unexpected reply (content withheld)")
+          print("OPENAI_API_OK model=gpt-5-mini reply=OK")
+          print(f"Tokens input={counts[0]} output={counts[1]} total={counts[2]}")
+          print(f"Elapsed_ms={round((time.monotonic() - start) * 1000)}")
